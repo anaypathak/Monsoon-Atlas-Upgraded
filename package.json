@@ -1,0 +1,21 @@
+{
+  "name": "monsoonatlas",
+  "version": "1.0.0",
+  "description": "This is an web portal for atmospheric science",
+  "license": "ISC",
+  "author": "Anay and Shreeya",
+  "type": "module",
+  "main": "./Server/index.js",
+  "scripts": {
+    "format": "prettier . --write"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongoose": "^9.6.2",
+    "mongose": "^0.0.2-security"
+  },
+  "devDependencies": {
+    "prettier": "^3.8.3"
+  }
+}

@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Indian Summer Monsoon</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  /* Under Construction Banner */
+  .construction-banner {
+    background: linear-gradient(90deg, #ff6b6b, #ff8787, #ff6b6b);
+    background-size: 200% 200%;
+    color: white;
+    padding: 16px 20px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 16px;
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+    animation: bannerFlash 2s ease-in-out infinite;
+    position: relative;
+    z-index: 1000;
+  }
+  .construction-banner::before {
+    content: '⚠️';
+    margin-right: 10px;
+  }
+  @keyframes bannerFlash {
+    0%, 100% { opacity: 1; background-position: 0% 50%; }
+    50% { opacity: 0.8; background-position: 100% 50%; }
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 9999px; display: inline-block; }
+  .glass{
+background:rgba(0, 0, 0, 0.82);
+backdrop-filter:blur(22px);
+border:1px solid rgba(0,0,0,.05);
+box-shadow:0 10px 40px rgba(0,0,0,.06);
+}
+</style>
+<!-- logo  -->
+<link rel="icon" type="image/x-icon" href="../public/images/Screenshot 2026-03-20 214051.png"> 
+
+<!-- src for chartjs -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+
+</head>
+
+<body>
+<div class="construction-banner">
+  🚧 Website Under Construction - All Information is Incomplete and Unfinished 🚧
+</div>
+<!-- NAVBAR -->
+<nav class="fixed top-5 inset-x-0 mx-auto text-white z-50 w-[95%] max-w-5xl glass rounded-full px-8 py-1">
+  <div class="flex justify-between items-center gap-12">
+
+    <a href="/" class="flex items-end gap-3">
+      <img src="/public/images/Slice_1-removebg-preview.png" alt="Monsoon Atlas logo" class="h-16 rounded-2xl p-1 object-contain">
+
+    </a>
+
+    <div class="hidden md:flex gap-8 text-sm text-white">
+      <a href="/" class="hover:text-blue-400">Home</a>
+      <a href="/pages/precipitation" class="hover:text-blue-400">Rainfall</a>
+      <a href="/pages/climate-model" class="hover:text-blue-400">Climate Models</a>
+      <a href="#" class="hover:text-blue-400">Physics</a>
+      <a href="#" class="hover:text-blue-400">Energy Sector</a>
+      <a href="#" class="hover:text-blue-400">Understand Terms</a>
+      <a href="/pages/contributors" class="hover:text-blue-400">People</a>
+    </div>
+
+  </div>
+</nav>
+
+<!-- Background Image from Unsplash -->
+  <section class="relative w-full  h-[50vh] flex items-center justify-center" >
+  <div class="absolute inset-0">
+    <img 
+      src="../public//images/co2.jpg" 
+      alt="background" 
+      class="w-full h-full  opacity-85"
+    />
+    <!-- Overlay -->
+    <div class="absolute inset-0 bg-black/40"></div>
+  </div>
+
+  <!-- Center Text -->
+  <div class="relative z-10 text-center">
+    <h1 class="text-white text-4xl md:text-6xl font-bold tracking-wide">
+     Climate model based evaluation
+    </h1>
+  </div>
+</section>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMIP6 · Climate Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:    #f9fafb;
+  --surf:  #ffffff;
+  --s2:    #f3f4f6;
+  --s3:    #e5e7eb;
+  --bdr:   #e5e7eb;
+  --bdr2:  #d1d5db;
+  --blue:  #2563eb;
+  --navy:  #1e3a5f;
+  --bluet: rgba(37,99,235,0.08);
+  --green: #16a34a;
+  --red:   #dc2626;
+  --t1:    #111827;
+  --t2:    #374151;
+  --t3:    #6b7280;
+  --t4:    #d1d5db;
+}
+html, body {
+  min-height: 100%; width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--t1);
+  font-size: 14px;
+}
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--bdr2); border-radius: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ── SHELL ── */
+#app {
+  display: grid;
+  grid-template-rows: 46px 1fr;
+  min-height: 100vh; width: 100vw;
+  height: auto; overflow: visible; min-height: 0;
+}
+
+/* ── HEADER ── */
+#hdr {
+  background: var(--navy);
+  display: flex; align-items: center;
+  padding: 0 24px; gap: 20px;
+  flex-shrink: 0;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 30px; height: 30px; border-radius: 7px;
+  background: linear-gradient(135deg, #60a5fa, #2563eb);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: white; flex-shrink: 0;
+}
+.logo-name { font-size: 0.88rem; font-weight: 600; letter-spacing: 0.04em; color: white; }
+.logo-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.52rem; color: rgba(255,255,255,0.4); margin-top: 1px; }
+.hpills { display: flex; align-items: center; gap: 0; margin-left: 12px; }
+.hp { display: flex; flex-direction: column; align-items: flex-end; padding: 0 14px; border-left: 1px solid rgba(255,255,255,0.1); }
+.hp-l { font-family: 'JetBrains Mono', monospace; font-size: 0.42rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+.hp-v { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: #93c5fd; font-weight: 500; }
+.hright { margin-left: auto; }
+.hbtn {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.56rem;
+  padding: 5px 12px; border-radius: 5px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: transparent; color: rgba(255,255,255,0.6);
+  cursor: pointer; transition: all 0.15s;
+}
+.hbtn:hover { border-color: #93c5fd; color: #93c5fd; }
+
+/* ── PIPELINE ── */
+#pipeline {
+  background: var(--surf);
+  border-bottom: 1px solid var(--bdr);
+  display: flex; align-items: stretch;
+  padding: 0 16px;
+  flex-shrink: 0;
+}
+.pipe { display: flex; align-items: center; flex: 1; position: relative; }
+.pstep {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 18px; flex: 1; cursor: pointer;
+  border-bottom: none;
+  transition: all 0.2s;
+}
+.pstep:hover { background: var(--s2); }
+.pstep.active { background: var(--s2); }
+.pstep.done { background: transparent; }
+.pnum {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; font-weight: 700;
+  border: 1.5px solid var(--t4); color: var(--t4); transition: all 0.2s;
+}
+.pstep.active .pnum { border-color: var(--t2); color: var(--t2); background: transparent; }
+.pstep.done .pnum { border-color: var(--t4); color: var(--t4); background: transparent; }
+.pname { font-size: 0.74rem; font-weight: 600; color: var(--t4); transition: color 0.2s; }
+.pstep.active .pname { color: var(--t1); }
+.pstep.done .pname { color: var(--t4); }
+.pdesc { font-size: 0.58rem; color: var(--t4); font-family: 'JetBrains Mono', monospace; margin-top: 1px; }
+.pstep.active .pdesc { color: var(--t3); }
+.parr { color: var(--t4); padding: 0 4px; flex-shrink: 0; opacity: 0.4; font-size: 0.8rem; }
+.pbar { display: none; }
+.pright { display: flex; align-items: center; gap: 6px; padding-left: 14px; border-left: 1px solid var(--bdr); }
+.chip {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.52rem;
+  padding: 3px 9px; border-radius: 4px; border: 1px solid var(--bdr);
+  color: var(--t3); white-space: nowrap; transition: all 0.2s;
+}
+.chip.on { border-color: var(--bdr2); color: var(--t2); background: var(--s2); }
+
+/* ── BODY ── */
+#body { display: grid; min-height: 0; height: auto; overflow: auto; }
+.gt { grid-template-columns: 240px 1fr 256px; }
+.gf { grid-template-columns: 240px 1fr 256px; }
+.gp { grid-template-columns: 240px 1fr 256px; }
+
+/* ── PANEL ── */
+.panel {
+  background: var(--surf); border-right: 1px solid var(--bdr);
+  display: flex; flex-direction: column;
+  overflow: hidden; min-height: 0; height: 100%;
+}
+.panel.rp { border-right: none; border-left: 1px solid var(--bdr); }
+#lp0,#lp1,#lp2,#rp0,#rp1,#rp2 {
+  display: flex; flex-direction: column;
+  height: 100%; overflow: hidden; min-height: 0;
+}
+.sec { padding: 14px 16px; border-bottom: 1px solid var(--bdr); flex-shrink: 0; }
+.sec.grow { flex: 1; overflow-y: auto; min-height: 0; }
+.sec:last-child { border-bottom: none; }
+.sec-label {
+  font-size: 0.62rem; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--t3);
+  margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.sec-label::after { content: ''; flex: 1; height: 1px; background: var(--bdr); }
+
+/* ── FORMS ── */
+select {
+  width: 100%; padding: 8px 12px;
+  border: 1px solid var(--bdr2); border-radius: 6px;
+  background: var(--s2); color: var(--t1);
+  font-family: 'Inter', sans-serif; font-size: 0.78rem;
+  outline: none; cursor: pointer; transition: border-color 0.15s;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px;
+}
+select:focus { border-color: var(--blue); outline: none; }
+input[type=radio], input[type=checkbox] { accent-color: var(--blue); cursor: pointer; width: 13px; height: 13px; }
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: var(--s3); border-radius: 2px; outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 15px; height: 15px;
+  border-radius: 50%; background: var(--blue); cursor: pointer;
+  box-shadow: 0 0 6px rgba(37,99,235,0.25);
+}
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.58rem;
+  padding: 5px 12px; border-radius: 5px;
+  border: 1px solid var(--bdr2); background: transparent; color: var(--t2);
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.btn:hover { border-color: var(--blue); color: var(--blue); background: var(--bluet); }
+.btn.on { border-color: var(--blue); color: var(--blue); background: var(--bluet); font-weight: 600; }
+.cta {
+  font-family: 'Inter', sans-serif; font-size: 0.76rem; font-weight: 600;
+  padding: 8px 18px; border-radius: 7px;
+  background: var(--navy); color: white;
+  border: none; cursor: pointer; transition: all 0.18s; white-space: nowrap;
+  box-shadow: 0 1px 8px rgba(30,58,95,0.2);
+}
+.cta:hover { background: var(--blue); box-shadow: 0 2px 14px rgba(37,99,235,0.3); }
+.ssp-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+  padding: 5px 12px; border-radius: 5px;
+  border: 1px solid var(--bdr); background: transparent; color: var(--t3);
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.ssp-btn.on { border-color: var(--blue); color: var(--blue); background: var(--bluet); font-weight: 600; }
+.sort-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.56rem;
+  padding: 3px 8px; border-radius: 4px; border: 1px solid var(--bdr);
+  background: transparent; color: var(--t3); cursor: pointer; transition: all 0.14s;
+}
+.sort-btn:hover { border-color: var(--blue); color: var(--blue); }
+.sort-btn.on { background: var(--navy); color: white; border-color: var(--navy); }
+
+/* ── STAT CARDS ── */
+.stats-strip {
+  display: grid; grid-template-columns: repeat(6,1fr);
+  gap: 6px; padding: 8px;
+  background: var(--s2); border-bottom: 1px solid var(--bdr); flex-shrink: 0;
+}
+.sc {
+  background: var(--surf); border: 1px solid var(--bdr); border-radius: 8px;
+  padding: 10px 12px; transition: all 0.2s; animation: scIn 0.35s ease both;
+}
+.sc:hover { border-color: var(--bdr2); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+@keyframes scIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+.sc-l { font-size: 0.56rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--t3); margin-bottom: 5px; }
+.sc-v { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700; line-height: 1; color: var(--t1); }
+
+/* ── TOOLBAR ── */
+.tbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; background: var(--surf);
+  border-bottom: 1px solid var(--bdr);
+  flex-shrink: 0; overflow-x: auto; flex-wrap: nowrap;
+}
+.tbar::-webkit-scrollbar { height: 0; }
+.tsep { width: 1px; height: 18px; background: var(--bdr); flex-shrink: 0; }
+.tlbl { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t3); white-space: nowrap; flex-shrink: 0; }
+
+/* ── YEAR BAR ── */
+#yr-bar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 7px 14px; background: var(--s2);
+  border-bottom: 1px solid var(--bdr); flex-shrink: 0;
+}
+.yr-label { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--t3); flex-shrink: 0; }
+.yr-val { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 600; color: var(--blue); flex-shrink: 0; min-width: 90px; }
+.yr-slider { flex: 1; min-width: 50px; }
+
+/* ── MAIN ── */
+#main {
+  display: flex; flex-direction: column;
+  min-height: 0; height: 100%; background: var(--s2); overflow: hidden;
+}
+.tab-pane { display: none; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.tab-pane.active { display: flex; }
+
+/* ── PLOT ── */
+.plot-area {
+  flex: 1; min-height: 0;
+  padding: 8px;
+  display: flex; flex-direction: column; gap: 8px; overflow: hidden;
+}
+.plot-box {
+  flex: 1; min-height: 0; width: 100%;
+  /* fixed sensible height with responsive cap to avoid oversizing */
+  height: 380px; max-height: 560px; min-height: 260px;
+  background: var(--surf); border: 1px solid var(--bdr);
+  border-radius: 10px; overflow: hidden;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+  animation: pIn 0.4s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes pIn { from { opacity:0; transform:scale(0.99); } to { opacity:1; transform:none; } }
+
+/* ── LEGEND STRIP ── */
+.legend-strip {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 6px 14px; background: var(--surf);
+  border-top: 1px solid var(--bdr); flex-shrink: 0; overflow-x: auto;
+}
+.legend-strip::-webkit-scrollbar { height: 0; }
+.li { display: flex; align-items: center; gap: 6px; font-size: 0.65rem; color: var(--t2); white-space: nowrap; flex-shrink: 0; }
+.li-line { width: 18px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+.li-dash { width: 18px; height: 0; border-top: 2px dashed rgba(37,99,235,0.4); flex-shrink: 0; }
+
+/* ── AI PANEL ── */
+.ai-panel {
+  background: var(--surf); border-top: 1px solid var(--bdr);
+  flex-shrink: 0; display: flex; flex-direction: column;
+  height: 120px; min-height: 120px;
+}
+.ai-hdr {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 14px; border-bottom: 1px solid var(--bdr); flex-shrink: 0;
+}
+.ai-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.1em;
+  padding: 2px 8px; border-radius: 4px;
+  background: var(--bluet); border: 1px solid rgba(37,99,235,0.2); color: var(--blue);
+}
+.ai-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; color: var(--t3); }
+.ai-body { flex: 1; overflow-y: auto; padding: 8px 14px; font-size: 0.8rem; color: var(--t2); line-height: 1.8; }
+.ai-body.loading { display: flex; align-items: center; gap: 8px; color: var(--t3); font-size: 0.72rem; }
+.ai-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--blue); animation: aiP 1.2s ease-in-out infinite; }
+.ai-dot:nth-child(2) { animation-delay:.2s; } .ai-dot:nth-child(3) { animation-delay:.4s; }
+@keyframes aiP { 0%,100%{opacity:.2;transform:scale(.7)} 50%{opacity:1;transform:scale(1)} }
+
+/* ── MODEL ROWS ── */
+.mrow {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 7px; cursor: pointer;
+  border: 1px solid transparent; transition: all 0.14s; margin-bottom: 3px;
+}
+.mrow:hover { background: var(--s2); border-color: var(--bdr); }
+.mrow.on { background: var(--bluet); border-color: rgba(37,99,235,0.15); }
+.mdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.mname { font-size: 0.72rem; flex: 1; color: var(--t2); }
+.mval { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--t3); }
+
+/* ── RANK ROWS ── */
+.rrow {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px; border-radius: 7px;
+  background: var(--s2); border: 1px solid var(--bdr);
+  margin-bottom: 5px; transition: all 0.16s; animation: rIn 0.25s ease both;
+}
+.rrow:hover { border-color: var(--bdr2); box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+@keyframes rIn { from { opacity:0; transform:translateX(6px); } to { opacity:1; transform:none; } }
+.rn { font-family: 'JetBrains Mono', monospace; font-size: 0.56rem; color: var(--t3); width: 20px; text-align: right; flex-shrink: 0; }
+.rdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.rnm { font-size: 0.7rem; flex: 1; color: var(--t2); }
+.rvl { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 700; }
+.rtrend { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; min-width: 84px; text-align: right; }
+.rbar { width: 100%; height: 2px; background: var(--s3); border-radius: 2px; margin-top: 4px; }
+.rbar-fill { height: 100%; border-radius: 2px; transition: width 0.5s cubic-bezier(0.16,1,0.3,1); }
+
+/* ── INFO CARDS ── */
+.ic { background: var(--s2); border: 1px solid var(--bdr); border-radius: 7px; padding: 10px 12px; margin-bottom: 7px; }
+.ic:last-child { margin-bottom: 0; }
+.ic-h { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); margin-bottom: 5px; }
+.ic p { font-size: 0.72rem; color: var(--t2); line-height: 1.65; }
+
+/* ── CTX CARD ── */
+.ctx { background: var(--s2); border: 1px solid var(--bdr); border-radius: 8px; padding: 12px; }
+.ctx-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.cl { font-size: 0.52rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t3); margin-bottom: 2px; }
+.cv { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 600; color: var(--blue); }
+
+/* ── TOGGLE ── */
+.tgl-wrap { display: flex; align-items: center; gap: 6px; font-size: 0.66rem; color: var(--t3); cursor: pointer; flex-shrink: 0; }
+.tgl { position: relative; width: 28px; height: 15px; flex-shrink: 0; }
+.tgl input { opacity:0; width:0; height:0; position:absolute; }
+.tgl-t { position:absolute; inset:0; background:var(--s3); border:1px solid var(--bdr2); border-radius:99px; transition:all .2s; }
+.tgl input:checked+.tgl-t { background:var(--bluet); border-color:var(--blue); }
+.tgl-th { position:absolute; top:3px; left:3px; width:7px; height:7px; border-radius:50%; background:var(--t4); transition:all .2s; }
+.tgl input:checked~.tgl-th { left:16px; background:var(--blue); }
+
+/* ── LEG ── */
+.leg { display: flex; align-items: center; gap: 8px; font-size: 0.66rem; color: var(--t2); margin-bottom: 5px; }
+.leg:last-child { margin-bottom: 0; }
+
+/* BG */
+body::before {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image: linear-gradient(rgba(37,99,235,0.018) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(37,99,235,0.018) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 55%);
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- PIPELINE -->
+<div id="pipeline">
+  <div class="pipe">
+    <div class="pstep active" id="ps0" onclick="goTab(0)">
+      <div class="pnum" id="pn0">1</div>
+      <div><div class="pname">EVALUATE</div><div class="pdesc">Taylor diagram · model skill</div></div>
+    </div>
+    <div class="parr">→</div>
+    <div class="pstep" id="ps1" onclick="goTab(1)">
+      <div class="pnum" id="pn1">2</div>
+      <div><div class="pname">ATTRIBUTE</div><div class="pdesc">Forcing · time series</div></div>
+    </div>
+    <div class="parr">→</div>
+    <div class="pstep" id="ps2" onclick="goTab(2)">
+      <div class="pnum" id="pn2">3</div>
+      <div><div class="pname">PROJECT</div><div class="pdesc">SSP scenarios · 2015–2100</div></div>
+    </div>
+    <div class="pbar" id="pbar" style="width:0%"></div>
+  </div>
+  <div class="pright">
+    <span style="font-size:0.7rem;font-weight:700;letter-spacing:0.04em;color:var(--t2);padding-right:14px;border-right:1px solid var(--bdr);margin-right:6px;">CMIP6 Climate Analysis</span>
+    <div class="chip" id="chip-f">NO FORCING</div>
+    <div class="chip" id="chip-m">NO MODELS</div>
+    <div class="chip" id="chip-s" style="display:none">SSP245</div>
+    <button class="btn" onclick="exportChart()" style="margin-left:4px;">⤓ PNG</button>
+  </div>
+</div>
+
+<!-- BODY -->
+<div id="body" class="gt">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+
+    <!-- LP0 Taylor -->
+    <div id="lp0">
+    
+      <div class="sec"><div class="sec-label">Compare By</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          <button class="btn on" id="t-mp-rmse" onclick="setTMetric('rmse')">RMSE</button>
+          <button class="btn" id="t-mp-mae" onclick="setTMetric('mae')">MAE</button>
+          <button class="btn" id="t-mp-bias" onclick="setTMetric('bias')">Bias</button>
+          <button class="btn" id="t-mp-std" onclick="setTMetric('std')">Std</button>
+        </div>
+      </div>
+      <div class="sec grow"><div class="sec-label">
+          Models
+          <button class="btn" style="font-size:0.5rem;padding:2px 7px;margin-left:auto;" onclick="taylorToggleAll(true)">ALL</button>
+          <button class="btn" style="font-size:0.5rem;padding:2px 7px;" onclick="taylorToggleAll(false)">NONE</button>
+        </div>
+        <div id="taylor-mlist"></div>
+      </div>
+    </div>
+
+    <!-- LP1 Attribution -->
+    <div id="lp1" style="display:none;">
+      <div class="sec"><div class="sec-label">Forcing Signal</div>
+        <select id="forc-sel" onchange="onForcChange()">
+          <option value="ghg">GHG (Greenhouse Gas)</option>
+          <option value="aerosol">Aerosol</option>
+          <option value="historical">Historical (All)</option>
+        </select>
+        <div style="margin-top:9px;" id="forc-badge"></div>
+        <div style="margin-top:7px;font-size:0.72rem;color:var(--t3);line-height:1.7;" id="forc-desc"></div>
+      </div>
+      <div class="sec" id="cmp-by-sec" style="display:none;"><div class="sec-label">Compare By</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          <button class="btn on" id="mp-rmse" onclick="setMetric('rmse')">RMSE</button>
+          <button class="btn" id="mp-bias" onclick="setMetric('bias')">Bias</button>
+          <button class="btn" id="mp-var" onclick="setMetric('var')">Variability</button>
+          <button class="btn" id="mp-trend" onclick="setMetric('trend')">Trend</button>
+          <button class="btn" id="mp-anom" onclick="setMetric('anom')">Anomaly</button>
+        </div>
+      </div>
+      <div class="sec grow"><div class="sec-label">
+          Models
+          <button class="btn" style="font-size:0.5rem;padding:2px 7px;margin-left:auto;" onclick="tickAll(true)">ALL</button>
+          <button class="btn" style="font-size:0.5rem;padding:2px 7px;" onclick="tickAll(false)">NONE</button>
+        </div>
+        <div id="mc-list"></div>
+      </div>
+    </div>
+
+    <!-- LP2 Projection -->
+    <div id="lp2" style="display:none;">
+      <div class="sec"><div class="sec-label">SSP Scenario</div>
+        <select id="ssp-sel" onchange="onSSPChange()">
+          <option value="SSP126">SSP1-2.6 — Low emission</option>
+          <option value="SSP245" selected>SSP2-4.5 — Intermediate</option>
+          <option value="SSP370">SSP3-7.0 — High emission</option>
+          <option value="SSP585">SSP5-8.5 — Fossil intensive</option>
+        </select>
+ 
+      </div>
+      <div class="sec"><div class="sec-label">Projected Model</div>
+        <select id="pm-sel" onchange="onProjModelChange()"><option value="">— select model —</option></select>
+        <div id="ssp-model-list" style="margin-top:10px;font-size:0.8rem;color:var(--t3);"></div>
+      </div>
+      <div class="sec grow"><div class="sec-label">Scenario Notes</div>
+        <div class="ic"><div class="ic-h">Monsoon Intensification</div><p>Higher SSPs project increased interannual variability and more intense wet seasons over the Indian subcontinent.</p></div>
+        <div class="ic"><div class="ic-h">Model Uncertainty</div><p>Ensemble spread widens beyond 2050. Best-performing models from Step 1 reduce projection uncertainty.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- Pane 0 Taylor -->
+    <div class="tab-pane active" id="pane0">
+      <div class="stats-strip">
+        <div class="sc" style="animation-delay:.00s"><div class="sc-l">Active</div><div class="sc-v" id="s0">15</div></div>
+        <div class="sc" style="animation-delay:.05s"><div class="sc-l">Avg R</div><div class="sc-v" style="color:var(--blue)" id="s1">—</div></div>
+        <div class="sc" style="animation-delay:.10s"><div class="sc-l">Best</div><div class="sc-v" style="font-size:0.65rem;color:var(--green)" id="s2">—</div></div>
+        <div class="sc" style="animation-delay:.15s"><div class="sc-l">Worst</div><div class="sc-v" style="font-size:0.65rem;color:var(--red)" id="s3">—</div></div>
+        <div class="sc" style="animation-delay:.20s"><div class="sc-l">Max σ</div><div class="sc-v" id="s4">—</div></div>
+        <div class="sc" style="animation-delay:.25s"><div class="sc-l">Min E'</div><div class="sc-v" id="s5">—</div></div>
+      </div>
+ 
+      <div class="plot-area"><div class="plot-box" id="plotDiv"></div></div>
+    </div>
+
+    <!-- Pane 1 Forcing -->
+    <div class="tab-pane" id="pane1">
+      <div class="tbar">
+        <span class="tlbl">Forcing:</span>
+        <span id="tb-forc" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--blue);font-weight:700;flex-shrink:0;">GHG</span>
+        <div class="tsep"></div>
+        <span class="tlbl">Models:</span>
+        <span id="tb-ticked" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--blue);font-weight:600;flex-shrink:0;">0</span>
+        <div style="flex:1"></div>
+        <button class="cta" onclick="goTab(2)">Project → </button>
+      </div>
+      <div id="yr-bar">
+        <span class="yr-label">Year Range</span>
+        <span class="yr-val" id="yr-disp">1950 — 2020</span>
+        <div class="yr-slider">
+          <div style="font-size:0.54rem;color:var(--t3);margin-bottom:3px;font-family:'JetBrains Mono',monospace;">Start</div>
+          <input type="range" id="yr-s" min="1950" max="2015" value="1950" oninput="onYr()">
+        </div>
+        <div class="yr-slider">
+          <div style="font-size:0.54rem;color:var(--t3);margin-bottom:3px;font-family:'JetBrains Mono',monospace;">End</div>
+          <input type="range" id="yr-e" min="1955" max="2020" value="2020" oninput="onYr()">
+        </div>
+      </div>
+      <div class="plot-area">
+        <div class="plot-box" id="forcingDiv"></div>
+        <div class="legend-strip" id="leg-strip">
+          <div class="li"><div class="li-line" style="background:#2563eb;"></div>IMD Observed</div>
+          <div id="model-legs" style="display:flex;flex-wrap:wrap;gap:14px;"></div>
+        </div>
+        <div class="ai-panel">
+          <div class="ai-hdr">
+            <div class="ai-badge">⬡ OPENAI INSIGHT</div>
+            <div class="ai-tag">OPENAI API</div>
+            <div style="flex:1"></div>
+            <button class="btn" style="font-size:0.5rem;" onclick="triggerAI()">↻ Regenerate</button>
+          </div>
+          <div class="ai-body loading" id="ai-body">
+            <div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div>
+            <span style="margin-left:8px;">Select a forcing and tick models to generate insight…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pane 2 Projection -->
+    <div class="tab-pane" id="pane2">
+      <div class="tbar">
+        <span class="tlbl">Scenario:</span>
+        <div id="ssp-buttons" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        <div style="flex:1"></div>
+        <button class="btn" onclick="exportChart()">⤓ Export PNG</button>
+      </div>
+      <div class="sec" style="padding:14px 18px 10px;">
+        <div class="sec-label">Model comparison</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
+          <div id="proj-selection-summary" style="font-size:0.78rem;color:var(--t3);">Select models for comparison.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" onclick="projTickAll(true)">ALL</button>
+            <button class="btn" onclick="projTickAll(false)">NONE</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:220px;">
+            <div class="sec-label" style="font-size:0.82rem;margin-bottom:6px;">Highlight</div>
+            <select id="pm-sel" onchange="onProjModelChange()"><option value="">— select model —</option></select>
+          </div>
+          <div style="flex:2;min-width:240px;">
+            <div class="sec-label" style="font-size:0.82rem;margin-bottom:6px;">SSP models</div>
+            <div id="proj-model-list" style="max-height:220px;overflow:auto;border:1px solid rgba(148,163,184,0.16);border-radius:12px;padding:10px;background:rgba(248,250,252,0.82);"></div>
+          </div>
+        </div>
+      </div>
+      <div class="plot-area"><div class="plot-box" id="projDiv"></div></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel rp">
+
+    <!-- RP0 Taylor -->
+    <div id="rp0">
+      <div class="sec"><div class="sec-label">Filter</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <span style="font-size:0.68rem;color:var(--t3);" id="t-filter-label">Min RMSE</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--blue);font-weight:600;" id="fv-val">0.00</span>
+        </div>
+        <input type="range" id="cF" min="0" max="0.99" step="0.01" value="0" oninput="onCF(this.value)">
+        <div style="display:flex;gap:5px;margin-top:9px;">
+          <button class="btn" onclick="toggleAll(true)">ALL</button>
+          <button class="btn" onclick="toggleAll(false)">NONE</button>
+          <button class="btn" onclick="resetF()">RESET</button>
+        </div>
+      </div>
+      <div class="sec grow overflow-auto"><div class="sec-label">Model Rankings</div>
+        <div id="t-rank-list"></div>
+      </div>
+    </div>
+
+    <!-- RP1 Attribution -->
+    <div id="rp1" style="display:none;">
+      <div class="sec grow"><div class="sec-label">
+          Ranked By
+        </div>
+        <div id="rk-list"></div>
+      </div>
+      <div class="sec"><div class="sec-label">Context</div>
+        <div class="ctx"><div class="ctx-g">
+          <div><div class="cl">Forcing</div><div class="cv" id="ctx-forc">GHG</div></div>
+          <div><div class="cl">Sort</div><div class="cv" id="ctx-sort">RMSE</div></div>
+          <div><div class="cl">Trend</div><div class="cv" id="ctx-trend" style="font-size:0.62rem;">—</div></div>
+          <div><div class="cl">Period</div><div class="cv" id="ctx-period" style="font-size:0.62rem;">1950–2020</div></div>
+          <div><div class="cl">Ref</div><div class="cv" style="font-size:0.62rem;">IMD</div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- RP2 Projection -->
+    <div id="rp2" style="display:none;">
+      <div class="sec"><div class="sec-label">Projection</div>
+        <div class="ctx"><div class="ctx-g">
+          <div><div class="cl">Scenario</div><div class="cv" id="r2-ssp">SSP245</div></div>
+          <div><div class="cl">Selected</div><div class="cv" id="r2-model">—</div></div>
+          <div><div class="cl">Model count</div><div class="cv" id="r2-count">—</div></div>
+          <div><div class="cl">Mean change</div><div class="cv" id="r2-change">—</div></div>
+          <div><div class="cl">Trend</div><div class="cv" id="r2-trend">—</div></div>
+          <div><div class="cl">Spread</div><div class="cv" id="r2-spread">—</div></div>
+          <div><div class="cl">Dataset</div><div class="cv" style="color:var(--green);font-size:0.62rem;">CMIP6</div></div>
+        </div></div>
+      </div>
+
+      <div class="sec grow"><div class="sec-label">Rankings (Step 1)</div><div id="rk-list-2"></div></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// ── DATA ──
+let MODELS = [];
+// MODELS will be populated from `public/data/all_models_taylor.json` and
+// enriched by `/api/taylor_metrics` on load.
+
+const FORC={
+  ghg:{label:'GHG',full:'Greenhouse Gas',color:'#dc2626',bg:'rgba(220,38,38,0.07)',bc:'rgba(220,38,38,0.22)',trend:.012,noise:.3,desc:'Rising CO₂ amplifies moisture capacity and thermodynamic rainfall intensity, with its influence becoming dominant post-2000 across the Indian subcontinent.'},
+  aerosol:{label:'Aerosol',full:'Aerosol',color:'#0369a1',bg:'rgba(3,105,161,0.07)',bc:'rgba(3,105,161,0.22)',trend:-.008,noise:.4,desc:'Industrial aerosol loading suppresses monsoon precipitation via reduced surface heating and weakened Hadley circulation, most pronounced in the 1960s–1980s.'},
+  historical:{label:'Historical',full:'Historical (All Forcings)',color:'#374151',bg:'rgba(55,65,81,0.07)',bc:'rgba(55,65,81,0.22)',trend:.005,noise:.5,desc:'Combined historical forcings: anthropogenic (GHG, aerosol, land use) and natural (solar, volcanic). Enables full-period attribution and multi-metric comparison.'},
+};
+const SSPP={SSP126:{label:'SSP1-2.6',color:'#16a34a',trend:.003,spread:.15},SSP245:{label:'SSP2-4.5',color:'#b45309',trend:.007,spread:.25},SSP370:{label:'SSP3-7.0',color:'#dc2626',trend:.012,spread:.35},SSP585:{label:'SSP5-8.5',color:'#991b1b',trend:.018,spread:.45}};
+const ML={corr:'Correlation R',mae:'MAE mm',rmse:'RMSE mm/yr',bias:'Bias mm/yr',std:'Std σ'};
+const MG={corr:'high',mae:'low',rmse:'low',bias:'low-abs',std:'low'};
+const PT={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'JetBrains Mono,monospace',color:'#374151'},modebar:{bgcolor:'rgba(0,0,0,0)',color:'rgba(37,99,235,0.4)',activecolor:'#2563eb'}};
+
+const imd_baseline=[
+    7.328299125,5.927740934,8.378264123,7.62034798,7.855411823,
+    7.366282533,7.924877191,7.676749235,7.814717663,7.609700391,
+    7.087037359,6.257893308,6.820531618,7.6604358,7.333808808,
+    8.089278778,8.237207922,6.790182115,7.587394277,7.884128132,
+    7.213530022,8.872053469,6.824104056,7.054860749,7.823343546,
+    5.603318401,5.830189744,7.293819036,6.259468276,7.395409585,
+    7.737284061,7.716041858,5.604538218,7.978972211,5.851176423,
+    8.212159475,7.195828507,6.953363097,7.761286695,5.474816358,
+    8.093987053,7.406204651,6.342460586,7.867667014,6.71985711,
+    6.607958896,6.996993776,5.971158745,7.743369728,7.213817008,
+    8.023322638,6.740661107,6.50809129,6.941572527,8.464166544,
+    6.520658088,7.175086452,7.144411941,6.818712794,7.653275929,
+    6.525993052,6.987039189,5.69368362,7.367139338,6.016913108,
+    7.149994754,7.447016167,7.651296933,7.417357129,5.250798642,
+    7.076041899,7.9419847,7.249471396,8.103864875,6.175277381
+];
+const BASELINE_YEARS=Array.from({length:71},(_,i)=>1950+i);
+const MODEL_COLORS={
+  'MPI-ESM1-2-HR':'#1d4ed8','MPI-ESM1-2-LR':'#0891b2','EC-Earth3':'#7c3aed','CESM2':'#b45309','MIROC6':'#be185d','NorESM2-MM':'#0369a1','CanESM5':'#15803d','ACCESS-CM2':'#1558a8','UKESM1-0-LL':'#6d28d9','GFDL-CM4':'#0e7490','BCC-CSM2-MR':'#166534','INM-CM5-0':'#9b1c1c','MRI-ESM2-0':'#1e3a8a','IPSL-CM6A-LR':'#92400e','CNRM-CM6-1':'#134e4a'
+};
+let ATTR_MODELS=[];
+let sspModelMap={};
+let PROJ_MODELS=[];
+let PROJ_CACHE={};
+let selectedProjModel='';
+let modelForcingMap={};
+const ATTR_STORAGE={forcing:'cm_forcing',selected:'cm_selected',metric:'cm_metric',range:'cm_range'};
+let modelFetchCache={};
+
+let corrF=0,tMode='overview',curTab=0,curSSP='SSP245',curForc='ghg',curMetric='rmse',tMetric='rmse',sortDir=1;
+let yrS=1950,yrE=2020,aiTimer=null,lastKey='';
+const _c={};
+
+function rl(){['plotDiv','forcingDiv','projDiv'].forEach(id=>{try{const el=document.getElementById(id);if(el&&el._fullLayout)Plotly.relayout(id,{autosize:true});}catch{}});}
+window.addEventListener('resize',rl);
+
+// ── TAB NAV ──
+function goTab(n){
+  [0,1,2].forEach(i=>{
+    document.getElementById('ps'+i).className='pstep'+(i===n?' active':i<n?' done':'');
+    document.getElementById('pane'+i).className='tab-pane'+(i===n?' active':'');
+    document.getElementById('lp'+i).style.display=i===n?'':'none';
+    document.getElementById('rp'+i).style.display=i===n?'':'none';
+  });
+  document.getElementById('pbar').style.width=['0%','50%','100%'][n];
+  curTab=n;
+  if(n===1){buildMCList();renderForcing();}
+  else if(n===2){populateProjDrop();renderProj();}
+  requestAnimationFrame(()=>requestAnimationFrame(rl));
+}
+
+// ── SERIES ──
+function genS(seed,n,trend,noise){let v=0,o=[];for(let i=0;i<n;i++){v+=trend+noise*(Math.sin(i*seed*.3+seed)*.5+Math.random()*.5-.25);o.push(v);}return o;}
+function getIMD(){if(!_c._imd)_c._imd=imd_baseline.slice();return _c._imd;}
+function getMs(mi,f){const key=`${mi}_${f}`;if(!_c[key]){const fi=FORC[f];_c[key]=genS(2.1+mi*.18,71,fi.trend,fi.noise).map((v,i)=>7 + v*0.18 + fi.trend*i*0.08 + Math.sin((i+mi)*.35)*0.18);}return _c[key];}
+function rm5(arr,w=5){return arr.map((_,i)=>{const s=Math.max(0,i-Math.floor(w/2)),e=Math.min(arr.length,s+w),sl=arr.slice(s,e);return sl.reduce((a,b)=>a+b)/sl.length;});}
+
+function getStoredJSON(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
+function saveStoredJSON(key,value){localStorage.setItem(key,JSON.stringify(value));}
+function colorForModel(name,i){return MODEL_COLORS[name]||`hsl(${((name.length*37)+i*23)%360},65%,45%)`;}
+function buildAttrModels(){
+  const modelNames=modelForcingMap[curForc]||[];
+  const saved=getStoredJSON(ATTR_STORAGE.selected);
+  const defaultTicked = Array.isArray(saved)?saved:null;
+  ATTR_MODELS = modelNames.map((name,i)=>({
+    name,
+    color: colorForModel(name,i),
+    ticked: defaultTicked?defaultTicked.includes(name):true,
+    _st: null
+  }));
+}
+// ── TAYLOR MODELS LOADER ──
+async function loadTaylorModels(){
+  try{
+    const res = await fetch('/public/data/all_models_taylor.json');
+    if(!res.ok) throw new Error('Cannot load all_models_taylor.json');
+    const j = await res.json();
+    const names = Array.isArray(j.all_models)?j.all_models:[];
+    console.log('[loadTaylorModels] Loaded',names.length,'model names from JSON');
+    MODELS = names.map((name,i)=>({
+      name,
+      color: colorForModel(name,i),
+      corr: 0.5,  // default placeholder
+      mae: 0,
+      rmse: 0,
+      bias: 0,
+      std: 1,
+      rmsd: 0,
+      on: true,
+      ticked: true
+    }));
+
+    // fetch metrics from server-side API
+    if(MODELS.length){
+      const q = encodeURIComponent(MODELS.map(m=>m.name).join(','));
+      console.log('[loadTaylorModels] Fetching metrics for:',q.substring(0,100)+'...');
+      const r = await fetch(`/api/taylor_metrics?model_names=${q}`);
+      console.log('[loadTaylorModels] API response status:',r.status);
+      if(r.ok){
+        const data = await r.json();
+        // Handle both array and single object responses
+        const docs = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
+        console.log('[loadTaylorModels] Received',docs.length,'metric documents:', docs);
+        
+        docs.forEach(doc=>{
+          const name = doc.Model || doc.model || doc.ModelName || doc.model_name;
+          console.log('[loadTaylorModels] Processing doc for model:',name,doc);
+          const idx = MODELS.findIndex(m=>m.name===name);
+          if(idx>=0){
+            const m = MODELS[idx];
+            // map API fields directly from response
+            m.corr = Number(doc.Correlation) || 0.5;
+            m.mae = Number(doc.MAE) || 0;
+            m.rmse = Number(doc.RMSE) || 0;
+            m.bias = Number(doc.Bias) || 0;
+            m.std = Number(doc.Std) || 1;
+            // recalc rmsd: E' = sqrt(σ^2 + 1 - 2σR)
+            m.rmsd = +(Math.sqrt(m.std**2 + 1 - 2*m.std*m.corr)).toFixed(3);
+            console.log('[loadTaylorModels] Updated',m.name,'with corr='+m.corr+', mae='+m.mae+', std='+m.std+', rmsd='+m.rmsd);
+          } else {
+            console.warn('[loadTaylorModels] Model not found in MODELS array:',name);
+          }
+        });
+      } else {
+        console.error('[loadTaylorModels] API error, status:',r.status);
+      }
+    }
+
+    console.log('[loadTaylorModels] Final MODELS:',MODELS);
+    // refresh UI
+    buildTaylorMList();
+    renderTaylor();
+    populateProjDrop();
+  }catch(e){console.error('Failed to load Taylor models',e);}
+}
+async function fetchModelData(names){
+  if(!names.length) return;
+  const uncached=names.filter(name=>!modelFetchCache[`${name}|${curForc}`]);
+  if(!uncached.length) return;
+  const query=encodeURIComponent(uncached.join(','));
+  try{
+    const res=await fetch(`/api/climate_model?model_names=${query}`);
+    if(!res.ok) return;
+    const data=await res.json();
+    // Handle both array and single object responses
+    const docs = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
+    docs.forEach(doc=>{
+      const name=doc.model_name||doc.name||doc.state;
+      if(name && Array.isArray(doc.years) && doc.years.length===71){
+        modelFetchCache[`${name}|${curForc}`]=doc.years.slice();
+      }
+    });
+  }catch(e){console.warn('Model API fetch failed',e);}
+}
+function getModelSeries(name){
+  const key=`${name}|${curForc}`;
+  if(modelFetchCache[key] && modelFetchCache[key].length===71) return modelFetchCache[key];
+  const idx=ATTR_MODELS.findIndex(m=>m.name===name);
+  return getMs(idx>=0?idx:0,curForc);
+}
+async function loadSSPModels(){
+  try{
+    const res=await fetch('/public/data/ssp_models_name.json');
+    if(!res.ok) throw new Error('Failed to load SSP model list');
+    sspModelMap=await res.json();
+    const keys=Object.keys(sspModelMap).sort((a,b)=>parseInt(a.slice(3))-parseInt(b.slice(3)));
+    if(keys.length && !keys.includes(curSSP)) curSSP=keys[0];
+    updateSSPButtonsAndSelect();
+    const list=document.getElementById('ssp-model-list');
+    if(list) list.textContent='Available models will appear after selecting an SSP scenario.';
+    populateProjDrop();
+  }catch(err){
+    console.warn('Could not load SSP models list',err);
+  }
+}
+function getSSPModelList(){
+  const models=sspModelMap[curSSP]||[];
+  return Array.from(new Set(models));
+}
+function renderSSPButtons(){
+  const container=document.getElementById('ssp-buttons');
+  if(!container) return;
+  container.innerHTML='';
+  const keys=Object.keys(sspModelMap).sort((a,b)=>parseInt(a.slice(3))-parseInt(b.slice(3)));
+  if(!keys.length){
+    container.innerHTML='<span style="color:var(--t3);font-size:0.82rem;">No SSP scenarios available.</span>';
+    return;
+  }
+  if(!keys.includes(curSSP)) curSSP=keys[0];
+  keys.forEach(key=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='ssp-btn'+(key===curSSP?' on':'');
+    btn.textContent=SSPP[key]?.label||key;
+    btn.onclick=()=>qSSP(key);
+    container.appendChild(btn);
+  });
+}
+function buildProjModels(){
+  const models=getSSPModelList();
+  const selectedNames=new Set(PROJ_MODELS.filter(m=>m.ticked).map(m=>m.name));
+  PROJ_MODELS=models.map((name,i)=>({
+    name,
+    color: colorForModel(name,i),
+    ticked: selectedNames.size ? selectedNames.has(name) : i < Math.min(3, models.length)
+  }));
+  buildProjModelList();
+}
+function buildProjModelList(){
+  const list=document.getElementById('proj-model-list');
+  if(!list) return;
+  list.innerHTML='';
+  if(!PROJ_MODELS.length){
+    list.innerHTML='<div style="font-size:0.78rem;color:var(--t3);padding:10px 0;">No projection models available for this SSP.</div>';
+    updateProjSelectionSummary();
+    return;
+  }
+  PROJ_MODELS.forEach((m,i)=>{
+    const d=document.createElement('div');
+    d.className='mrow'+(m.ticked?' on':'');
+    d.id=`pm-${i}`;
+    d.onclick=()=>projTickModel(i);
+    d.innerHTML=`<input type="checkbox" ${m.ticked?'checked':''} onclick="event.stopPropagation();projTickModel(${i})" style="accent-color:${m.color}"><div class="mdot" style="background:${m.color};"></div><div class="mname">${m.name}</div><div class="mval" style="font-size:0.76rem;color:var(--t3);">Compare</div>`;
+    list.appendChild(d);
+  });
+  updateProjSelectionSummary();
+}
+function updateProjSelectionSummary(){
+  const summary=document.getElementById('proj-selection-summary');
+  if(!summary) return;
+  const count=PROJ_MODELS.filter(m=>m.ticked).length;
+  summary.textContent = count ? `Comparing ${count} model${count!==1?'s':''}.` : 'Select at least one model to compare.';
+}
+function projTickModel(i){
+  if(!PROJ_MODELS[i]) return;
+  PROJ_MODELS[i].ticked=!PROJ_MODELS[i].ticked;
+  buildProjModelList();
+  renderProj();
+}
+function projTickAll(value){
+  PROJ_MODELS.forEach(m=>m.ticked=value);
+  buildProjModelList();
+  renderProj();
+}
+function projTrend(series){
+  const n=series.length;
+  const meanY=series.reduce((sum,v)=>sum+v,0)/n;
+  const meanX=(n-1)/2;
+  let num=0,den=0;
+  for(let i=0;i<n;i++){
+    num += (i-meanX)*(series[i]-meanY);
+    den += (i-meanX)**2;
+  }
+  return den?num/den:0;
+}
+function updateSSPSelect(){
+  const sel=document.getElementById('ssp-sel');
+  if(!sel) return;
+  sel.innerHTML='';
+  const keys=Object.keys(sspModelMap).sort((a,b)=>parseInt(a.slice(3))-parseInt(b.slice(3)));
+  keys.forEach(key=>{
+    const opt=document.createElement('option');
+    opt.value=key;
+    opt.textContent=SSPP[key]?.label||key;
+    sel.appendChild(opt);
+  });
+  if(keys.includes(curSSP)) sel.value=curSSP;
+}
+function updateSSPButtonsAndSelect(){
+  renderSSPButtons();
+  updateSSPSelect();
+}
+function getTickedProjModels(){
+  return PROJ_MODELS.filter(m=>m.ticked).map(m=>m.name);
+}
+async function fetchSSPProjectionData(models,ssp){
+  if(!ssp) return [];
+  const cacheKey=`${ssp}|${models.join(',')}`;
+  if(PROJ_CACHE[cacheKey]) return PROJ_CACHE[cacheKey];
+  try{
+    const q = encodeURIComponent(models.join(','));
+    const res = await fetch(`/api/ssp_data?model_names=${q}&ssp_name=${encodeURIComponent(ssp)}`);
+    if(!res.ok) return [];
+    const data = await res.json();
+    const docs = Array.isArray(data)?data:(data&&typeof data==='object'? [data] : []);
+    const valid = docs.filter(doc=>doc.model_name && Array.isArray(doc.precipitation) && doc.precipitation.length===86);
+    PROJ_CACHE[cacheKey] = valid;
+    return valid;
+  }catch(err){
+    console.warn('Failed to fetch SSP projection data',err);
+    return [];
+  }
+}
+function getProjSeries(modelName, ssp){
+  const models=PROJ_CACHE[`${ssp}|${getSSPModelList().join(',')}`]||[];
+  const found=models.find(doc=>doc.model_name===modelName);
+  if(found) return found.precipitation;
+  return null;
+}
+function onProjModelChange(){
+  selectedProjModel=document.getElementById('pm-sel').value||'';
+  renderProj();
+}
+function populateForcingOptions(){
+  const sel=document.getElementById('forc-sel');
+  sel.innerHTML='';
+  Object.keys(modelForcingMap).forEach(key=>{
+    const opt=document.createElement('option');opt.value=key;opt.textContent=key.toUpperCase();sel.appendChild(opt);
+  });
+  const saved=localStorage.getItem(ATTR_STORAGE.forcing)||Object.keys(modelForcingMap)[0];
+  if(saved && modelForcingMap[saved]) sel.value=saved;
+  curForc=sel.value;
+  buildAttrModels();
+}
+async function loadForcingConfig(){
+  try{
+    const res=await fetch('/public/data/model_forcing.json');
+    if(!res.ok) return;
+    modelForcingMap=await res.json();
+    populateForcingOptions();
+    restoreAttributionState();
+    onForcChange();
+  }catch(e){console.warn('Could not load forcing config',e);}
+}
+function restoreAttributionState(){
+  const savedMetric=localStorage.getItem(ATTR_STORAGE.metric);
+  if(savedMetric && ML[savedMetric]) curMetric=savedMetric;
+  const savedRange=getStoredJSON(ATTR_STORAGE.range);
+  if(savedRange?.start!==undefined && savedRange?.end!==undefined){
+    yrS=savedRange.start; yrE=savedRange.end;
+    document.getElementById('yr-s').value=yrS;
+    document.getElementById('yr-e').value=yrE;
+    document.getElementById('yr-disp').textContent=`${yrS} — ${yrE}`;
+  }
+  if(modelForcingMap[curForc]) buildAttrModels();
+}
+function saveAttrState(){
+  saveStoredJSON(ATTR_STORAGE.selected,ATTR_MODELS.filter(m=>m.ticked).map(m=>m.name));
+  localStorage.setItem(ATTR_STORAGE.forcing,curForc);
+  localStorage.setItem(ATTR_STORAGE.metric,curMetric);
+  saveStoredJSON(ATTR_STORAGE.range,{start:yrS,end:yrE});
+}
+
+// ── STATS ──
+function cStat(imd,model){
+  const n=imd.length,mx=imd.reduce((a,b)=>a+b)/n,my=model.reduce((a,b)=>a+b)/n;
+  let num=0,dx=0,dy=0,rmse=0;
+  imd.forEach((x,i)=>{num+=(x-mx)*(model[i]-my);dx+=(x-mx)**2;dy+=(model[i]-my)**2;rmse+=(x-model[i])**2;});
+  const r=num/Math.sqrt(dx*dy),vM=Math.sqrt(dy/n);
+  let sx=0,sy=0,sxy=0,sx2=0;model.forEach((v,i)=>{sx+=i;sy+=v;sxy+=i*v;sx2+=i*i;});
+  const slope=(n*sxy-sx*sy)/(n*sx2-sx**2)*10;
+  const mxD=imd.map((v,i)=>v-imd[0]-(imd[n-1]-imd[0])*i/(n-1));
+  const myD=model.map((v,i)=>v-model[0]-(model[n-1]-model[0])*i/(n-1));
+  const mm=mxD.reduce((a,b)=>a+b)/n,nm=myD.reduce((a,b)=>a+b)/n;
+  let an=0,ad=0,ay=0;mxD.forEach((x,i)=>{an+=(x-mm)*(myD[i]-nm);ad+=(x-mm)**2;ay+=(myD[i]-nm)**2;});
+  return{r,bias:my-mx,rmse:Math.sqrt(rmse/n),var:vM,trend:slope,anom:ad&&ay?an/Math.sqrt(ad*ay):0};
+}
+function gMV(st,m){return{corr:st.r,bias:st.bias,rmse:st.rmse,var:st.var,trend:st.trend,anom:st.anom}[m];}
+function mD(val,m){
+  if(val === null || val === undefined) return '—';
+  if(!Number.isFinite(val)) return '—';
+  if(m==='corr') return val.toFixed(3);
+  if(m==='mae'||m==='rmse'||m==='bias'||m==='std') return val.toFixed(2);
+  if(m==='anom') return val.toFixed(3);
+  if(m==='trend') return (val>=0?'+':'')+val.toFixed(1);
+  return val.toFixed(1);
+}
+function hRGB(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`${r},${g},${b}`;}
+
+// return metric from model object when available
+function gMVModel(m, metric){
+  if(!m) return NaN;
+  if(metric==='corr') return Number.isFinite(m.corr)?m.corr:NaN;
+  if(metric==='mae') return Number.isFinite(m.mae)?m.mae:NaN;
+  if(metric==='rmse') return Number.isFinite(m.rmse)?m.rmse:NaN;
+  if(metric==='bias') return Number.isFinite(m.bias)?m.bias:NaN;
+  if(metric==='std') return Number.isFinite(m.std)?m.std:NaN;
+  // fallback: attempt to use calculated stats
+  return NaN;
+}
+
+// ── YEAR ──
+function onYr(){
+  yrS=parseInt(document.getElementById('yr-s').value);
+  yrE=parseInt(document.getElementById('yr-e').value);
+  if(yrS>=yrE){yrE=yrS+5;document.getElementById('yr-e').value=yrE;}
+  document.getElementById('yr-disp').textContent=`${yrS} — ${yrE}`;
+  document.getElementById('ctx-period').textContent=`${yrS}–${yrE}`;
+  saveAttrState();
+  renderForcing();
+}
+
+// ── TAYLOR MODEL LIST ──
+function buildTaylorMList(){
+  const imd=getIMD(),list=document.getElementById('taylor-mlist');list.innerHTML='';
+  const sorted=[...MODELS].sort((a,b)=>{
+    const va=gMVModel(a,tMetric) || 0;
+    const vb=gMVModel(b,tMetric) || 0;
+    const good=MG[tMetric];
+    if(good==='high') return vb-va;
+    if(good==='low') return va-vb;
+    return Math.abs(va)-Math.abs(vb);
+  });
+  sorted.forEach((m,si)=>{
+    const i=MODELS.indexOf(m);
+    const val = gMVModel(m,tMetric);
+    const disp = mD(val,tMetric);
+    const d=document.createElement('div');
+    d.className='mrow'+(m.on?' on':'');d.id=`tm-${i}`;d.onclick=()=>toggleTM(i);
+    d.innerHTML=`<input type="checkbox" ${m.on?'checked':''} onclick="event.stopPropagation();toggleTM(${i})" style="accent-color:${m.color}"><div class="mdot" style="background:${m.color}"></div><div class="mname">${m.name}</div><div class="mval">${disp}</div>`;
+    list.appendChild(d);
+  });
+  // rebuild right-panel ranking
+  buildTaylorRank();
+}
+function toggleTM(i){MODELS[i].on=!MODELS[i].on;const row=document.getElementById(`tm-${i}`);if(row){row.className='mrow'+(MODELS[i].on?' on':'');row.querySelector('input').checked=MODELS[i].on;}renderTaylor();}
+function taylorToggleAll(s){MODELS.forEach(m=>m.on=s&&m.corr>=corrF);buildTaylorMList();renderTaylor();}
+
+// ── TAYLOR RIGHT PANEL RANK ──
+function buildTaylorRank(){
+  const imd=getIMD();
+  const active=MODELS.filter(m=>m.on);
+  const good=MG[tMetric];
+  const metricLabel = ML[tMetric] || tMetric;
+  const ranked=[...active].map(m=>({...m,_mv:gMVModel(m,tMetric)})).sort((a,b)=>{
+    if(good==='high') return (b._mv||0)-(a._mv||0);
+    if(good==='low') return (a._mv||0)-(b._mv||0);
+    // low-abs (e.g., bias)
+    return Math.abs(a._mv||0)-Math.abs(b._mv||0);
+  });
+  const vals=ranked.map(m=>Number.isFinite(m._mv)?Math.abs(m._mv):0),maxV=Math.max(...vals,.001);
+  const rl=document.getElementById('t-rank-list');rl.innerHTML='';
+  ranked.forEach((m,i)=>{
+    const pct=((Number.isFinite(m._mv)?Math.abs(m._mv):0)/maxV*100).toFixed(1);
+    const disp=Number.isFinite(m._mv)?`${metricLabel}=${mD(m._mv,tMetric)}`:'—';
+    const isTop=i===0;
+    rl.innerHTML+=`<div class="rrow" style="animation-delay:${i*.04}s;${isTop?`border-color:${m.color};background:rgba(${hRGB(m.color)},0.05);`:''}">
+        <div class="rn">#${i+1}</div>
+        <div class="rdot" style="background:${m.color};${isTop?`box-shadow:0 0 5px rgba(${hRGB(m.color)},0.5);`:''}"></div>
+        <div class="rnm" style="${isTop?'font-weight:700;color:var(--t1);':''}">${m.name.split('-').slice(0,2).join('-')} <span style="font-weight:600;color:${isTop?m.color:'var(--t3)'}">(#${i+1})</span></div>
+        <div class="rvl" style="color:${isTop?m.color:'var(--t3)'}">${disp}</div>
+        <div style="width:100%;margin-top:3px;"><div class="rbar"><div class="rbar-fill" style="width:${pct}%;background:${m.color};opacity:0.45;"></div></div></div>
+      </div>`;
+  });
+  if(!ranked.length)rl.innerHTML=`<div style="font-size:0.7rem;color:var(--t3);padding:10px 0;text-align:center;">No active models.</div>`;
+}
+
+// ── TAYLOR METRIC ──
+function setTMetric(m){
+  tMetric=m;
+  Object.keys(ML).forEach(k=>{const el=document.getElementById('t-mp-'+k); if(el) el.classList.toggle('on',k===m);});
+  document.getElementById('t-filter-label').textContent='Min '+ML[m];
+  buildTaylorMList();
+}
+
+// ── FORCING CHANGE ──
+function onForcChange(){
+  curForc=document.getElementById('forc-sel').value;
+  const fi=FORC[curForc];
+  document.getElementById('forc-badge').innerHTML=`<div style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:6px;background:${fi.bg};border:1px solid ${fi.bc};"><div style="width:8px;height:8px;border-radius:50%;background:${fi.color};flex-shrink:0;"></div><span style="font-size:0.72rem;font-weight:600;color:${fi.color};">${fi.full}</span></div>`;
+  document.getElementById('forc-desc').textContent=fi.desc;
+  document.getElementById('cmp-by-sec').style.display=curForc==='historical'?'':'none';
+  document.getElementById('tb-forc').textContent=fi.label;
+  document.getElementById('ctx-forc').textContent=fi.label;
+  const fc=document.getElementById('chip-f');fc.textContent=fi.label;fc.classList.add('on');
+  Object.keys(_c).forEach(k=>{if(k!=='_imd')delete _c[k];});
+  buildAttrModels();
+  saveAttrState();
+  buildMCList();
+  renderForcing();
+}
+
+// ── MODEL CHECKLIST (attribution) ──
+function buildMCList(){
+  const imd=getIMD(),list=document.getElementById('mc-list');list.innerHTML='';
+  ATTR_MODELS.forEach((m,i)=>{
+    const series=getModelSeries(m.name),st=cStat(imd,series);m._st=st;
+    const val=gMV(st,curMetric),disp=mD(val,curMetric);
+    const d=document.createElement('div');d.className='mrow'+(m.ticked?' on':'');
+    d.id=`mc-${i}`;d.onclick=()=>tickModel(i);
+    d.innerHTML=`<input type="checkbox" ${m.ticked?'checked':''} onclick="event.stopPropagation();tickModel(${i})" style="accent-color:${m.color}"><div class="mdot" style="background:${m.color};color:${m.color}"></div><div class="mname">${m.name}</div><div class="mval">${disp}</div>`;
+    list.appendChild(d);
+  });
+  updateChips();
+}
+function tickModel(i){ATTR_MODELS[i].ticked=!ATTR_MODELS[i].ticked;const r=document.getElementById(`mc-${i}`);if(r){r.className='mrow'+(ATTR_MODELS[i].ticked?' on':'');r.querySelector('input').checked=ATTR_MODELS[i].ticked;}saveAttrState();renderForcing();updateChips();}
+function tickAll(s){ATTR_MODELS.forEach(m=>m.ticked=s);saveAttrState();buildMCList();renderForcing();}
+function updateChips(){const t=ATTR_MODELS.filter(m=>m.ticked);document.getElementById('chip-m').textContent=`${t.length} MODEL${t.length!==1?'S':''}`;document.getElementById('chip-m').classList.toggle('on',t.length>0);document.getElementById('tb-ticked').textContent=t.length;}
+function setMetric(m){curMetric=m;Object.keys(ML).forEach(k=>{const el=document.getElementById('mp-'+k); if(el) el.classList.toggle('on',k===m);});document.getElementById('ctx-sort').textContent=m;saveAttrState();buildMCList();renderForcing();updateRankList();}
+
+// ── SORT (attribution) ──
+function setSort(m){curMetric=m;document.querySelectorAll('.sort-btn[data-sort]').forEach(b=>b.classList.toggle('on',b.dataset.sort===m));document.getElementById('ctx-sort').textContent=m;updateRankList();}
+function toggleSortDir(){sortDir*=-1;document.getElementById('sort-dir-btn').textContent=sortDir===1?'↑↓':'↓↑';updateRankList();}
+
+// ── FORCING CHART ──
+async function renderForcing(){
+  const allY=BASELINE_YEARS;
+  const imd=getIMD();
+  const anom=false;
+  const rmM=false;
+  const fi=FORC[curForc];
+  const si=Math.max(0,yrS-1950),ei=Math.min(70,yrE-1950);
+  const years=allY.slice(si,ei+1);
+  function xf(arr){const sl=arr.slice(si,ei+1);const b=anom?sl.reduce((a,c)=>a+c)/sl.length:0;return sl.map(v=>v-b);}
+  const ticked=ATTR_MODELS.filter(m=>m.ticked);
+  await fetchModelData(ticked.map(m=>m.name));
+  const traces=[];
+  const imdT=xf(imd);
+  traces.push({x:years,y:imdT,mode:'lines',name:'IMD',line:{color:'#2563eb',width:2.5},hovertemplate:'%{x}: %{y:.1f}<extra>IMD</extra>',showlegend:false});
+  if(rmM)traces.push({x:years,y:rm5(imdT),mode:'lines',line:{color:'rgba(37,99,235,0.35)',width:1.5,dash:'dot'},hoverinfo:'skip',showlegend:false});
+  ticked.forEach(m=>{
+    const sT=xf(getModelSeries(m.name));
+    traces.push({x:years,y:sT,mode:'lines',name:m.name,line:{color:m.color,width:1.8},hovertemplate:'%{x}: %{y:.1f}<extra>'+m.name+'</extra>',showlegend:false});
+    if(rmM)traces.push({x:years,y:rm5(sT),mode:'lines',line:{color:m.color,width:2.2,dash:'longdash'},hoverinfo:'skip',showlegend:false});
+  });
+  const ml=document.getElementById('model-legs');ml.innerHTML='';
+  ticked.forEach(m=>{ml.innerHTML+=`<div class="li"><div class="li-line" style="background:${m.color};width:16px;"></div><span style="font-size:0.62rem;">${m.name.split('-').slice(0,2).join('-')}</span></div>`;});
+  Plotly.react('forcingDiv',traces,{
+    ...PT,margin:{l:56,r:14,t:22,b:46},
+    xaxis:{title:{text:'Year',font:{size:11,color:'#6b7280'}},gridcolor:'rgba(37,99,235,0.06)',tickfont:{size:10},zeroline:false,range:[yrS,yrE]},
+    yaxis:{title:{text:anom?'Rainfall Anomaly (mm)':'Rainfall (mm/year)',font:{size:11,color:'#6b7280'}},gridcolor:'rgba(37,99,235,0.06)',tickfont:{size:10},zeroline:anom,zerolinecolor:'rgba(37,99,235,0.15)',zerolinewidth:1},
+    showlegend:false,hovermode:'x unified',
+    hoverlabel:{bgcolor:'rgba(255,255,255,0.97)',bordercolor:'rgba(37,99,235,0.25)',font:{size:11,color:'#111827'}},
+    annotations:[{x:.5,y:1.04,xref:'paper',yref:'paper',text:`${fi.full} · ${ticked.length} model${ticked.length!==1?'s':''} · ${anom?'Anomaly':'Absolute'} · ${yrS}–${yrE}`,showarrow:false,font:{size:9,color:'rgba(55,65,81,0.45)'}}]
+  },{responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d']});
+  updateRankList();scheduleAI();
+}
+
+// ── RANK (attribution) ──
+function updateRankList(){
+  const imd=getIMD(),ticked=ATTR_MODELS.filter(m=>m.ticked),good=MG[curMetric];
+  const metricLabel={corr:'R',bias:'Bias',rmse:'RMSE',var:'σ',trend:'Trend',anom:'Anom'}[curMetric]||curMetric;
+  const ranked=[...ticked].map(m=>{
+    if(!m._st){m._st=cStat(imd,getModelSeries(m.name));}
+    return{...m,_mv:gMV(m._st,curMetric)};
+  }).sort((a,b)=>{const d=good==='high'?b._mv-a._mv:Math.abs(a._mv)-Math.abs(b._mv);return d*sortDir;});
+  const vals=ranked.map(m=>Number.isFinite(m._mv)?Math.abs(m._mv):0),maxV=Math.max(...vals,.001);
+  const rl=document.getElementById('rk-list');rl.innerHTML='';
+  let trendSum=0,trendCount=0;
+  ranked.forEach((m,i)=>{
+    const pct=((Number.isFinite(m._mv)?Math.abs(m._mv):0)/maxV*100).toFixed(1);
+    const disp=Number.isFinite(m._mv)?`${metricLabel}=${mD(m._mv,curMetric)}`:'—';
+    const trendValue = m._st && Number.isFinite(m._st.trend) ? m._st.trend : NaN;
+    const trendText = Number.isFinite(trendValue) ? `${trendValue>=0?'+':''}${trendValue.toFixed(1)} mm/dec` : '—';
+    const trendColor = Number.isFinite(trendValue) ? (trendValue >= 0 ? 'var(--green)' : 'var(--red)') : 'var(--t3)';
+    if(Number.isFinite(trendValue)){ trendSum += trendValue; trendCount++; }
+    const isTop=i===0&&sortDir===1;
+    rl.innerHTML+=`<div class="rrow" style="animation-delay:${i*.04}s;${isTop?`border-color:${m.color};background:rgba(${hRGB(m.color)},0.05);`:''}">
+      <div class="rn">#${i+1}</div><div class="rdot" style="background:${m.color};${isTop?`box-shadow:0 0 5px rgba(${hRGB(m.color)},0.4);`:''}"></div>
+      <div class="rnm" style="${isTop?'font-weight:700;color:var(--t1);':''}">${m.name.split('-').slice(0,2).join('-')} <span style="font-weight:600;color:${isTop?m.color:'var(--t3)'}">(#${i+1})</span></div>
+      <div class="rtrend" style="color:${trendColor};">${trendText}</div>
+      <div class="rvl" style="color:${isTop?m.color:'var(--t3)'}">${disp}</div>
+      <div style="width:100%;margin-top:3px;"><div class="rbar"><div class="rbar-fill" style="width:${pct}%;background:${m.color};opacity:0.42;"></div></div></div>
+    </div>`;
+  });
+  const avgTrend = trendCount ? trendSum / trendCount : NaN;
+  const avgTrendText = Number.isFinite(avgTrend) ? `${avgTrend>=0?'+':''}${avgTrend.toFixed(2)} mm/dec` : '—';
+  const avgTrendColor = Number.isFinite(avgTrend) ? (avgTrend >= 0 ? 'var(--green)' : 'var(--red)') : 'var(--t3)';
+  const ctxTrendEl = document.getElementById('ctx-trend');
+  if(ctxTrendEl){ ctxTrendEl.textContent = avgTrendText; ctxTrendEl.style.color = avgTrendColor; }
+  if(!ranked.length)rl.innerHTML=`<div style="font-size:0.72rem;color:var(--t3);padding:10px 0;text-align:center;">Tick models to see rankings.</div>`;
+}
+
+// ── TAYLOR ──
+function arcP(r,t0,t1,n=80){const x=[],y=[];for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n;x.push(r*Math.cos(t));y.push(r*Math.sin(t));}return{x,y};}
+function cArc(cx,cy,r,n=120){const x=[],y=[];for(let i=0;i<=n;i++){const t=2*Math.PI*i/n,px=cx+r*Math.cos(t),py=cy+r*Math.sin(t);if(px>=0&&py>=0){x.push(px);y.push(py);}}return{x,y};}
+
+function buildTaylorTr(active){
+  const tr=[],OX=1;
+  const maxStd = Math.max(1.6, ...MODELS.map(m=>Number.isFinite(m.std)?m.std:0));
+  const MS = Math.max(1.6, maxStd * 1.08);
+  const oa=arcP(MS,0,Math.PI/2);
+  tr.push({x:[0,...oa.x,0],y:[0,...oa.y,0],mode:'lines',line:{color:'rgba(37,99,235,0.06)',width:1},fill:'toself',fillcolor:'rgba(37,99,235,0.025)',hoverinfo:'skip',showlegend:false});
+  [.25,.5,.75,1,1.25,1.5].forEach(r=>{const a=arcP(r,0,Math.PI/2);tr.push({x:a.x,y:a.y,mode:'lines',line:{color:r===1?'rgba(37,99,235,0.3)':'rgba(37,99,235,0.09)',width:r===1?1.6:0.8},hoverinfo:'skip',showlegend:false});});
+  [.25,.5,.75,1].forEach(r=>{const c=cArc(OX,0,r);tr.push({x:c.x,y:c.y,mode:'lines',line:{color:'rgba(37,99,235,0.14)',width:0.8,dash:'dot'},hoverinfo:'skip',showlegend:false});});
+  [.1,.2,.3,.4,.5,.6,.7,.8,.9,.95,.99].forEach(c=>{const t=Math.acos(c);tr.push({x:[0,MS*Math.cos(t)],y:[0,MS*Math.sin(t)],mode:'lines',line:{color:'rgba(37,99,235,0.07)',width:0.8},hoverinfo:'skip',showlegend:false});});
+  tr.push({x:[OX],y:[0],mode:'markers+text',marker:{size:14,color:'white',symbol:'circle',line:{color:'#1e3a5f',width:2.5}},text:['OBS'],textposition:'top center',textfont:{family:'JetBrains Mono',size:11,color:'#1e3a5f'},hoverinfo:'skip',showlegend:false});
+  if(!active.length)return tr;
+  const best=active.reduce((a,b)=>a.corr>b.corr?a:b);
+  const worst=active.reduce((a,b)=>a.corr<b.corr?a:b);
+  active.forEach(m=>{
+    const t=Math.acos(Math.max(-0.999,Math.min(0.999,m.corr)));
+    const plotStd = Math.min(m.std, MS * 0.98);
+    const x = plotStd * Math.cos(t), y = plotStd * Math.sin(t);
+    const iB=m.name===best.name,iW=m.name===worst.name;
+    const rank=`#${active.slice().sort((a,b)=>b.corr-a.corr).findIndex(v=>v.name===m.name)+1}`;
+    tr.push({x:[x],y:[y],mode:'markers',
+      marker:{size:iB?16:iW?14:10,color:iB?'rgba(22,163,74,0.12)':iW?'rgba(220,38,38,0.08)':m.color+'18',symbol:iB?'star':iW?'diamond':'circle',line:{color:iB?'#16a34a':iW?'#dc2626':m.color,width:iB||iW?2.5:1.5},opacity:.95},
+      text:[`<b>${m.name}</b><br>R: ${m.corr.toFixed(3)}<br>σ: ${m.std.toFixed(3)}<br>E': ${m.rmsd.toFixed(3)}<br>${iB?'✦ BEST':iW?'▼ WORST':rank}`],
+      hovertemplate:'%{text}<extra></extra>',
+      hoverlabel:{bgcolor:'rgba(255,255,255,0.97)',bordercolor:iB?'#16a34a':iW?'#dc2626':m.color,font:{family:'JetBrains Mono',size:11,color:'#111827'}},
+      showlegend:false});
+    tr.push({x:[x],y:[y + MS*0.02],mode:'text',text:[m.name.split('-').slice(0,2).join('-')],textposition:'top center',textfont:{family:'Inter',size:Math.max(8, Math.min(12, Math.round(MS*5))),color:iB?'#16a34a':iW?'#dc2626':'rgba(55,65,81,0.65)'},hoverinfo:'skip',showlegend:false});
+  });
+  return tr;
+}
+
+function buildTaylorLayout(){
+  const maxStd = Math.max(1.6, ...MODELS.map(m=>Number.isFinite(m.std)?m.std:0));
+  const MS = Math.max(1.6, maxStd * 1.08);
+  const anns=[];
+  const ins={overview:'Overview: spread, correlation, and reference agreement.',bias:'Bias: models far from OBS show larger systematic error.',skill:'Skill: top-performing models by correlation.',rank:'Rank: sorted by correlation R.'};
+  anns.push({x:.01,y:.99,xref:'paper',yref:'paper',text:ins[tMode],showarrow:false,font:{size:10,color:'rgba(55,65,81,0.45)'},align:'left'});
+  [.5,1,1.5].forEach(r=>anns.push({x:r,y:-.08,xref:'x',yref:'y',text:`${r.toFixed(1)}`,showarrow:false,font:{family:'JetBrains Mono',size:9,color:'rgba(55,65,81,0.45)'}}));
+  [.1,.2,.3,.4,.5,.6,.7,.8,.9,.95,.99].forEach(c=>{const t=Math.acos(c),r=MS+.09;anns.push({x:r*Math.cos(t),y:r*Math.sin(t),xref:'x',yref:'y',text:`${c}`,showarrow:false,font:{family:'JetBrains Mono',size:8,color:'rgba(37,99,235,0.45)'}});});
+  [.5,1].forEach(r=>anns.push({x:1+r*Math.cos(Math.PI*.72),y:r*Math.sin(Math.PI*.72),xref:'x',yref:'y',text:`E'=${r}`,showarrow:false,font:{family:'JetBrains Mono',size:8,color:'rgba(180,83,9,0.45)'}}));
+  anns.push({x:.5,y:-.13,xref:'paper',yref:'paper',text:'Standard Deviation (Normalised)',showarrow:false,font:{size:10,color:'rgba(55,65,81,0.38)'}});
+  anns.push({x:MS*.71,y:MS*.71+.1,xref:'x',yref:'y',text:'CORRELATION',showarrow:false,font:{size:9,color:'rgba(37,99,235,0.38)'},textangle:-45});
+  return{...PT,margin:{l:36,r:16,t:20,b:50},
+    xaxis:{range:[-.05,MS+.18],showgrid:false,zeroline:true,zerolinecolor:'rgba(37,99,235,0.07)',showticklabels:false},
+    yaxis:{range:[-.14,MS+.18],showgrid:false,zeroline:true,zerolinecolor:'rgba(37,99,235,0.07)',showticklabels:false,scaleanchor:'x',scaleratio:1},
+    annotations:anns,hoverdistance:14,hovermode:'closest',dragmode:'pan'};
+}
+
+function updateTaylorStats(active){
+  if(!active.length){['s0','s1','s2','s3','s4','s5'].forEach(id=>document.getElementById(id).textContent='—');return;}
+  const avg=active.reduce((s,m)=>s+m.corr,0)/active.length;
+  const best=active.reduce((a,b)=>a.corr>b.corr?a:b),worst=active.reduce((a,b)=>a.corr<b.corr?a:b);
+  const mxs=active.reduce((a,b)=>a.std>b.std?a:b),mnr=active.reduce((a,b)=>a.rmsd<b.rmsd?a:b);
+  document.getElementById('s0').textContent=active.length;
+  document.getElementById('s1').textContent=avg.toFixed(3);
+  document.getElementById('s2').textContent=best.name.split('-').slice(0,2).join('-');
+  document.getElementById('s3').textContent=worst.name.split('-').slice(0,2).join('-');
+  document.getElementById('s4').textContent=mxs.std.toFixed(2);
+  document.getElementById('s5').textContent=mnr.rmsd.toFixed(3);
+}
+
+function renderTaylor(){
+  const active=MODELS.filter(m=>m.on);
+  updateTaylorStats(active);
+  const cfg={responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d'],toImageButtonOptions:{format:'png',scale:3}};
+  if(!window._tI){Plotly.newPlot('plotDiv',buildTaylorTr(active),buildTaylorLayout(),cfg);window._tI=true;requestAnimationFrame(()=>requestAnimationFrame(rl));}
+  else Plotly.react('plotDiv',buildTaylorTr(active),buildTaylorLayout(),cfg);
+  buildTaylorRank();
+}
+
+function toggleAll(s){MODELS.forEach(m=>m.on=s&&m.corr>=corrF);buildTaylorMList();renderTaylor();}
+function onCF(v){corrF=parseFloat(v);document.getElementById('fv-val').textContent=corrF.toFixed(2);MODELS.forEach(m=>{if(m.corr<corrF)m.on=false;});buildTaylorMList();renderTaylor();}
+function resetF(){corrF=0;document.getElementById('cF').value=0;document.getElementById('fv-val').textContent='0.00';MODELS.forEach(m=>m.on=true);buildTaylorMList();renderTaylor();}
+function setTMode(m){tMode=m;['overview','bias','skill','rank'].forEach(x=>document.getElementById('ib-'+x).classList.toggle('on',x===m));renderTaylor();}
+
+// ── PROJECTION ──
+function populateProjDrop(){
+  const sel=document.getElementById('pm-sel'),pv=sel.value;
+  const modelList=getSSPModelList();
+  sel.innerHTML='<option value="">— select model —</option>';
+  modelList.forEach(name=>{
+    const info=MODELS.find(m=>m.name===name);
+    const o=document.createElement('option');
+    o.value=name;
+    o.textContent=`${name}${info?` (R=${info.corr.toFixed(2)})`:''}`;
+    sel.appendChild(o);
+  });
+  const defaultValue = pv && modelList.includes(pv) ? pv : selectedProjModel && modelList.includes(selectedProjModel) ? selectedProjModel : modelList[0] || '';
+  sel.value = defaultValue;
+  selectedProjModel = sel.value;
+  buildProjModels();
+  const rl=document.getElementById('rk-list-2');rl.innerHTML='';
+  [...MODELS].filter(m=>m.on).sort((a,b)=>b.corr-a.corr).slice(0,8).forEach((m,i)=>{
+    rl.innerHTML+=`<div class="rrow" style="animation-delay:${i*.04}s"><div class="rn">#${i+1}</div><div class="rdot" style="background:${m.color}"></div><div class="rnm">${m.name.split('-').slice(0,2).join('-')} <span style="font-weight:600;color:var(--t3)">(#${i+1})</span></div><div class="rvl" style="color:var(--t3)">R=${m.corr.toFixed(2)}</div></div>`;
+  });
+}
+async function renderProj(){
+  const years=Array.from({length:86},(_,i)=>2015+i);
+  const ssp=curSSP;
+  const ticked = getTickedProjModels();
+  const selectedNames = ticked.length ? ticked : selectedProjModel ? [selectedProjModel] : getSSPModelList().slice(0,Math.min(3,getSSPModelList().length));
+  const docs = await fetchSSPProjectionData(getSSPModelList(),ssp);
+  const plots = docs.filter(doc=>selectedNames.includes(doc.model_name));
+  const hasActual = plots.length>0;
+  let meanChange='—';
+  let spreadSummary='—';
+  let meanTrend='—';
+  const traces=[];
+  if(hasActual){
+    const meanSeries = years.map((_,i)=>plots.reduce((sum,doc)=>sum+doc.precipitation[i],0)/plots.length);
+    const upperSeries = years.map((_,i)=>Math.max(...plots.map(doc=>doc.precipitation[i])));
+    const lowerSeries = years.map((_,i)=>Math.min(...plots.map(doc=>doc.precipitation[i])));
+    const firstTen = meanSeries.slice(0,10).reduce((a,b)=>a+b,0)/10;
+    const lastTen = meanSeries.slice(-10).reduce((a,b)=>a+b,0)/10;
+    meanChange=`${(lastTen-firstTen).toFixed(2)} mm`;
+    spreadSummary=`${(upperSeries[upperSeries.length-1]-lowerSeries[lowerSeries.length-1]).toFixed(2)} mm`;
+    const trends = plots.map(doc=>projTrend(doc.precipitation));
+    meanTrend = `${(trends.reduce((a,b)=>a+b,0)/trends.length).toFixed(3)} mm/yr`;
+    traces.push({x:[...years,...years.slice().reverse()],y:[...upperSeries,...lowerSeries.slice().reverse()],fill:'toself',fillcolor:'rgba(37,99,235,0.06)',mode:'lines',line:{color:'transparent'},hoverinfo:'skip',showlegend:false});
+    traces.push({x:years,y:meanSeries,mode:'lines',name:`${SSPP[ssp]?.label||ssp} ensemble mean`,line:{color:SSPP[ssp]?.color||'#2563eb',width:2.6},hovertemplate:'%{x}: %{y:.1f}<extra>Ensemble mean</extra>'});
+    plots.forEach(doc=>{
+      traces.push({x:years,y:doc.precipitation,mode:'lines',name:doc.model_name,line:{color:colorForModel(doc.model_name,0),width:1.8},hovertemplate:'%{x}: %{y:.1f}<extra>'+doc.model_name+'</extra>'});
+    });
+  } else {
+    const sp=SSPP[ssp] || {label:ssp,color:'#2563eb',trend:0.01,spread:0.2};
+    const central=years.map((_,i)=>7+sp.trend*i*0.08+Math.sin(i*.4)*0.15);
+    const upper=central.map((v,i)=>v+sp.spread*0.3*(.3+i/86*.7));
+    const lower=central.map((v,i)=>v-sp.spread*0.3*(.3+i/86*.7));
+    traces.push({x:[...years,...years.slice().reverse()],y:[...upper,...lower.slice().reverse()],fill:'toself',fillcolor:'rgba(37,99,235,0.06)',mode:'lines',line:{color:'transparent'},hoverinfo:'skip',showlegend:false});
+    traces.push({x:years,y:central,mode:'lines',name:sp.label,line:{color:sp.color,width:2.6},hovertemplate:'%{x}: %{y:.1f}<extra>'+sp.label+'</extra>'});
+  }
+  const hY=Array.from({length:21},(_,i)=>1994+i);
+  const hist=hY.map((_,i)=>7+Math.sin(i*.4)*0.2+i*0.02);
+  traces.push({x:hY,y:hist,mode:'lines',name:'Historical',line:{color:'rgba(55,65,81,0.5)',width:2},hovertemplate:'%{x}: %{y:.1f}<extra>Historical</extra>'});
+  if(!hasActual){
+    Object.entries(SSPP).forEach(([k,s])=>{if(k===ssp)return;const c=years.map((_,i)=>7+s.trend*i*0.08+Math.sin(i*.4)*0.12);traces.push({x:years,y:c,mode:'lines',name:s.label,line:{color:s.color,width:1,dash:'dot'},opacity:.25});});
+  }
+  Plotly.react('projDiv',traces,{
+    ...PT,margin:{l:54,r:14,t:26,b:46},
+    xaxis:{title:{text:'Year',font:{size:11,color:'#6b7280'}},gridcolor:'rgba(37,99,235,0.06)',tickfont:{size:10},zeroline:false},
+    yaxis:{title:{text:'Rainfall (mm)',font:{size:11,color:'#6b7280'}},gridcolor:'rgba(37,99,235,0.06)',tickfont:{size:10},zeroline:false},
+    shapes:[{type:'line',x0:2015,x1:2015,y0:0,y1:1,yref:'paper',line:{color:'rgba(55,65,81,0.18)',width:1.5,dash:'dash'}}],
+    annotations:[{x:2016,y:.97,xref:'x',yref:'paper',text:'Historical | Projected',showarrow:false,font:{size:9,color:'rgba(55,65,81,0.38)'}},{x:.5,y:1.04,xref:'paper',yref:'paper',text:`${SSPP[curSSP]?.label || curSSP} · SSP Projection · Indian Subcontinent`,showarrow:false,font:{size:9,color:'rgba(55,65,81,0.42)'}}],
+    legend:{font:{size:9.5,color:'#374151'},bgcolor:'rgba(249,250,251,0.96)',bordercolor:'rgba(37,99,235,0.15)',borderwidth:1},
+    hovermode:'x unified',hoverlabel:{bgcolor:'rgba(255,255,255,0.97)',bordercolor:'rgba(37,99,235,0.25)',font:{size:11,color:'#111827'}}
+  },{responsive:true,displaylogo:false});
+  document.getElementById('r2-count').textContent=plots.length||'—';
+  document.getElementById('r2-model').textContent=selectedProjModel||'None';
+  document.getElementById('r2-change').textContent=hasActual?meanChange:'—';
+  document.getElementById('r2-spread').textContent=hasActual?spreadSummary:'—';
+  document.getElementById('r2-trend').textContent=hasActual?meanTrend:'—';
+}
+function onSSPChange(){curSSP=document.getElementById('ssp-sel').value;updateSSPState();}
+function qSSP(s){curSSP=s;document.getElementById('ssp-sel').value=s;updateSSPState();}
+function updateSSPState(){
+  document.getElementById('r2-ssp').textContent=curSSP;
+  document.getElementById('chip-s').textContent=curSSP;document.getElementById('chip-s').style.display='';document.getElementById('chip-s').classList.add('on');
+  const selectedLabel = SSPP[curSSP]?.label || curSSP;
+  document.querySelectorAll('.ssp-btn').forEach(p=>p.classList.toggle('on',p.textContent===selectedLabel));
+  populateProjDrop();
+  renderProj();
+}
+
+// ── AI ──
+function scheduleAI(){
+  clearTimeout(aiTimer);
+  aiTimer=setTimeout(()=>{
+    const t=MODELS.filter(m=>m.ticked);if(!t.length)return;
+    const imd=getIMD();
+    const ss=t.map(m=>{const mi=MODELS.indexOf(m),st=cStat(imd,getMs(mi,curForc));return`${m.name}: R=${st.r.toFixed(3)}, bias=${st.bias.toFixed(1)}mm, trend=${st.trend.toFixed(1)}mm/decade`;}).join('; ');
+    const key=`${curForc}_${curMetric}_${yrS}_${yrE}_${t.map(m=>m.name).join(',')}`;
+    if(key===lastKey)return;lastKey=key;callAI(t,curForc,ss);
+  },700);
+}
+function triggerAI(){lastKey='';scheduleAI();}
+async function callAI(ticked,forc,ss){
+  const ab=document.getElementById('ai-body');
+  ab.className='ai-body loading';
+  ab.innerHTML='<div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span style="margin-left:8px;">Generating insight…</span>';
+  const fi=FORC[forc];
+  try{
+    const resp=await fetch('/api/ai_insight', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        models: ticked.map(m=>m.name),
+        forcing: fi.full,
+        yearRange: `${yrS}–${yrE}`,
+        stats: ss
+      })
+    });
+    if (!resp.ok) throw new Error('AI service failed');
+    const data = await resp.json();
+    ab.className='ai-body';
+    ab.textContent = data.text || 'No insight returned. Try selecting more models or a different forcing.';
+  }catch(err){
+    console.error(err);
+    ab.className='ai-body';
+    ab.innerHTML=`<span style="font-size:0.72rem;color:var(--t3);">Unable to reach OpenAI insight service.</span>`;
+  }
+}
+
+function exportChart(){const ids=['plotDiv','forcingDiv','projDiv'];Plotly.downloadImage(ids[curTab],{format:'png',width:1920,height:1080,filename:`CMIP6_Step${curTab+1}`,scale:3});}
+
+// ── INIT ──
+window.addEventListener('load', function(){
+  loadForcingConfig();
+  loadTaylorModels();
+  loadSSPModels();
+  setTimeout(rl,350);
+});
+</script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</body>
+</html>

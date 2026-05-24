@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMIP6 Taylor Diagram</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1e3a5f;--blue:#2563eb;--bluet:rgba(37,99,235,0.08);
+  --green:#16a34a;--red:#dc2626;--amber:#b45309;
+  --bg:#f3f4f6;--surf:#ffffff;--s2:#f9fafb;--bdr:#e5e7eb;
+  --t1:#111827;--t2:#374151;--t3:#6b7280;
+  --font-sans:'Inter',system-ui,sans-serif;--font-mono:'JetBrains Mono','Fira Mono',monospace;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#111827;--surf:#1f2937;--s2:#111827;--bdr:#374151;
+  --t1:#f9fafb;--t2:#d1d5db;--t3:#6b7280;
+}}
+html,body{height:100%;overflow:hidden;font-family:var(--font-sans);color:var(--t1);background:var(--bg)}
+#shell{display:grid;grid-template-columns:220px 1fr 260px;height:100vh;overflow:hidden}
+.panel{background:var(--surf);border-right:0.5px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden;height:100vh}
+.panel.rp{border-right:none;border-left:0.5px solid var(--bdr)}
+.panel-head{padding:10px 14px;border-bottom:0.5px solid var(--bdr);flex-shrink:0}
+.panel-head h3{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.panel-body{flex:1;overflow-y:auto;padding:10px}
+.panel-body::-webkit-scrollbar{width:3px}
+.panel-body::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:9px}
+.sec{margin-bottom:14px}
+.sec-lbl{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.sec-lbl::after{content:'';flex:1;height:0.5px;background:var(--bdr)}
+select{width:100%;padding:6px 10px;border:0.5px solid var(--bdr);border-radius:6px;background:var(--s2);color:var(--t1);font-size:12px;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.mrow{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:6px;cursor:pointer;border:0.5px solid transparent;transition:all .12s;margin-bottom:2px}
+.mrow:hover{background:var(--s2);border-color:var(--bdr)}
+.mrow.on{background:var(--bluet);border-color:rgba(37,99,235,.15)}
+.mdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.mname{font-size:11px;flex:1;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mval{font-size:10px;font-family:var(--font-mono);color:var(--t3);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:var(--s2);border-radius:2px;outline:none;cursor:pointer;border:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--blue);cursor:pointer}
+.btn{font-size:10px;padding:4px 10px;border-radius:5px;border:0.5px solid var(--bdr);background:transparent;color:var(--t2);cursor:pointer;transition:all .12s;white-space:nowrap;font-family:var(--font-sans)}
+.btn:hover{border-color:var(--blue);color:var(--blue);background:var(--bluet)}
+.btn.on{border-color:var(--blue);color:var(--blue);background:var(--bluet);font-weight:600}
+#main-area{display:flex;flex-direction:column;background:var(--s2);overflow:hidden;height:100vh}
+.toolbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surf);border-bottom:0.5px solid var(--bdr);flex-shrink:0;overflow-x:auto}
+.toolbar::-webkit-scrollbar{height:0}
+.tsep{width:0.5px;height:16px;background:var(--bdr);flex-shrink:0}
+.tlbl{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);white-space:nowrap;flex-shrink:0}
+#diagram-wrap{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#taylor-svg{position:absolute;top:0;left:0;width:100%;height:100%}
+#zoom-canvas{position:absolute;top:0;left:0;width:100%;height:100%;cursor:crosshair}
+.stats-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:6px;background:var(--surf);border-bottom:0.5px solid var(--bdr);flex-shrink:0}
+.sc{background:var(--s2);border:0.5px solid var(--bdr);border-radius:6px;padding:8px 10px}
+.sc-l{font-size:9px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-bottom:3px}
+.sc-v{font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard{background:var(--s2);border:0.5px solid var(--bdr);border-radius:8px;padding:10px 11px;margin-bottom:7px;transition:all .15s;cursor:pointer}
+.rcard:hover{border-color:var(--t3)}
+.rcard-head{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.rn{font-family:var(--font-mono);font-size:10px;color:var(--t3);min-width:18px}
+.rdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rnm{font-size:12px;font-weight:500;flex:1;color:var(--t1)}
+.rcard-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.rstat{background:var(--surf);border:0.5px solid var(--bdr);border-radius:4px;padding:4px 7px}
+.rstat-l{font-size:9px;color:var(--t3);letter-spacing:.04em;text-transform:uppercase;margin-bottom:1px}
+.rstat-v{font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--t1)}
+.rbar{width:100%;height:2px;background:var(--bdr);border-radius:1px;margin-top:6px}
+.rbar-fill{height:100%;border-radius:1px;transition:width .4s}
+.badge{font-size:9px;padding:2px 6px;border-radius:3px;font-weight:600;flex-shrink:0}
+.badge-best{background:rgba(22,163,74,.1);color:var(--green);border:0.5px solid rgba(22,163,74,.2)}
+.badge-worst{background:rgba(220,38,38,.08);color:var(--red);border:0.5px solid rgba(220,38,38,.15)}
+#zoom-box{position:fixed;border:1.5px solid var(--blue);background:rgba(37,99,235,.06);border-radius:3px;pointer-events:none;display:none}
+.zoom-hint{font-size:10px;color:var(--t3);flex-shrink:0;white-space:nowrap}
+#tooltip{position:fixed;background:var(--surf);border:0.5px solid var(--bdr);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--t1);pointer-events:none;display:none;z-index:100;min-width:180px;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.tt-name{font-weight:500;margin-bottom:6px;font-size:12px}
+.tt-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.tt-item{display:flex;flex-direction:column}
+.tt-label{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.tt-value{font-family:var(--font-mono);font-size:11px;color:var(--t1)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="shell">
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="panel-head"><h3>CMIP6 Models</h3></div>
+    <div class="panel-body">
+      <div class="sec">
+        <div class="sec-lbl">Source</div>
+        <select><option>CMIP6 — 2024</option><option>CMIP5</option></select>
+      </div>
+      <div class="sec">
+        <div class="sec-lbl">Rank by metric</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">
+          <button class="btn on" id="mt-corr" onclick="setMetric('corr')">Correlation</button>
+          <button class="btn" id="mt-rmse" onclick="setMetric('rmse')">RMSE</button>
+          <button class="btn" id="mt-bias" onclick="setMetric('bias')">Bias</button>
+          <button class="btn" id="mt-std" onclick="setMetric('std')">Std</button>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-lbl">
+          Filter (min R)
+          <span id="cf-val" style="font-family:var(--font-mono);font-size:10px;color:var(--blue);margin-left:auto">0.00</span>
+        </div>
+        <input type="range" min="0" max="0.99" step="0.01" value="0" id="cf-slider" oninput="onCF(this.value)">
+      </div>
+      <div class="sec">
+        <div class="sec-lbl">
+          Models
+          <button class="btn" style="font-size:9px;padding:2px 6px;margin-left:auto" onclick="setAll(true)">ALL</button>
+          <button class="btn" style="font-size:9px;padding:2px 6px" onclick="setAll(false)">NONE</button>
+        </div>
+        <div id="mlist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main-area">
+    <div class="stats-bar">
+      <div class="sc"><div class="sc-l">Active</div><div class="sc-v" id="s-active">—</div></div>
+      <div class="sc"><div class="sc-l">Avg R</div><div class="sc-v" style="color:var(--blue)" id="s-avgr">—</div></div>
+      <div class="sc"><div class="sc-l">Best R</div><div class="sc-v" style="color:var(--green);font-size:10px" id="s-best">—</div></div>
+      <div class="sc"><div class="sc-l">Worst R</div><div class="sc-v" style="color:var(--red);font-size:10px" id="s-worst">—</div></div>
+      <div class="sc"><div class="sc-l">Max σ</div><div class="sc-v" id="s-maxs">—</div></div>
+      <div class="sc"><div class="sc-l">Min E′</div><div class="sc-v" id="s-mine">—</div></div>
+    </div>
+    <div class="toolbar">
+      <span class="tlbl">View</span>
+      <button class="btn on" id="vb-full" onclick="setView('full')">Full</button>
+      <button class="btn" id="vb-zoom" onclick="setView('zoom')">Zoomed</button>
+      <div class="tsep"></div>
+      <span class="tlbl">Labels</span>
+      <button class="btn on" id="lb-btn" onclick="toggleLabels()">Show</button>
+      <div class="tsep"></div>
+      <span class="tlbl">RMSD rings</span>
+      <button class="btn on" id="rmsd-btn" onclick="toggleRMSD()">Show</button>
+      <div class="tsep"></div>
+      <span class="zoom-hint" id="zoom-hint">Drag on diagram to zoom into a region</span>
+      <button class="btn" onclick="resetZoom()" style="margin-left:auto">Reset zoom</button>
+    </div>
+    <div id="diagram-wrap">
+      <svg id="taylor-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <canvas id="zoom-canvas"></canvas>
+      <div id="zoom-box"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel rp">
+    <div class="panel-head"><h3>Rankings</h3></div>
+    <div class="panel-body" id="rank-panel"></div>
+  </div>
+</div>
+
+<div id="tooltip">
+  <div class="tt-name" id="tt-name"></div>
+  <div class="tt-grid">
+    <div class="tt-item"><div class="tt-label">Correlation R</div><div class="tt-value" id="tt-corr"></div></div>
+    <div class="tt-item"><div class="tt-label">Std ratio σ</div><div class="tt-value" id="tt-std"></div></div>
+    <div class="tt-item"><div class="tt-label">RMSE</div><div class="tt-value" id="tt-rmse"></div></div>
+    <div class="tt-item"><div class="tt-label">Bias</div><div class="tt-value" id="tt-bias"></div></div>
+    <div class="tt-item"><div class="tt-label">E′ (cRMSD)</div><div class="tt-value" id="tt-rmsd"></div></div>
+    <div class="tt-item"><div class="tt-label">MAE</div><div class="tt-value" id="tt-mae"></div></div>
+  </div>
+</div>
+
+<script>
+const MODEL_DATA=[
+  {name:'MPI-ESM1-2-HR',color:'#1d4ed8',corr:.87,std:.92,rmse:.38,bias:.12,mae:.29},
+  {name:'EC-Earth3',color:'#7c3aed',corr:.84,std:1.05,rmse:.42,bias:-.08,mae:.33},
+  {name:'CESM2',color:'#b45309',corr:.81,std:1.12,rmse:.48,bias:.21,mae:.37},
+  {name:'MIROC6',color:'#be185d',corr:.79,std:.88,rmse:.51,bias:-.15,mae:.40},
+  {name:'NorESM2-MM',color:'#0369a1',corr:.83,std:.95,rmse:.44,bias:.07,mae:.34},
+  {name:'CanESM5',color:'#15803d',corr:.76,std:1.18,rmse:.57,bias:.31,mae:.45},
+  {name:'ACCESS-CM2',color:'#1558a8',corr:.82,std:.97,rmse:.46,bias:-.11,mae:.36},
+  {name:'UKESM1-0-LL',color:'#6d28d9',corr:.78,std:1.08,rmse:.53,bias:.18,mae:.42},
+  {name:'GFDL-CM4',color:'#0e7490',corr:.80,std:.93,rmse:.49,bias:-.05,mae:.38},
+  {name:'BCC-CSM2-MR',color:'#166534',corr:.73,std:1.21,rmse:.61,bias:.26,mae:.49},
+  {name:'INM-CM5-0',color:'#9b1c1c',corr:.70,std:1.28,rmse:.66,bias:.35,mae:.53},
+  {name:'MRI-ESM2-0',color:'#1e3a8a',corr:.85,std:.91,rmse:.40,bias:.03,mae:.31},
+  {name:'IPSL-CM6A-LR',color:'#92400e',corr:.74,std:1.15,rmse:.59,bias:-.22,mae:.47},
+  {name:'CNRM-CM6-1',color:'#134e4a',corr:.77,std:1.00,rmse:.55,bias:.14,mae:.43},
+  {name:'MPI-ESM1-2-LR',color:'#0891b2',corr:.82,std:.96,rmse:.45,bias:.09,mae:.35},
+];
+MODEL_DATA.forEach(m=>{
+  m.rmsd=+Math.sqrt(m.std**2+1-2*m.std*m.corr).toFixed(3);
+  m.on=true;
+});
+
+let curMetric='corr',showLabels=true,showRMSD=true,curView='full';
+let drag={active:false,sx:0,sy:0,ex:0,ey:0,w:0,h:0};
+
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('taylor-svg');
+const zoomBox=document.getElementById('zoom-box');
+const zc=document.getElementById('zoom-canvas');
+
+function makeSVGEl(tag,attrs={}){
+  const el=document.createElementNS(NS,tag);
+  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+  return el;
+}
+
+function getActive(){return MODEL_DATA.filter(m=>m.on);}
+
+function buildTaylor(){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  const active=getActive();
+  updateStats(active);
+  if(!active.length){buildRank([]);return;}
+
+  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const gridC=isDark?'rgba(255,255,255,0.07)':'rgba(37,99,235,0.07)';
+  const refLineC=isDark?'rgba(255,255,255,0.22)':'rgba(37,99,235,0.28)';
+  const bgFill=isDark?'rgba(37,99,235,0.04)':'rgba(37,99,235,0.025)';
+  const textC=isDark?'rgba(200,210,230,0.65)':'rgba(55,65,81,0.6)';
+  const labelC=isDark?'rgba(147,197,253,0.7)':'rgba(37,99,235,0.55)';
+  const axisC=isDark?'rgba(255,255,255,0.18)':'rgba(55,65,81,0.25)';
+
+  const W=800,PAD=72,OX=1;
+  const ALL_STD=active.map(m=>m.std);
+  const MS=Math.max(1.65,Math.max(...ALL_STD)*1.12);
+  const SC=(W-PAD*2)/MS;
+  const H=SC*MS+PAD+60;
+
+  svg.setAttribute('viewBox',`-${PAD} -30 ${W} ${H}`);
+
+  // Background quadrant fill
+  const bgPts=[];
+  for(let i=0;i<=100;i++){const t=Math.PI/2*i/100;bgPts.push(`${MS*SC*Math.cos(t)},${-MS*SC*Math.sin(t)}`);}
+  svg.appendChild(makeSVGEl('path',{d:`M0,0 ${bgPts.join(' ')} Z`,fill:bgFill,stroke:'none'}));
+
+  // Std deviation arcs (centred at origin)
+  [.25,.5,.75,1,1.25,1.5].forEach(r=>{
+    if(r>MS)return;
+    const pts=[];
+    for(let i=0;i<=100;i++){const t=Math.PI/2*i/100;pts.push(`${r*SC*Math.cos(t)},${-r*SC*Math.sin(t)}`);}
+    const isRef=r===1;
+    svg.appendChild(makeSVGEl('path',{
+      d:`M${pts[0]} ${pts.slice(1).join(' ')}`,fill:'none',
+      stroke:isRef?refLineC:gridC,
+      'stroke-width':isRef?1.5:.8,
+      'stroke-dasharray':isRef?'none':'5,4'
+    }));
+    // std label on x-axis
+    if(r<=MS){
+      const t2=makeSVGEl('text',{x:r*SC+2,y:14,'text-anchor':'start','font-size':'10','font-family':'var(--font-mono)','fill':textC});
+      t2.textContent=r.toFixed(2);svg.appendChild(t2);
+    }
+  });
+
+  // RMSD circles — correctly centred on OBS point (OX*SC, 0)
+  if(showRMSD){
+    [.25,.5,.75,1].forEach(r=>{
+      const cx=OX*SC,cy=0;
+      const pts=[];
+      for(let i=0;i<=200;i++){
+        const t=2*Math.PI*i/200;
+        const px=cx+r*SC*Math.cos(t),py=cy-r*SC*Math.sin(t);
+        if(px>=0&&py<=0&&px<=MS*SC+15&&py>=-MS*SC-15)pts.push(`${px},${py}`);
+      }
+      if(pts.length>3){
+        svg.appendChild(makeSVGEl('path',{
+          d:`M${pts[0]} ${pts.slice(1).join(' ')}`,fill:'none',
+          stroke:isDark?'rgba(180,83,9,0.35)':'rgba(180,83,9,0.2)',
+          'stroke-width':.85,'stroke-dasharray':'3,5'
+        }));
+        // label near midpoint of visible arc
+        const mi=Math.floor(pts.length*.25);
+        const [mx,my]=pts[mi].split(',').map(Number);
+        const rmsdT=makeSVGEl('text',{x:mx+3,y:my-3,'font-size':'9','font-family':'var(--font-mono)','fill':isDark?'rgba(217,119,6,0.55)':'rgba(180,83,9,0.45)'});
+        rmsdT.textContent=`E′=${r}`;svg.appendChild(rmsdT);
+      }
+    });
+  }
+
+  // Correlation radius lines (0→π/2 mapping: θ=acos(R))
+  [.1,.2,.3,.4,.5,.6,.7,.8,.9,.95,.99].forEach(c=>{
+    const t=Math.acos(c);
+    const ex=MS*SC*Math.cos(t),ey=-MS*SC*Math.sin(t);
+    svg.appendChild(makeSVGEl('line',{x1:0,y1:0,x2:ex,y2:ey,stroke:gridC,'stroke-width':.7}));
+    // correlation tick label just beyond arc
+    const lr=(MS+.14)*SC;
+    const lx=lr*Math.cos(t),ly=-lr*Math.sin(t);
+    const corrT=makeSVGEl('text',{'text-anchor':'middle','dominant-baseline':'middle','font-size':'10','font-family':'var(--font-mono)','fill':labelC});
+    corrT.setAttribute('x',lx);corrT.setAttribute('y',ly);
+    corrT.setAttribute('transform',`rotate(${-t*180/Math.PI},${lx},${ly})`);
+    corrT.textContent=c.toString();svg.appendChild(corrT);
+  });
+
+  // Axis lines
+  svg.appendChild(makeSVGEl('line',{x1:0,y1:0,x2:MS*SC+12,y2:0,stroke:axisC,'stroke-width':1}));
+  svg.appendChild(makeSVGEl('line',{x1:0,y1:0,x2:0,y2:-(MS*SC+12),stroke:axisC,'stroke-width':1}));
+
+  // X-axis label
+  const axX=makeSVGEl('text',{x:SC*MS/2,y:H-PAD-12,'text-anchor':'middle','font-size':'12','font-family':'var(--font-sans)','fill':textC,'font-weight':'500'});
+  axX.textContent='Standard deviation (normalised)';svg.appendChild(axX);
+
+  // Y-axis label (rotated)
+  const axY=makeSVGEl('text',{'text-anchor':'middle','font-size':'12','font-family':'var(--font-sans)','fill':textC,'font-weight':'500'});
+  axY.setAttribute('transform',`rotate(-90) translate(${-SC*MS/2},${-PAD+16})`);
+  axY.textContent='Standard deviation (normalised)';svg.appendChild(axY);
+
+  // Correlation arc label
+  const corrLbl=makeSVGEl('text',{'text-anchor':'middle','font-size':'11','font-family':'var(--font-sans)','fill':labelC});
+  const clAngle=-45*(Math.PI/180);
+  const clR=(MS+.35)*SC;
+  corrLbl.setAttribute('x',clR*Math.cos(-clAngle));
+  corrLbl.setAttribute('y',clR*Math.sin(-clAngle)-20);
+  corrLbl.setAttribute('transform',`rotate(-45,${clR*Math.cos(-clAngle)},${clR*Math.sin(-clAngle)-20})`);
+  corrLbl.textContent='CORRELATION';svg.appendChild(corrLbl);
+
+  // OBS reference marker
+  const refG=makeSVGEl('g',{transform:`translate(${OX*SC},0)`});
+  refG.appendChild(makeSVGEl('circle',{r:'11',fill:isDark?'rgba(30,58,95,0.8)':'white',stroke:isDark?'#93c5fd':'#1e3a5f','stroke-width':'2.5'}));
+  const refT=makeSVGEl('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':'9','font-family':'var(--font-sans)','font-weight':'600','fill':isDark?'#93c5fd':'#1e3a5f'});
+  refT.textContent='OBS';refG.appendChild(refT);
+  svg.appendChild(refG);
+
+  // Sort for rank labelling
+  const sorted=[...active].sort((a,b)=>b.corr-a.corr);
+  const best=sorted[0],worst=sorted[sorted.length-1];
+
+  // Model markers
+  active.forEach(m=>{
+    const theta=Math.acos(m.corr);           // correct angle mapping
+    const px=m.std*SC*Math.cos(theta);
+    const py=-m.std*SC*Math.sin(theta);
+    const isBest=m.name===best.name,isWorst=m.name===worst.name;
+    const rank=sorted.findIndex(v=>v.name===m.name)+1;
+
+    const g=makeSVGEl('g',{transform:`translate(${px},${py})`,style:'cursor:pointer'});
+
+    g.appendChild(makeSVGEl('circle',{
+      r:isBest?9:isWorst?8:6.5,
+      fill:isBest?'rgba(22,163,74,0.12)':isWorst?'rgba(220,38,38,0.08)':`${m.color}18`,
+      stroke:m.color,'stroke-width':isBest||isWorst?2:1.5,opacity:.95
+    }));
+
+    // inner symbol
+    const sym=makeSVGEl('text',{'text-anchor':'middle','dominant-baseline':'central',
+      'font-size':isBest?'8':'7','font-family':'var(--font-mono)','fill':m.color});
+    sym.textContent=isBest?'★':isWorst?'▼':rank;g.appendChild(sym);
+
+    // label
+    if(showLabels){
+      const lbl=makeSVGEl('text',{'text-anchor':'middle','dominant-baseline':'auto',y:'-13',
+        'font-size':'9','font-family':'var(--font-sans)','fill':isBest?(isDark?'#4ade80':'#16a34a'):isWorst?(isDark?'#f87171':'#dc2626'):textC,
+        'font-weight':isBest||isWorst?'500':'400'});
+      lbl.textContent=m.name.split('-').slice(0,2).join('-');g.appendChild(lbl);
+    }
+
+    g.addEventListener('mouseenter',e=>showTT(m,e));
+    g.addEventListener('mousemove',moveTT);
+    g.addEventListener('mouseleave',hideTT);
+    svg.appendChild(g);
+  });
+
+  buildRank(sorted);
+}
+
+function updateStats(active){
+  if(!active.length){
+    ['s-active','s-avgr','s-best','s-worst','s-maxs','s-mine'].forEach(id=>document.getElementById(id).textContent='—');
+    return;
+  }
+  const avg=active.reduce((s,m)=>s+m.corr,0)/active.length;
+  const sorted=[...active].sort((a,b)=>b.corr-a.corr);
+  const maxStd=active.reduce((a,b)=>a.std>b.std?a:b);
+  const minRmsd=active.reduce((a,b)=>a.rmsd<b.rmsd?a:b);
+  document.getElementById('s-active').textContent=active.length;
+  document.getElementById('s-avgr').textContent=avg.toFixed(3);
+  document.getElementById('s-best').textContent=sorted[0].name.split('-').slice(0,2).join('-');
+  document.getElementById('s-worst').textContent=sorted[sorted.length-1].name.split('-').slice(0,2).join('-');
+  document.getElementById('s-maxs').textContent=maxStd.std.toFixed(2);
+  document.getElementById('s-mine').textContent=minRmsd.rmsd.toFixed(3);
+}
+
+function buildRank(sorted){
+  const rp=document.getElementById('rank-panel');rp.innerHTML='';
+  if(!sorted.length){
+    rp.innerHTML='<p style="font-size:11px;color:var(--t3);text-align:center;padding:20px 0">No active models</p>';
+    return;
+  }
+  const goodHigh=curMetric==='corr';
+  const ranked=[...sorted].sort((a,b)=>goodHigh?b[curMetric]-a[curMetric]:Math.abs(a[curMetric])-Math.abs(b[curMetric]));
+  const vals=ranked.map(m=>Math.abs(m[curMetric]));
+  const maxV=Math.max(...vals,.001);
+  ranked.forEach((m,i)=>{
+    const isTop=i===0,isBot=i===ranked.length-1;
+    const div=document.createElement('div');
+    div.className='rcard';
+    if(isTop)div.style.cssText+=`border-color:${m.color};background:${m.color}10`;
+    const badge=isTop?`<span class="badge badge-best">Best</span>`:isBot?`<span class="badge badge-worst">Worst</span>`:'';
+    div.innerHTML=`
+      <div class="rcard-head">
+        <div class="rn">#${i+1}</div>
+        <div class="rdot" style="background:${m.color}"></div>
+        <div class="rnm">${m.name}</div>${badge}
+      </div>
+      <div class="rcard-grid">
+        <div class="rstat">
+          <div class="rstat-l">Correlation R</div>
+          <div class="rstat-v" style="color:${m.corr>.85?(isTop?m.color:'var(--green)'):'var(--t1)'}">${m.corr.toFixed(3)}</div>
+        </div>
+        <div class="rstat">
+          <div class="rstat-l">Std ratio σ</div>
+          <div class="rstat-v">${m.std.toFixed(3)}</div>
+        </div>
+        <div class="rstat">
+          <div class="rstat-l">RMSE mm/yr</div>
+          <div class="rstat-v">${m.rmse.toFixed(3)}</div>
+        </div>
+        <div class="rstat">
+          <div class="rstat-l">Bias mm/yr</div>
+          <div class="rstat-v" style="color:${Math.abs(m.bias)<.1?'var(--green)':Math.abs(m.bias)>.25?'var(--red)':'var(--t1)'}">${m.bias>0?'+':''}${m.bias.toFixed(3)}</div>
+        </div>
+        <div class="rstat">
+          <div class="rstat-l">E′ cRMSD</div>
+          <div class="rstat-v">${m.rmsd.toFixed(3)}</div>
+        </div>
+        <div class="rstat">
+          <div class="rstat-l">MAE mm/yr</div>
+          <div class="rstat-v">${m.mae.toFixed(3)}</div>
+        </div>
+      </div>
+      <div class="rbar"><div class="rbar-fill" style="width:${(Math.abs(m[curMetric])/maxV*100).toFixed(1)}%;background:${m.color};opacity:.5"></div></div>
+    `;
+    div.onclick=()=>{const mi=MODEL_DATA.findIndex(x=>x.name===m.name);toggleM(mi);};
+    rp.appendChild(div);
+  });
+}
+
+function buildMList(){
+  const list=document.getElementById('mlist');list.innerHTML='';
+  [...MODEL_DATA].sort((a,b)=>b.corr-a.corr).forEach(m=>{
+    const i=MODEL_DATA.indexOf(m);
+    const div=document.createElement('div');
+    div.className='mrow'+(m.on?' on':'');div.id=`mr-${i}`;
+    div.onclick=()=>toggleM(i);
+    div.innerHTML=`<input type="checkbox" ${m.on?'checked':''} onclick="event.stopPropagation();toggleM(${i})" style="accent-color:${m.color};width:12px;height:12px"><div class="mdot" style="background:${m.color}"></div><div class="mname">${m.name}</div><div class="mval">R=${m.corr.toFixed(2)}</div>`;
+    list.appendChild(div);
+  });
+}
+
+function toggleM(i){
+  MODEL_DATA[i].on=!MODEL_DATA[i].on;
+  const row=document.getElementById(`mr-${i}`);
+  if(row){row.className='mrow'+(MODEL_DATA[i].on?' on':'');row.querySelector('input').checked=MODEL_DATA[i].on;}
+  buildTaylor();
+}
+function setAll(s){MODEL_DATA.forEach(m=>m.on=s);buildMList();buildTaylor();}
+function onCF(v){
+  document.getElementById('cf-val').textContent=parseFloat(v).toFixed(2);
+  MODEL_DATA.forEach(m=>{if(m.corr<parseFloat(v))m.on=false;});
+  buildMList();buildTaylor();
+}
+function setMetric(m){
+  curMetric=m;
+  ['corr','rmse','bias','std'].forEach(k=>{const el=document.getElementById('mt-'+k);if(el)el.classList.toggle('on',k===m);});
+  buildRank([...getActive()].sort((a,b)=>b.corr-a.corr));
+}
+function toggleLabels(){showLabels=!showLabels;document.getElementById('lb-btn').classList.toggle('on',showLabels);buildTaylor();}
+function toggleRMSD(){showRMSD=!showRMSD;document.getElementById('rmsd-btn').classList.toggle('on',showRMSD);buildTaylor();}
+function setView(v){
+  curView=v;
+  document.getElementById('vb-full').classList.toggle('on',v==='full');
+  document.getElementById('vb-zoom').classList.toggle('on',v==='zoom');
+  document.getElementById('zoom-hint').textContent=v==='zoom'?'Drag to select zoom region':'Drag on diagram to zoom into a region';
+  if(v==='full')resetZoom();
+}
+function resetZoom(){buildTaylor();}
+
+// Tooltip
+const tt=document.getElementById('tooltip');
+function showTT(m,e){
+  document.getElementById('tt-name').textContent=m.name;
+  document.getElementById('tt-corr').textContent=m.corr.toFixed(4);
+  document.getElementById('tt-std').textContent=m.std.toFixed(4);
+  document.getElementById('tt-rmse').textContent=m.rmse.toFixed(4)+' mm/yr';
+  document.getElementById('tt-bias').textContent=(m.bias>0?'+':'')+m.bias.toFixed(4)+' mm/yr';
+  document.getElementById('tt-rmsd').textContent=m.rmsd.toFixed(4);
+  document.getElementById('tt-mae').textContent=m.mae.toFixed(4)+' mm/yr';
+  tt.style.display='block';moveTT(e);
+}
+function moveTT(e){tt.style.left=(e.clientX+14)+'px';tt.style.top=(e.clientY-10)+'px';}
+function hideTT(){tt.style.display='none';}
+
+// Zoom drag
+zc.addEventListener('mousedown',e=>{
+  if(curView!=='zoom')return;
+  const r=zc.getBoundingClientRect();
+  drag={active:true,sx:e.clientX-r.left,sy:e.clientY-r.top,ex:e.clientX-r.left,ey:e.clientY-r.top,w:r.width,h:r.height};
+  zoomBox.style.display='block';hideTT();
+});
+document.addEventListener('mousemove',e=>{
+  if(!drag.active)return;
+  const r=zc.getBoundingClientRect();
+  drag.ex=e.clientX-r.left;drag.ey=e.clientY-r.top;
+  const x=Math.min(drag.sx,drag.ex),y=Math.min(drag.sy,drag.ey),w=Math.abs(drag.ex-drag.sx),h=Math.abs(drag.ey-drag.sy);
+  zoomBox.style.left=(r.left+x)+'px';zoomBox.style.top=(r.top+y)+'px';zoomBox.style.width=w+'px';zoomBox.style.height=h+'px';
+});
+document.addEventListener('mouseup',()=>{
+  if(!drag.active)return;drag.active=false;zoomBox.style.display='none';
+  if(curView!=='zoom')return;
+  const dx=Math.abs(drag.ex-drag.sx),dy=Math.abs(drag.ey-drag.sy);
+  if(dx<10||dy<10)return;
+  const vb=svg.getAttribute('viewBox').split(' ').map(Number);
+  const lx=Math.min(drag.sx,drag.ex)/drag.w*vb[2]+vb[0];
+  const rx=Math.max(drag.sx,drag.ex)/drag.w*vb[2]+vb[0];
+  const ty=Math.min(drag.sy,drag.ey)/drag.h*vb[3]+vb[1];
+  const by=Math.max(drag.sy,drag.ey)/drag.h*vb[3]+vb[1];
+  svg.setAttribute('viewBox',`${lx} ${ty} ${rx-lx} ${by-ty}`);
+});
+
+window.addEventListener('resize',buildTaylor);
+buildMList();
+buildTaylor();
+</script>
+</body>
+</html>

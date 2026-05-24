@@ -1,0 +1,1339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rainfall Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/x-icon" href="../public/images/Screenshot 2026-03-20 214051.png">
+    <link href="https://cdn.maptiler.com/maptiler-sdk-js/v2.2.0/maptiler-sdk.css" rel="stylesheet" />
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v2.2.0/maptiler-sdk.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+      /* Under Construction Banner */
+      .construction-banner {
+        background: linear-gradient(90deg, #ff6b6b, #ff8787, #ff6b6b);
+        background-size: 200% 200%;
+        color: white;
+        padding: 16px 20px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 16px;
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+        animation: bannerFlash 2s ease-in-out infinite;
+        position: relative;
+        z-index: 1000;
+      }
+      .construction-banner::before {
+        content: '⚠️';
+        margin-right: 10px;
+      }
+      @keyframes bannerFlash {
+        0%, 100% { opacity: 1; background-position: 0% 50%; }
+        50% { opacity: 0.8; background-position: 100% 50%; }
+      }
+      
+      /* //font style */
+      @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+      * { font-family: 'DM Sans', sans-serif; }
+      .mono { font-family: 'DM Mono', monospace; }
+  
+      html, body { width: 100%; height: 100%; margin: 0; }
+      body { background: #f3f4f6; color: #111827; }
+      .main-container { width: 100%; margin: 0; padding: 0 8px; }
+      .flourish-wrap {
+        width: 100%;
+        min-height: 80vh;
+      }
+      .flourish-wrap .flourish-embed {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 80vh;
+      }
+  
+      nav { background: transparent; border-bottom: none; }
+  
+      .card {
+        background: linear-gradient(135deg, #ffffff 0%, #f9fbfd 100%);
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.08);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .card:hover {
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 40px rgba(15, 23, 42, 0.12);
+      }
+  
+      select {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232563eb' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 40px !important;
+        transition: all 0.2s ease;
+      }
+      select:hover {
+        border-color: #93c5fd !important;
+      }
+      select:focus {
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+  
+      .toggle-btn {
+        font-size: 13px;
+        font-weight: 700;
+        padding: 10px 18px;
+        border: 1.5px solid #cbd5e1;
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 12px;
+        background: #ffffff;
+        color: #64748b;
+      }
+      .toggle-btn.active {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        color: #fff;
+        border-color: #1e40af;
+        box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
+      }
+      .toggle-btn:not(.active):hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+      }
+  
+      input[type=range] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 100%;
+        height: 6px;
+        background: linear-gradient(to right, #dbeafe 0%, #93c5fd 50%, #3b82f6 100%);
+        outline: none;
+        border-radius: 6px;
+      }
+      input[type=range]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        border: 2px solid #ffffff;
+      }
+      input[type=range]::-moz-range-track {
+        background: linear-gradient(to right, #dbeafe 0%, #93c5fd 50%, #3b82f6 100%);
+        border: none;
+        border-radius: 6px;
+      }
+      input[type=range]::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        cursor: pointer;
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+      }
+  
+      .metric-label {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #64748b;
+        font-weight: 700;
+      }
+      .metric-value {
+        font-size: 36px;
+        font-weight: 800;
+        color: #1e40af;
+        line-height: 1.2;
+        font-family: 'DM Mono', monospace;
+      }
+      .metric-small {
+        font-size: 18px;
+        font-family: 'DM Mono', monospace;
+        font-weight: 600;
+        color: #1e40af;
+      }
+  
+      .insight-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f9fbfd 100%);
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.08);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .insight-card:hover {
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 40px rgba(15, 23, 42, 0.12);
+        transform: translateY(-2px);
+      }
+      .stats-card {
+        border-color: #bfdbfe;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      }
+      .stats-card .insight-title {
+        color: #1e40af;
+        font-weight: 800;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+      }
+      .stats-card .metric-card-layout {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+        border: 1.5px solid #dbeafe;
+        border-radius: 18px;
+        padding: 22px;
+        transition: all 0.2s ease;
+      }
+      .stats-card .metric-card-layout:hover {
+        border-color: #93c5fd;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+      }
+      .stats-card .metric-label {
+        color: #1e40af;
+        font-weight: 700;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+      }
+      .stats-card .metric-value {
+        color: #1e40af;
+        font-weight: 800;
+        font-size: 36px;
+        line-height: 1.2;
+      }
+      .stats-card .metric-small {
+        color: #2563eb;
+        font-weight: 600;
+        font-size: 17px;
+      }
+      .insight-title {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 14px;
+      }
+      .insight-body {
+        font-size: 16px;
+        line-height: 1.8;
+        color: #475569;
+        font-weight: 500;
+      }
+  
+      .map-container path {
+        stroke: #fff;
+        stroke-width: 1px;
+        cursor: pointer;
+      }
+      .map-container path.selected-a { fill: #1d4ed8; }
+      .map-container path.selected-b { fill: #2563eb; }
+      .map-container {
+        width: auto;
+        height: 70vh;
+      }
+
+      /* Legend styling improvements */
+      .bg-white.p-4.rounded-lg.border {
+        background: linear-gradient(135deg, #ffffff 0%, #f9fbfd 100%) !important;
+        border-color: #e5e7eb !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+      }
+
+      h4.text-sm.font-semibold {
+        color: #0f172a;
+        font-weight: 800;
+      }
+
+      /* Enhanced heading styles */
+      h1, h2, h3 {
+        color: #0f172a;
+      }
+
+      h1.text-4xl.font-bold {
+        letter-spacing: -0.025em;
+        font-weight: 900;
+      }
+
+      h3.text-2xl.font-semibold {
+        font-weight: 800;
+        color: #1f2937;
+      }
+
+      h3.text-xl.font-semibold {
+        font-weight: 800;
+        color: #1f2937;
+      }
+
+      /* Chart container improvement */
+      canvas#graph-rainfal {
+        filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.05));
+      }
+
+      .flex.gap-8.mt-4 {
+        padding-top: 8px;
+        border-top: 1px solid #e5e7eb;
+      }
+        width: 12px; height: 12px;
+        border-radius: 3px;
+        display: inline-block;
+        margin-right: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+  
+      /* Improved input field styling */
+      input[type=number], input[type=text] {
+        transition: all 0.2s ease;
+        border: 1.5px solid #e2e8f0 !important;
+        background: #ffffff !important;
+        font-weight: 500;
+      }
+      input[type=number]:focus, input[type=text]:focus {
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+      }
+      input[type=number]:hover, input[type=text]:hover {
+        border-color: #cbd5e1 !important;
+      }
+  
+      .tool-shell {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04), 0 16px 40px rgba(15, 23, 42, 0.08);
+      }
+
+      .intro-blend {
+        padding: 8px 4px 18px 4px;
+      }
+      .intro-blend h2 {
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 14px;
+        letter-spacing: -0.02em;
+      }
+      .intro-blend p {
+        font-size: 1.08rem;
+        line-height: 1.85;
+        color: #475569;
+        max-width: 980px;
+        font-weight: 500;
+      }
+      .intro-points {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 28px;
+      }
+      .intro-point {
+        font-size: 0.97rem;
+        color: #334155;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-weight: 500;
+      }
+      .intro-point::before {
+        content: "•";
+        color: #0f172a;
+        font-weight: 700;
+        line-height: 1;
+        margin-top: 2px;
+      }
+      @media (max-width: 768px) {
+        .intro-points { grid-template-columns: 1fr; }
+      }
+
+      /* Improved input field styling */
+      input[type=number], input[type=text] {
+        transition: all 0.2s ease;
+        border: 1.5px solid #e2e8f0 !important;
+        background: #ffffff !important;
+        font-weight: 500;
+      }
+      input[type=number]:focus, input[type=text]:focus {
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+      }
+      input[type=number]:hover, input[type=text]:hover {
+        border-color: #cbd5e1 !important;
+      }
+
+      .stats-stack {
+        display: grid;
+        gap: 20px;
+      }
+
+      .metric-card-layout {
+        display: grid;
+        grid-template-rows: auto auto auto 1fr;
+        gap: 18px;
+      }
+      .metric-top-grid {
+        min-height: 72px;
+      }
+      .metric-main-block {
+        min-height: 100px;
+      }
+      .metric-bottom-grid {
+        min-height: 72px;
+      }
+  
+      ::-webkit-scrollbar { width: 5px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+
+
+      /* Dynamic island */
+.glass{
+background:rgba(0, 0, 0, 0.82);
+backdrop-filter:blur(22px);
+border:1px solid rgba(0,0,0,.05);
+box-shadow:0 10px 40px rgba(0,0,0,.06);
+}
+    </style>
+</head>
+<body>
+<div class="construction-banner">
+  🚧 Website Under Construction - All Information is Incomplete and Unfinished 🚧
+</div>
+
+<!-- NAVBAR -->
+<nav class="fixed top-5 inset-x-0 mx-auto text-white z-50 w-[95%] max-w-5xl glass rounded-full px-8 py-1">
+  <div class="flex justify-between items-center gap-12">
+
+    <a href="/" class="flex items-end gap-3">
+      <img src="/public/images/Slice_1-removebg-preview.png" alt="Monsoon Atlas logo" class="h-16 rounded-2xl p-1 object-contain">
+
+    </a>
+
+    <div class="hidden md:flex gap-8 text-sm text-white">
+      <a href="/" class="hover:text-blue-400">Home</a>
+      <a href="/pages/precipitation" class="hover:text-blue-400">Rainfall</a>
+      <a href="/pages/climate-model" class="hover:text-blue-400">Climate Models</a>
+      <a href="#" class="hover:text-blue-400">Physics</a>
+      <a href="#" class="hover:text-blue-400">Energy Sector</a>
+      <a href="#" class="hover:text-blue-400">Understand Terms</a>
+      <a href="/pages/contributors" class="hover:text-blue-400">People</a>
+    </div>
+
+  </div>
+</nav>
+
+<!-- background image for rainfall section -->
+  <section class="relative w-full  h-[50vh] flex items-center justify-center" >
+  <div class="absolute inset-0">
+    <img 
+      src="../public/images/artem-beliaikin-srhpARcKWTI-unsplash.jpg" 
+      alt="background" 
+      class="w-full h-full object-cover opacity-85"
+    />
+    <div class="absolute inset-0 bg-black/40"></div>
+  </div>
+
+  
+
+  <!-- Center Text -->
+ 
+  <div class="relative z-10 text-center">
+    <h1 class="text-white text-4xl md:text-6xl font-bold tracking-wide">
+      Rainfall Analysis
+    </h1>
+  </div>
+</section>
+
+<div class="main-container">
+
+<div class="mx-2 md:mx-4 mb-6 intro-blend">
+  <p class="metric-label mb-2">Dataset Notes</p>
+  <h2>IMD 1 Degree Rainfall Dataset</h2>
+  <p>
+    IMD data is based on rain-gauge observations across India and interpolated to a regular grid.
+    It is treated as a strong observational reference for long-term rainfall analysis and monsoon behavior tracking.
+  </p>
+  <div class="intro-points">
+    <div class="intro-point">Approx. 100 km coarse resolution</div>
+    <div class="intro-point">Higher reliability over land regions</div>
+    <div class="intro-point">Suitable for long-term climatology</div>
+    <div class="intro-point">Daily average precipitation basis</div>
+    <div class="intro-point">Tracks monsoon trend changes clearly</div>
+    <div class="intro-point">Station-density limits in sparse regions</div>
+  </div>
+</div>
+
+<!-- Regional Selection Map -->
+<div class="card p-5">
+  <h3 class="text-2xl font-semibold mb-4 text-black">Regional Selection</h3>
+
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+    
+    <!-- MAP -->
+    <div class="lg:col-span-3">
+      <div id="regionalMap" class="rounded-2xl overflow-hidden border border-gray-200" style="height:90vh;"></div>
+      <!-- Legend -->
+      <div class="mt-4 bg-white p-4 rounded-lg border border-gray-200">
+        <h4 class="text-sm font-semibold mb-2">Mean Rainfall Scale (mm)</h4>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <div class="w-4 h-4 rounded" style="background-color: #e0f2fe;"></div>
+            <span class="text-xs">Low (4.0)</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="w-4 h-4 rounded" style="background-color: #3b82f6;"></div>
+            <span class="text-xs">Medium (5.0)</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="w-4 h-4 rounded" style="background-color: #1e40af;"></div>
+            <span class="text-xs">High (6.0+)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFO PANEL -->
+    <div class="bg-white text-black border border-slate-800 rounded-3xl p-6 shadow-2xl">
+      <p class="text-xs uppercase tracking-[0.24em] text-sky-300 mb-3">Selected District</p>
+      <h4 id="regionName" class="text-2xl font-semibold mb-5">None</h4>
+
+      <div class="space-y-5">
+        <div class="rounded-3xl bg-white p-5 border border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <div class="text-xs uppercase tracking-[0.18em] text-slate-400">Mean Rainfall</div>
+              <div id="regionMean" class="text-3xl font-bold text-black">-- mm</div>
+            </div>
+            <div class="rounded-full bg-sky-500/15 text-blue px-3 py-2 text-xs font-semibold">Rainfall</div>
+          </div>
+          <p id="regionStatus" class="mt-3 text-sm text-slate-400">Select a district to reveal rainfall indicators.</p>
+        </div>
+
+        <div class="grid gap-3">
+          <div class="rounded-3xl bg-white p-4 border border-slate-800 shadow-sm">
+            <div class="text-xs uppercase tracking-[0.18em] text-slate-400">Trend</div>
+            <div id="regionTrend" class="text-lg font-semibold text-black">--</div>
+          </div>
+          <div class="rounded-3xl bg-white p-4 border border-slate-800 shadow-sm">
+            <div class="text-xs uppercase tracking-[0.18em] text-slate-400">Correlation</div>
+            <div id="regionCorrelation" class="text-lg font-semibold text-black">--</div>
+          </div>
+          <div class="rounded-3xl bg-white p-4 border border-slate-800 shadow-sm">
+            <div class="text-xs uppercase tracking-[0.18em] text-slate-400">Variability</div>
+            <div id="regionVariability" class="text-lg font-semibold text-black">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MAIN -->
+<main class="md:px-2 py-5">
+  <div id="tab-overview" class="section active tool-shell h-full">
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold tracking-tight text-slate-900">Rainfall Comparison Tool</h1>
+      <p class="text-lg text-slate-500 mt-2">Dive into rainfall patterns across Indian states with a sleek, interactive dashboard built for clear insights</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
+      <div>
+        <label class="metric-label block mb-2">Select State A</label>
+        <select id="stateA" class="text-base border border-gray-200 rounded-xl px-4 py-3 bg-white w-full text-gray-800 focus:outline-none focus:ring-2 focus:ring-slate-500">
+         
+        </select>
+      </div>
+
+      <div>
+        <label class="metric-label block mb-2">Select State B</label>
+        <select id="stateB" class="text-base border border-gray-200 rounded-xl px-4 py-3 bg-white w-full text-gray-800 focus:outline-none focus:ring-2 focus:ring-slate-500">
+        
+        </select>
+      </div>
+
+      <div>
+        <label class="metric-label block mb-2">Data Type</label>
+        <div class="flex gap-2 flex-wrap">
+          <button class="toggle-btn active ext_dry">Mean</button>
+          <button class="toggle-btn ext_dry">Extreme</button>
+          <button class="toggle-btn ext_dry">Dry Days</button>
+        </div>
+      </div>
+
+
+
+      <div>
+        <label class="metric-label block mb-2">Year Range &nbsp;<span class="text-gray-800 font-semibold mono text-sm" id="yearRangeLabel">1950 - 2020</span></label>
+        <div class="flex flex-col gap-4">
+          <!-- Sliders -->
+          <div class="flex flex-col gap-2">
+            <input type="range" id="yearStart" class="mb-3" min="1950" max="2020" value="1950"/>
+            <input type="range" id="yearEnd" min="1950" max="2020" value="2020"/>
+          </div>
+          
+          <!-- Number Input Fields -->
+          <div class="flex gap-3 items-center">
+            <div class="flex-1">
+              <label class="text-xs text-gray-600 block mb-1">Start Year</label>
+              <input type="number" id="yearStartInput" min="1950" max="2020" value="1950" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blue-500"/>
+            </div>
+            <div class="flex items-center justify-center pt-5">
+              <span class="text-gray-600 font-semibold">→</span>
+            </div>
+            <div class="flex-1">
+              <label class="text-xs text-gray-600 block mb-1">End Year</label>
+              <input type="number" id="yearEndInput" min="1950" max="2020" value="2020" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blue-500"/>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <div class="xl:col-span-8">
+        <div class="card p-6">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">Rainfall Comparison Graph</h3>
+          <div style="height:540px">
+            <canvas id="graph-rainfal"></canvas>
+          </div>
+          <div class="flex gap-8 mt-4 justify-center">
+            <div class="flex items-center gap-2 text-xs text-gray-600">
+              <span class="legend-dot" style="background:#1a1a1a"></span>
+              <span id="legendA">Kerala</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-gray-600">
+              <span class="legend-dot" style="background:#bbb"></span>
+              <span id="legendB">Rajasthan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="xl:col-span-4">
+        <div class="insight-card stats-card h-full">
+          <div class="insight-title mb-4">State Statistics</div>
+          <div class="stats-stack">
+            <div class="metric-card-layout">
+              <div class="insight-title mb-1" id="metricsATitle">Kerala Metrics</div>
+              <div class="grid grid-cols-2 gap-4 metric-top-grid">
+                <div>
+                  <div class="metric-label">Max mean</div>
+                  <div class="metric-small" id="metAMax"></div>
+                </div>
+                <div>
+                  <div class="metric-label">Min mean</div>
+                  <div class="metric-small" id="metAMin">827 mm</div>
+                </div>
+              </div>
+              <div class="metric-main-block">
+                <div class="metric-label">Mean</div>
+                <div class="metric-value" id="metAMean">7 mm/day</div>
+              </div>
+              <div class="grid grid-cols-2 gap-4 metric-bottom-grid">
+                <div>
+                  <div class="metric-label">Trend</div>
+                  <div class="metric-small" id="metATrend">−1.8 mm/decade</div>
+                </div>
+                <div>
+                  <div class="metric-label">Variability</div>
+                  <div class="metric-small" id="metAVar">±10 mm</div>
+                </div>
+              </div>
+            </div>
+            <hr class="border-slate-200">
+            <div class="metric-card-layout">
+              <div class="insight-title mb-1" id="metricsBTitle">Rajasthan</div>
+              <div class="grid grid-cols-2 gap-4 metric-top-grid">
+                <div>
+                  <div class="metric-label">Max mean</div>
+                  <div class="metric-small" id="metBMax">940 mm</div>
+                </div>
+                <div>
+                  <div class="metric-label">Min mean</div>
+                  <div class="metric-small" id="metBMin">909 mm</div>
+                </div>
+              </div>
+              <div class="metric-main-block">
+                <div class="metric-label">Mean</div>
+                <div class="metric-value" id="metBMean">925 mm</div>
+              </div>
+              <div class="grid grid-cols-2 gap-4 metric-bottom-grid">
+                <div>
+                  <div class="metric-label">Trend</div>
+                  <div class="metric-small" id="metBTrend">−1.8 mm/decade</div>
+                </div>
+                <div>
+                  <div class="metric-label">Variability</div>
+                  <div class="metric-small" id="metBVar">±7 mm</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-7">
+      <div class="insight-card">
+        <div class="insight-title">What are you seeing?</div>
+        <div class="insight-body" id="insightWhat">
+          Monsoon rainfall across India shows a declining trend over the past 70 years, with increased variability in recent decades.
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-title">Why Matters?</div>
+        <div class="insight-body" id="insightWhy">
+          Understanding rainfall patterns helps predict monsoon behavior and supports agricultural planning and water management strategies.
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+
+  document.addEventListener("DOMContentLoaded", async function(){
+
+  maptilersdk.config.apiKey = "fJhchfzuCyZCObTWXKKd";
+
+  const map = new maptilersdk.Map({
+    container: 'regionalMap',
+    style: 'https://api.maptiler.com/maps/darkmatter/style.json?key=' + maptilersdk.config.apiKey,
+    center: [78, 22],
+    zoom: 4,
+    pitch: 0,
+    bearing: 0
+  });
+
+  map.on('load', async () => {
+
+    const geojson = await fetch('../public/data/district_mean_scaled_clean.geojson')
+      .then(r => r.json());
+
+    // Add unique IDs to features for hover state
+    geojson.features.forEach((feature, index) => {
+      feature.id = index;
+    });
+
+    map.addSource('districts', {
+      type: 'geojson',
+      data: geojson
+    });
+
+    map.addLayer({
+      id: 'district-fill',
+      type: 'fill',
+      source: 'districts',
+      paint: {
+        'fill-color': [
+          'interpolate',
+          ['linear'],
+          ['get', 'mean_scaled'],
+          4.0, '#e0f2fe', // Light blue for low
+          5.0, '#3b82f6', // Medium blue
+          6.0, '#1e40af'  // Dark blue for high
+        ],
+        'fill-opacity': [
+          'case',
+          ['boolean', ['feature-state', 'hover'], false], 1.0, // Full opacity on hover
+          0.8 // Default opacity
+        ]
+      }
+    });
+
+    map.addLayer({
+      id: 'district-border',
+      type: 'line',
+      source: 'districts',
+      paint: {
+        'line-color': '#ffffff',
+        'line-width': 1
+      }
+    });
+
+    map.addLayer({
+      id: 'district-selected',
+      type: 'line',
+      source: 'districts',
+      paint: {
+        'line-color': '#ff4444',
+        'line-width': 4
+      },
+      filter: ['==', ['get', 'District'], '']
+    });
+
+    map.on('click', 'district-fill', (e) => {
+
+      const props = e.features[0].properties;
+
+      const district =
+        props.District ||
+        props.district ||
+        props.DISTRICT ||
+        props.name ||
+        'Unknown Region';
+
+      const scaledValue =
+        props.mean_scaled ||
+        props.mean ||
+        props.MEAN ||
+        props.value ||
+        null;
+
+      const mean = scaledValue !== null ? Number(scaledValue).toFixed(2) : '--';
+      const trend = scaledValue !== null ? getTrend(Number(scaledValue)) : '--';
+      const correlation = scaledValue !== null ? getCorrelation(Number(scaledValue)) : '--';
+      const variability = scaledValue !== null ? getVariability(Number(scaledValue)) : '--';
+
+      document.getElementById('regionName').innerText = district;
+      document.getElementById('regionMean').innerText = mean !== '--' ? mean + ' mm' : '--';
+      document.getElementById('regionTrend').innerText = trend;
+      document.getElementById('regionCorrelation').innerText = correlation;
+      document.getElementById('regionVariability').innerText = variability;
+      document.getElementById('regionStatus').innerText = scaledValue !== null
+        ? `Detailed rainfall profile loaded for ${district}.`
+        : 'This district has no rainfall score available.';
+
+      map.setFilter('district-selected', [
+        '==',
+        ['get', 'District'],
+        district
+      ]);
+    });
+
+    // Add hover popup
+    let hoveredFeatureId = null;
+    const popup = new maptilersdk.Popup({
+      closeButton: false,
+      closeOnClick: false
+    });
+
+    map.on('mouseenter', 'district-fill', (e) => {
+      map.getCanvas().style.cursor = 'pointer';
+      const props = e.features[0].properties;
+      const district = props.District || 'Unknown District';
+      const meanValue = props.mean_scaled ? Number(props.mean_scaled).toFixed(2) : 'N/A';
+      popup.setLngLat(e.lngLat).setHTML(`<strong>${district}</strong><br>Mean Rainfall: ${meanValue} mm`).addTo(map);
+      
+      // Set hover state
+      if (hoveredFeatureId !== null) {
+        map.setFeatureState({ source: 'districts', id: hoveredFeatureId }, { hover: false });
+      }
+      hoveredFeatureId = e.features[0].id;
+      map.setFeatureState({ source: 'districts', id: hoveredFeatureId }, { hover: true });
+    });
+
+    map.on('mouseleave', 'district-fill', () => {
+      map.getCanvas().style.cursor = '';
+      popup.remove();
+      
+      // Reset hover state
+      if (hoveredFeatureId !== null) {
+        map.setFeatureState({ source: 'districts', id: hoveredFeatureId }, { hover: false });
+      }
+      hoveredFeatureId = null;
+    });
+
+    function getTrend(value) {
+      if (value >= 6.5) return 'Strong upward trend';
+      if (value >= 5) return 'Moderate upward trend';
+      if (value >= 3.5) return 'Stable to slightly rising';
+      return 'Low trend / variable';
+    }
+
+    function getCorrelation(value) {
+      if (value >= 6.5) return 'Strong positive';
+      if (value >= 5) return 'Positive';
+      if (value >= 3.5) return 'Weak positive';
+      return 'Low / mixed';
+    }
+
+    function getVariability(value) {
+      if (value >= 6.5) return 'Low variability';
+      if (value >= 5) return 'Moderate variability';
+      if (value >= 3.5) return 'High variability';
+      return 'Very high variability';
+    }
+
+  });
+
+});
+ 
+let endpoints = "mean_average_rainfalls";
+const stateA = document.getElementById("stateA");
+const stateB = document.getElementById("stateB");
+
+//  populates dropdown for state taking the json file provided
+(async function populateABstatename(){
+   const fetchdata  = await fetch("../public/data/stateName.json");
+   const data_statename = await fetchdata.json()
+   data_statename.stateName.forEach((element)=>{
+    stateA.innerHTML += `<option>${element}</option>`;
+    stateB.innerHTML += `<option>${element}</option>`;
+
+   })
+   
+   // Restore previously selected states
+   const savedStateA = localStorage.getItem('precipitation_stateA');
+   const savedStateB = localStorage.getItem('precipitation_stateB');
+   
+   if (savedStateA && data_statename.stateName.includes(savedStateA)) {
+     stateA.value = savedStateA;
+   } else if (data_statename.stateName.length > 0) {
+     stateA.value = data_statename.stateName[0];
+   }
+   if (savedStateB && data_statename.stateName.includes(savedStateB)) {
+     stateB.value = savedStateB;
+   } else if (data_statename.stateName.length > 1) {
+     stateB.value = data_statename.stateName[1];
+   } else if (data_statename.stateName.length > 0) {
+     stateB.value = data_statename.stateName[0];
+   }
+   
+   // Now load the initial chart data
+   loadChartData();
+
+ })();
+
+ 
+
+  
+  let currentPageContext = {
+    page: "rainfall",
+    selectedStateA: "",
+    selectedStateB: "",
+    yearStart: null,
+    yearEnd: null,
+    metricMode: "Mean",
+    yearAxis: [],
+    chartDataA: [],
+    chartDataB: [],
+    insightWhat: "",
+    insightWhy: ""
+  };
+let rainfallChart = null;
+  function chartpopulate(labelsX, dataA, dataB, stateNameA, stateNameB, trendA, trendB){
+    const ctx = document.getElementById("graph-rainfal").getContext("2d");
+    if (rainfallChart) rainfallChart.destroy();
+    const datasets = [{
+      label: stateNameA,
+      borderColor: "#2563eb",
+      backgroundColor: "rgba(37,99,235,0.12)",
+      pointRadius: 0,
+      pointHoverRadius: 5,
+      pointHitRadius: 12,
+      tension: 0.2,
+      fill: false,
+      data: dataA
+    }];
+
+    if (Array.isArray(dataB) && dataB.length && stateNameB) {
+      datasets.push({
+        label: stateNameB,
+        borderColor: "#ff8c42",
+        backgroundColor: "rgba(255,140,66,0.12)",
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHitRadius: 12,
+        tension: 0.2,
+        fill: false,
+        data: dataB
+      });
+    }
+
+    if (trendA && Array.isArray(labelsX) && labelsX.length > 0) {
+      datasets.push({
+        label: stateNameA + ' Trend',
+        borderColor: "#2563eb",
+        backgroundColor: "rgba(37,99,235,0)",
+        borderDash: [5, 5],
+        pointRadius: 0,
+        tension: 0.2,
+        fill: false,
+        data: trendA
+      });
+    }
+
+    if (trendB && Array.isArray(labelsX) && labelsX.length > 0) {
+      datasets.push({
+        label: stateNameB + ' Trend',
+        borderColor: "#ff8c42",
+        backgroundColor: "rgba(255,140,66,0)",
+        borderDash: [5, 5],
+        pointRadius: 0,
+        tension: 0.2,
+        fill: false,
+        data: trendB
+      });
+    }
+
+    rainfallChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labelsX,
+        datasets
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: "nearest",
+          axis: "x",
+          intersect: false
+        },
+        plugins: {
+          legend: { display: true },
+          title: { display: false },
+          tooltip: {
+            enabled: true,
+            callbacks: {
+              title: (items) => `Year: ${items[0].label}`,
+              label: (context) => {
+                const label = context.dataset.label || '';
+                const value = context.parsed.y;
+                return `${label}: ${typeof value === 'number' ? value.toFixed(4) : value}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { maxTicksLimit: 10 }
+          },
+          y: {
+            ticks: {
+              callback: (value) => `${value}`
+            }
+          }
+        }
+      }
+    });
+  }
+
+// this is the info card fuction
+ function showstats(dataA, statenamefirst, dataB, statenamesecond){
+  let rainfall_state = document.getElementById("metricsATitle");
+  let rainfall_max= document.getElementById("metAMax");
+  let rainfall_min= document.getElementById("metAMin");
+  let rainfall_trend= document.getElementById("metATrend");
+  let rainfall_mean= document.getElementById("metAMean");
+  let metAMaxLabel = document.querySelector('#metAMax').parentElement.querySelector('.metric-label');
+  let metAMinLabel = document.querySelector('#metAMin').parentElement.querySelector('.metric-label');
+  let metAMeanContainer = document.querySelector('#metAMean').closest('.metric-main-block');
+
+  let rainfall_stateB = document.getElementById("metricsBTitle");
+  let rainfall_maxB= document.getElementById("metBMax");
+  let rainfall_minB= document.getElementById("metBMin");
+  let rainfall_trendB= document.getElementById("metBTrend");
+  let rainfall_meanB= document.getElementById("metBMean");
+  let metBMaxLabel = document.querySelector('#metBMax').parentElement.querySelector('.metric-label');
+  let metBMinLabel = document.querySelector('#metBMin').parentElement.querySelector('.metric-label');
+  let metBMeanContainer = document.querySelector('#metBMean').closest('.metric-main-block');
+
+  let maxLabel = 'Max mean';
+  let minLabel = 'Min mean';
+  let showMean = true;
+
+  if (endpoints === 'extreme_state_rainfalls') {
+    maxLabel = 'Max grid count';
+    minLabel = 'Min grid count';
+    showMean = false;
+  } else if (endpoints === 'dry_state_rainfalls') {
+    maxLabel = 'Max dry days';
+    minLabel = 'Min dry days';
+    showMean = false;
+  }
+
+  metAMaxLabel.textContent = maxLabel;
+  metAMinLabel.textContent = minLabel;
+  metBMaxLabel.textContent = maxLabel;
+  metBMinLabel.textContent = minLabel;
+
+  metAMeanContainer.style.display = showMean ? 'block' : 'none';
+  metBMeanContainer.style.display = showMean ? 'block' : 'none';
+
+  rainfall_max.innerHTML= typeof dataA.max_rainfall_call === 'number' ? dataA.max_rainfall_call.toFixed(4) : (dataA.max_rainfall_call || 'N/A')
+  rainfall_min.innerHTML= typeof dataA.min_rainall_call === 'number' ? dataA.min_rainall_call.toFixed(4) : (dataA.min_rainall_call || 'N/A')
+  rainfall_state.innerHTML=statenamefirst
+  rainfall_trend.innerHTML= typeof dataA.coeffient_call === 'number' ? dataA.coeffient_call.toFixed(4) : (dataA.coeffient_call || 'N/A')
+  rainfall_trend.className = dataA.coeffient_call > 0 ? 'text-green-500' : 'text-red-500'
+  rainfall_mean.innerHTML = typeof dataA.annual_rainfall === 'number' ? dataA.annual_rainfall.toFixed(4) : (dataA.annual_rainfall || 'N/A')
+
+  rainfall_maxB.innerHTML= typeof dataB.max_rainfall_call === 'number' ? dataB.max_rainfall_call.toFixed(4) : (dataB.max_rainfall_call || 'N/A')
+  rainfall_minB.innerHTML= typeof dataB.min_rainall_call === 'number' ? dataB.min_rainall_call.toFixed(4) : (dataB.min_rainall_call || 'N/A')
+  rainfall_stateB.innerHTML=statenamesecond
+  rainfall_trendB.innerHTML= typeof dataB.coeffient_call === 'number' ? dataB.coeffient_call.toFixed(4) : (dataB.coeffient_call || 'N/A')
+  rainfall_trendB.className = dataB.coeffient_call > 0 ? 'text-green-500' : 'text-red-500'
+  rainfall_meanB.innerHTML = typeof dataB.annual_rainfall === 'number' ? dataB.annual_rainfall.toFixed(4) : (dataB.annual_rainfall || 'N/A')
+ }
+
+
+// for the year bar that we have
+  function getSelectedRange() {
+    const yearStart = document.getElementById("yearStart");
+    const yearEnd = document.getElementById("yearEnd");
+    let startYear = Number.parseInt(yearStart.value, 10);
+    let endYear = Number.parseInt(yearEnd.value, 10);
+
+    if (startYear > endYear) {
+      [startYear, endYear] = [endYear, startYear];
+      yearStart.value = String(startYear);
+      yearEnd.value = String(endYear);
+    }
+
+    document.getElementById("yearRangeLabel").textContent = `${startYear} - ${endYear}`;
+    return { startYear, endYear };
+  }
+
+// Generate AI insights from chart stats
+async function generateInsightsFromStats(stateAData, stateAName, stateBData, stateBName, startYear, endYear, endpoint) {
+  try {
+    const metricLabel = endpoint === 'extreme_state_rainfalls' ? 'Extreme Events' : endpoint === 'dry_state_rainfalls' ? 'Dry Days' : 'Mean Rainfall';
+    
+    // Call the chat assistant with the normalized data
+    const response = await fetch('/api/chat_assistant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        context: {
+          page: 'rainfall',
+          selectedStateA: stateAName,
+          selectedStateB: stateBName,
+          yearStart,
+          yearEnd,
+          metricMode: metricLabel,
+          chartDataA: stateAData.rainfall || [],
+          chartDataB: stateBData.rainfall || [],
+          yearAxis: stateAData.years || [],
+          whatSeeing: `Comparing ${stateAName} and ${stateBName} for ${metricLabel} data`,
+          whyMatters: 'Understanding these patterns helps predict rainfall behavior'
+        },
+        message: `Based on the ${metricLabel} data for ${stateAName} and ${stateBName} from ${startYear} to ${endYear}, please briefly describe (1) what patterns you observe in the rainfall data (in one paragraph), and (2) why these patterns matter for India's agriculture and water management (in one paragraph). Keep each paragraph to 2-3 sentences.`
+      })
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      const insights = data.reply || '';
+      
+      if (insights) {
+        // Split response into two parts
+        const paragraphs = insights.split('\n\n').filter(p => p.trim());
+        const whatText = paragraphs[0] || 'Unable to generate insight at this time.';
+        const whyText = paragraphs[1] || 'Understanding these patterns helps predict future monsoon behavior.';
+        
+        document.getElementById("insightWhat").innerText = whatText;
+        document.getElementById("insightWhy").innerText = whyText;
+        
+        // Update page context
+        currentPageContext.insightWhat = whatText;
+        currentPageContext.insightWhy = whyText;
+      }
+    }
+  } catch (err) {
+    console.error('Error generating insights:', err);
+    // Keep default text if AI fails
+  }
+}
+
+// why does this exists????
+  function normalizeSeriesByEndpoint(payload, endpoint, startYear, endYear) {
+    const years = Array.isArray(payload?.years) ? payload.years : [];
+    let values = [];
+
+    if (endpoint === "extreme_state_rainfalls") {
+      values = Array.isArray(payload?.grid_count) ? payload.grid_count : [];
+    } else if (endpoint === "dry_state_rainfalls") {
+      values = Array.isArray(payload?.no_of_dry_days) ? payload.no_of_dry_days : (Array.isArray(payload?.Events) ? payload.Events : []);
+    } else {
+      values = Array.isArray(payload?.rainfall) ? payload.rainfall : [];
+    }
+
+    const filteredYears = [];
+    const filteredValues = [];
+    years.forEach((year, index) => {
+      if (year >= startYear && year <= endYear) {
+        filteredYears.push(year);
+        filteredValues.push(values[index]);
+      }
+    });
+
+    return { years: filteredYears, rainfall: filteredValues };
+  }
+  async function loadChartData() {
+    try {
+      const { startYear, endYear } = getSelectedRange();
+
+      if (!stateA.value && stateA.options.length > 0) {
+        stateA.value = stateA.options[0].value;
+      }
+      if (!stateB.value && stateB.options.length > 0) {
+        stateB.value = stateB.options[0].value;
+      }
+
+      const statenamefirst = stateA.value || stateA.options[0]?.value || '';
+      const statenamesecond = stateB.value || stateB.options[1]?.value || stateB.options[0]?.value || '';
+
+      if (!statenamefirst || !statenamesecond) {
+        console.error('Missing state selection for chart load', { statenamefirst, statenamesecond });
+        return;
+      }
+
+      document.getElementById("legendA").innerHTML = statenamefirst;
+      document.getElementById("legendB").innerHTML = statenamesecond;
+
+      const stateAResponse = await fetch(`/api/${endpoints}?stateName=${encodeURIComponent(statenamefirst)}&rangestrt=${encodeURIComponent(startYear)}&rangeend=${encodeURIComponent(endYear)}`);
+      const stateBResponse = await fetch(`/api/${endpoints}?stateName=${encodeURIComponent(statenamesecond)}&rangestrt=${encodeURIComponent(startYear)}&rangeend=${encodeURIComponent(endYear)}`);
+
+      if (!stateAResponse.ok) {
+        const errorText = await stateAResponse.text();
+        console.error('Failed to load state A data', { url: stateAResponse.url, status: stateAResponse.status, errorText });
+      }
+      if (!stateBResponse.ok) {
+        const errorText = await stateBResponse.text();
+        console.error('Failed to load state B data', { url: stateBResponse.url, status: stateBResponse.status, errorText });
+      }
+
+      const stateARaw = stateAResponse.ok ? await stateAResponse.json() : {};
+      const stateAData = normalizeSeriesByEndpoint(stateARaw, endpoints, startYear, endYear);
+
+      const stateBRaw = stateBResponse.ok ? await stateBResponse.json() : {};
+      const stateBData = normalizeSeriesByEndpoint(stateBRaw, endpoints, startYear, endYear);
+
+      showstats(stateARaw, statenamefirst, stateBRaw, statenamesecond);
+
+      // Generate AI-powered insights asynchronously (using normalized data)
+      generateInsightsFromStats(stateAData, statenamefirst, stateBData, statenamesecond, startYear, endYear, endpoints);
+
+      const calculateTrendLine = (years, values, slope) => {
+        if (!Array.isArray(years) || !Array.isArray(values) || years.length === 0 || values.length === 0) return null;
+
+        const meanX = years.reduce((a, b) => a + b, 0) / years.length;
+        const meanY = values.reduce((a, b) => a + b, 0) / values.length;
+        const intercept = meanY - slope * meanX;
+
+        return years.map(year => intercept + slope * year);
+      };
+    const trendAData = calculateTrendLine(stateAData.years, stateAData.rainfall, stateARaw.coeffient_call || 0);
+    const trendBData = calculateTrendLine(stateBData.years, stateBData.rainfall, stateBRaw.coeffient_call || 0);
+
+    chartpopulate(
+      stateAData.years || [],
+      stateAData.rainfall || [],
+      stateBData.rainfall || [],
+      statenamefirst,
+      statenamesecond,
+      trendAData,
+      trendBData
+    );
+
+    const activeBtn = document.querySelector(".ext_dry.active");
+    currentPageContext = {
+      page: "rainfall",
+      selectedStateA: statenamefirst,
+      selectedStateB: statenamesecond,
+      yearStart,
+      yearEnd,
+      metricMode: activeBtn ? activeBtn.textContent.trim() : "Mean",
+      yearAxis: stateAData.years || [],
+      chartDataA: stateAData.rainfall || [],
+      chartDataB: stateBData.rainfall || [],
+      insightWhat: document.getElementById("insightWhat")?.innerText || "",
+      insightWhy: document.getElementById("insightWhy")?.innerText || "",
+      endpoint: endpoints
+    };
+  } catch (err) {
+    console.error('Error loading chart data:', err);
+  }
+
+  }
+  const button_element = document.getElementsByClassName("ext_dry");
+  if (!document.querySelector(".ext_dry.active")) {
+    const meanButton = Array.from(button_element).find(btn => btn.textContent.trim() === "Mean");
+    if (meanButton) meanButton.classList.add("active");
+  }
+  Array.from(button_element).forEach(element => {
+    element.addEventListener("click", (e)=>{
+      Array.from(button_element).forEach(btn => btn.classList.remove("active"));
+      e.currentTarget.classList.add("active");
+
+      const values = e.currentTarget.textContent.trim();
+      if (values === "Extreme") {
+        endpoints = "extreme_state_rainfalls";
+      } else if (values === "Dry Days") {
+        endpoints = "dry_state_rainfalls";
+      } else {
+        endpoints = "mean_average_rainfalls";
+      }
+      loadChartData();
+    });
+  });
+
+  const yearStart = document.getElementById("yearStart")
+  const yearEnd = document.getElementById("yearEnd")
+  const yearStartInput = document.getElementById("yearStartInput")
+  const yearEndInput = document.getElementById("yearEndInput")
+
+  // Sync sliders with number inputs
+  yearStart.addEventListener("input", () => {
+    yearStartInput.value = yearStart.value;
+    loadChartData();
+  })
+  yearEnd.addEventListener("input", () => {
+    yearEndInput.value = yearEnd.value;
+    loadChartData();
+  })
+
+  // Sync number inputs with sliders
+  yearStartInput.addEventListener("input", () => {
+    let val = Number.parseInt(yearStartInput.value, 10);
+    if (isNaN(val)) return;
+    val = Math.max(1950, Math.min(val, 2020));
+    yearStart.value = val;
+    yearStartInput.value = val;
+    loadChartData();
+  })
+  yearEndInput.addEventListener("input", () => {
+    let val = Number.parseInt(yearEndInput.value, 10);
+    if (isNaN(val)) return;
+    val = Math.max(1950, Math.min(val, 2020));
+    yearEnd.value = val;
+    yearEndInput.value = val;
+    loadChartData();
+  })
+
+  stateA.addEventListener("change", () => {
+    localStorage.setItem('precipitation_stateA', stateA.value);
+    if (typeof simulationState === 'undefined' || !simulationState.isRunning) {
+      loadChartData();
+    }
+  });
+  stateB.addEventListener("change", () => {
+    localStorage.setItem('precipitation_stateB', stateB.value);
+    if (typeof simulationState === 'undefined' || !simulationState.isRunning) {
+      loadChartData();
+    }
+  });
+ 
+  // loadChartData(); // Moved inside populateABstatename
+
+  window.getMonsoonPageContext = function () {
+    return {
+      ...currentPageContext,
+      whatSeeing: document.getElementById("insightWhat")?.innerText || currentPageContext.insightWhat || "",
+      whyMatters: document.getElementById("insightWhy")?.innerText || currentPageContext.insightWhy || ""
+    };
+  };
+
+</script>
+<script src="/chatbot-widget.js"></script>
+</body>
+</html>

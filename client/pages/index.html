@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Indian Summer Monsoon | Climate Analytics</title>
+
+    <link rel="stylesheet" href="../src/output.css" />
+    <link rel="icon" type="image/x-icon" href="../public/images/Screenshot 2026-03-20 214051.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      /* Under Construction Banner */
+      .construction-banner {
+        background: linear-gradient(90deg, #ff6b6b, #ff8787, #ff6b6b);
+        background-size: 200% 200%;
+        color: white;
+        padding: 16px 20px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 16px;
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+        animation: bannerFlash 2s ease-in-out infinite;
+        position: relative;
+        z-index: 1000;
+      }
+      .construction-banner::before {
+        content: '⚠️';
+        margin-right: 10px;
+      }
+      @keyframes bannerFlash {
+        0%,
+        100% {
+          opacity: 1;
+          background-position: 0% 50%;
+        }
+        50% {
+          opacity: 0.8;
+          background-position: 100% 50%;
+        }
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+        background: #fff;
+        color: #111827;
+        overflow-x: hidden;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Apple Glass */
+      .glass {
+        background: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(22px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+      }
+
+      /* Hero */
+      .hero-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 1.2s ease;
+      }
+      .hero-video.active {
+        opacity: 1;
+      }
+
+      .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.35),
+          rgba(0, 0, 0, 0.55),
+          rgba(0, 0, 0, 0.8)
+        );
+      }
+
+      .hero-title {
+        font-size: clamp(3rem, 7vw, 6rem);
+        font-weight: 700;
+        line-height: 1.02;
+        letter-spacing: -2px;
+        color: #fff;
+      }
+
+      .hero-copy {
+        color: #e5e7eb;
+      }
+
+      /* Buttons */
+      .btn-dark {
+        padding: 14px 28px;
+        border-radius: 999px;
+        background: #111827;
+        color: #fff;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+      .btn-dark:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 30px rgba(0, 0, 0, 0.14);
+      }
+
+      .btn-light {
+        padding: 14px 28px;
+        border-radius: 999px;
+        background: #f3f4f6;
+        color: #111827;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+      .btn-light:hover {
+        background: #e5e7eb;
+      }
+
+      /* Reveal */
+      .reveal {
+        opacity: 0;
+        transform: translateY(50px);
+        transition: 1s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .reveal.show {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* Cards */
+      .card {
+        border: 1px solid #ececec;
+        transition: 0.35s;
+      }
+      .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="construction-banner">
+      🚧 Website Under Construction - All Information is Incomplete and Unfinished 🚧
+    </div>
+
+    <!-- NAVBAR -->
+    <nav
+      class="fixed top-5 inset-x-0 mx-auto text-white z-50 w-[95%] max-w-5xl glass rounded-full px-8 py-1"
+    >
+      <div class="flex justify-between items-center gap-12">
+        <a href="/" class="flex items-end gap-3">
+          <img
+            src="/public/images/Slice_1-removebg-preview.png"
+            alt="Monsoon Atlas logo"
+            class="h-16 rounded-2xl p-1 object-contain"
+          />
+        </a>
+
+        <div class="hidden md:flex gap-8 text-sm text-white">
+          <a href="/" class="hover:text-blue-400">Home</a>
+          <a href="/pages/precipitation" class="hover:text-blue-400">Rainfall</a>
+          <a href="/pages/climate_model" class="hover:text-blue-400">Climate Models</a>
+          <a href="/pages/physics" class="hover:text-blue-400">Physics</a>
+          <a href="#" class="hover:text-blue-400">Energy Sector</a>
+          <a href="#" class="hover:text-blue-400">Understand Terms</a>
+          <a href="/pages" class="hover:text-blue-400">People</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="flex-grow">
+      <!-- HERO -->
+      <section
+        class="relative min-h-screen flex items-center justify-center text-center px-6 overflow-hidden"
+      >
+        <video id="v1" autoplay muted playsinline class="hero-video active">
+          <source src="../public/images/forestrain.mp4" type="video/mp4" />
+        </video>
+
+        <video id="v2" muted playsinline class="hero-video">
+          <source src="../public/images/water.mp4" type="video/mp4" />
+        </video>
+
+        <video id="v3" muted playsinline class="hero-video">
+          <source src="../public/images/earth.mp4" type="video/mp4" />
+        </video>
+
+        <div class="hero-overlay"></div>
+
+        <div class="relative z-10 reveal">
+          <h1 class="hero-title">The Indian Summer Monsoon</h1>
+
+          <p class="mt-8 text-lg md:text-xl hero-copy max-w-6xl mx-auto leading-relaxed">
+            Explore Indian Summer Monsoon rainfall with observational datasets, diagnostics, and
+            climate model simulations. The analysis highlights spatial patterns, temporal trends,
+            rainfall variability, and extreme precipitation during the June–September monsoon
+            season. It also brings together physics-based diagnostics to understand the processes
+            driving monsoon changes, along with CMIP6 climate model simulations to examine the
+            influence of forcing agents such as greenhouse gases and aerosols.
+          </p>
+
+          <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/pages/precipitation" class="btn-dark">Explore Statistics</a>
+            <a href="/pages/climate-model" class="btn-light">Climate Models</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section class="py-28 px-6">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+          <div class="reveal">
+            <img
+              src="../public/images/pexels-muhammad-rafi-zidane-3882057-5770001.jpg"
+              class="rounded-[32px] shadow-xl w-full h-[520px] object-cover"
+            />
+          </div>
+
+          <div class="reveal">
+            <p class="uppercase tracking-[4px] text-gray-500 text-sm mb-3">Rainfall Analysis</p>
+            <h2 class="text-4xl md:text-6xl font-semibold leading-tight">Regional Statistics</h2>
+
+            <p class="mt-6 text-gray-600 text-lg leading-loose">
+              Rainfall during the Indian Summer Monsoon varies strongly across the country. Strong
+              moisture transfer from the Arabian Sea and Bay of Bengal, results in extremely high
+              rainfall in the Western Ghats and the northeastern Himalayas. On the contrary,
+              portions of southeast and northwest India stay rather dry.
+            </p>
+
+            <a href="/pages/precipitation" class="inline-block mt-8 btn-dark">
+              Open Rainfall Data
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="py-28 px-6 bg-gray-50">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+          <div class="reveal order-2 md:order-1">
+            <p class="uppercase tracking-[4px] text-gray-500 text-sm mb-3">Future Projections</p>
+            <h2 class="text-4xl md:text-6xl font-semibold leading-tight">Climate Models</h2>
+
+            <p class="mt-6 text-gray-600 text-lg leading-loose">
+              Climate projections from the Coupled Model Intercomparison Project Phase 6 (CMIP6) are
+              computer simulations that represent interactions between the atmosphere, oceans, and
+              land to reproduce past and future climate conditions. These coupled climate models can
+              be used to examine trends in precipitation under different climate forcing factors
+              such as greenhouse gases and aerosols that influence climate change
+            </p>
+
+            <a href="/pages/climate-model" class="inline-block mt-8 btn-dark">
+              View CMIP6 Models
+            </a>
+          </div>
+
+          <div class="reveal order-1 md:order-2">
+            <img
+              src="../public/images/climate model.png"
+              class="rounded-[32px] shadow-xl w-full h-[520px] object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="py-28 px-6 bg-gray-50">
+        <div class="max-w-7xl mx-auto text-center reveal">
+          <p class="uppercase tracking-[4px] text-gray-500 text-sm mb-3">Applied Science</p>
+
+          <h2 class="text-4xl md:text-6xl font-semibold">Physics & Energy</h2>
+
+          <p class="mt-5 text-gray-600 max-w-3xl mx-auto text-lg">
+            Understand moisture transport, vertical motion, cloudiness, solar radiation and
+            renewable energy variability.
+          </p>
+        </div>
+
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 mt-20">
+          <div class="card rounded-[32px] p-10 reveal bg-white shadow-xl">
+            <img
+              src="../public/images/physcis based model.png"
+              class="rounded-2xl h-64 w-full object-cover mb-8"
+            />
+            <h3 class="text-3xl font-semibold mb-6">Atmospheric Physics</h3>
+            <p class="text-gray-600 text-lg leading-relaxed">
+              The illustrations help in understanding the relationship between the vertical motion
+              of air and moisture to explain rainfall. When air moves upward, it cools and
+              condenses, leading to precipitation, depending on how moisture changes with height.
+              The upward motion is influenced by large-scale atmospheric conditions such as
+              temperature changes and circulation patterns. This helps explain how moisture from the
+              surrounding oceans is lifted over the Indian subcontinent, leading to rainfall.
+            </p>
+          </div>
+
+          <div class="card rounded-[32px] p-10 reveal bg-white shadow-xl">
+            <img
+              src="../public/images/silhouette-windmills-field-sunset.jpg"
+              class="rounded-2xl h-64 w-full object-cover mb-8"
+            />
+            <h3 class="text-3xl font-semibold mb-6">Energy Sector</h3>
+            <p class="text-gray-600 text-lg leading-relaxed">
+              Precipitation-related analysis provides insight into renewable energy variability
+              across India. Variations in cloudiness and incoming solar radiation influence
+              fluctuations in energy availability and help identify spatial and temporal patterns in
+              renewable energy.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-black text-gray-200 py-16 px-6">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row gap-12 md:gap-24 justify-between">
+          <div>
+            <a href="/" class="flex items-center gap-3">
+              <img
+                src="../public/images/Slice_1-removebg-preview.png"
+                class="h-20 rounded-full p-2"
+              />
+            </a>
+            <p class="text-gray-400 mt-4 text-sm">Indian Summer Monsoon Intelligence Platform.</p>
+          </div>
+
+          <div>
+            <h4 class="font-semibold mb-4 text-white">Explore</h4>
+            <div class="space-y-2 text-gray-400 text-sm">
+              <a href="/" class="block hover:text-white">Home</a>
+              <a href="/pages/precipitation" class="block hover:text-white">Rainfall</a>
+              <a href="/pages/climate-model" class="block hover:text-white">Climate Models</a>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-semibold mb-4 text-white">Research</h4>
+            <div class="space-y-2 text-gray-400 text-sm">
+              <p>Physics</p>
+              <p>Energy</p>
+              <p>Glossary</p>
+            </div>
+          </div>
+
+          <div>
+            <!-- <h4 class="font-semibold  text-white">Partners</h4> -->
+            <div class="flex items-center">
+              <a href="https://www.akshayanikumbh.in/" target="_blank">
+                <img src="../public/images/lab logo.png" class="h-24 rounded-xl p-2" />
+              </a>
+
+              <a href="https://www.climate.iitb.ac.in/" target="_blank">
+                <img src="../public/images/ccs_logo.png" class="h-24 rounded-xl p-2" />
+              </a>
+
+              <a href="https://gesh.iitb.ac.in/" target="_blank">
+                <img src="../public/images/logo.svg" class="h-24 rounded-xl p-2" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="border-t border-white/10 mt-12 pt-8 text-sm text-gray-500 flex flex-col md:flex-row justify-between gap-4"
+        >
+          <p>© 2026 Indian Institute of Technology Bombay. All Rights Reserved.</p>
+          <a href="https://www.iitb.ac.in/" target="_blank" class="hover:text-white"
+            >www.iitb.ac.in</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="../assets/js/index.js"></script>
+
+    <script>
+      /* reveal */
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('show');
+            }
+          });
+        },
+        { threshold: 0.18 }
+      );
+
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+      /* hero video rotation */
+      const vids = [...document.querySelectorAll('.hero-video')];
+      let current = 0;
+
+      setInterval(() => {
+        vids[current].classList.remove('active');
+        current = (current + 1) % vids.length;
+        vids[current].classList.add('active');
+        vids[current].play().catch(() => {});
+      }, 7000);
+
+      window.getMonsoonPageContext = function () {
+        return {
+          page: 'home',
+          section: 'landing',
+          title: document.title,
+        };
+      };
+    </script>
+  </body>
+</html>
