@@ -416,7 +416,7 @@ box-shadow:0 10px 40px rgba(0,0,0,.06);
     <div class="hidden md:flex gap-8 text-sm text-white">
       <a href="/" class="hover:text-blue-400">Home</a>
       <a href="/pages/precipitation" class="hover:text-blue-400">Rainfall</a>
-      <a href="/pages/climate-model" class="hover:text-blue-400">Climate Models</a>
+      <a href="/pages/climate_model" class="hover:text-blue-400">Climate Models</a>
       <a href="#" class="hover:text-blue-400">Physics</a>
       <a href="#" class="hover:text-blue-400">Energy Sector</a>
       <a href="#" class="hover:text-blue-400">Understand Terms</a>
@@ -1018,13 +1018,67 @@ let rainfallChart = null;
     });
   }
 
-// this is the info card fuction
- function showstats(dataA, statenamefirst, dataB, statenamesecond){
+  function unwrapApiResponse(rawData) {
+    if (Array.isArray(rawData)) return rawData[0] || {};
+    return rawData || {};
+  }
+
+  function firstDefined(...values) {
+    return values.find(value => value !== undefined && value !== null);
+  }
+
+  function toNumeric(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function getSeriesStats(series) {
+    const normalized = Array.isArray(series)
+      ? series.map(value => toNumeric(value)).filter(value => value !== null)
+      : [];
+    if (!normalized.length) {
+      return { max: null, min: null, mean: null };
+    }
+    const max = Math.max(...normalized);
+    const min = Math.min(...normalized);
+    const mean = normalized.reduce((sum, value) => sum + value, 0) / normalized.length;
+    return { max, min, mean };
+  }
+
+  function computeTrendFromSeries(years, values) {
+    if (!Array.isArray(values) || values.length < 2) return null;
+    const numericY = values.map(toNumeric).filter(v => v !== null);
+    if (numericY.length !== values.length) return null;
+
+    const x = Array.isArray(years) && years.length === values.length
+      ? years.map(Number)
+      : values.map((_, idx) => idx);
+
+    const meanX = x.reduce((sum, value) => sum + value, 0) / x.length;
+    const meanY = numericY.reduce((sum, value) => sum + value, 0) / numericY.length;
+    const numerator = x.reduce((sum, xi, idx) => sum + ((xi - meanX) * (numericY[idx] - meanY)), 0);
+    const denominator = x.reduce((sum, xi) => sum + ((xi - meanX) ** 2), 0);
+    return denominator === 0 ? null : numerator / denominator;
+  }
+
+  function computeVariabilityFromSeries(series) {
+    if (!Array.isArray(series)) return null;
+    const numeric = series.map(toNumeric).filter(v => v !== null);
+    if (numeric.length < 2) return null;
+
+    const mean = numeric.reduce((sum, v) => sum + v, 0) / numeric.length;
+    const variance = numeric.reduce((sum, v) => sum + ((v - mean) ** 2), 0) / numeric.length;
+    return Math.sqrt(variance);
+  }
+
+// this is the info card function
+ function showstats(dataA, statenamefirst, dataB, statenamesecond, seriesA = [], seriesB = [], yearsA = [], yearsB = []){
   let rainfall_state = document.getElementById("metricsATitle");
   let rainfall_max= document.getElementById("metAMax");
   let rainfall_min= document.getElementById("metAMin");
   let rainfall_trend= document.getElementById("metATrend");
   let rainfall_mean= document.getElementById("metAMean");
+  let rainfall_var= document.getElementById("metAVar");
   let metAMaxLabel = document.querySelector('#metAMax').parentElement.querySelector('.metric-label');
   let metAMinLabel = document.querySelector('#metAMin').parentElement.querySelector('.metric-label');
   let metAMeanContainer = document.querySelector('#metAMean').closest('.metric-main-block');
@@ -1034,6 +1088,7 @@ let rainfallChart = null;
   let rainfall_minB= document.getElementById("metBMin");
   let rainfall_trendB= document.getElementById("metBTrend");
   let rainfall_meanB= document.getElementById("metBMean");
+  let rainfall_varB= document.getElementById("metBVar");
   let metBMaxLabel = document.querySelector('#metBMax').parentElement.querySelector('.metric-label');
   let metBMinLabel = document.querySelector('#metBMin').parentElement.querySelector('.metric-label');
   let metBMeanContainer = document.querySelector('#metBMean').closest('.metric-main-block');
@@ -1060,21 +1115,79 @@ let rainfallChart = null;
   metAMeanContainer.style.display = showMean ? 'block' : 'none';
   metBMeanContainer.style.display = showMean ? 'block' : 'none';
 
-  rainfall_max.innerHTML= typeof dataA.max_rainfall_call === 'number' ? dataA.max_rainfall_call.toFixed(4) : (dataA.max_rainfall_call || 'N/A')
-  rainfall_min.innerHTML= typeof dataA.min_rainall_call === 'number' ? dataA.min_rainall_call.toFixed(4) : (dataA.min_rainall_call || 'N/A')
-  rainfall_state.innerHTML=statenamefirst
-  rainfall_trend.innerHTML= typeof dataA.coeffient_call === 'number' ? dataA.coeffient_call.toFixed(4) : (dataA.coeffient_call || 'N/A')
-  rainfall_trend.className = dataA.coeffient_call > 0 ? 'text-green-500' : 'text-red-500'
-  rainfall_mean.innerHTML = typeof dataA.annual_rainfall === 'number' ? dataA.annual_rainfall.toFixed(4) : (dataA.annual_rainfall || 'N/A')
+  const statsA = getSeriesStats(seriesA);
+  const statsB = getSeriesStats(seriesB);
 
-  rainfall_maxB.innerHTML= typeof dataB.max_rainfall_call === 'number' ? dataB.max_rainfall_call.toFixed(4) : (dataB.max_rainfall_call || 'N/A')
-  rainfall_minB.innerHTML= typeof dataB.min_rainall_call === 'number' ? dataB.min_rainall_call.toFixed(4) : (dataB.min_rainall_call || 'N/A')
-  rainfall_stateB.innerHTML=statenamesecond
-  rainfall_trendB.innerHTML= typeof dataB.coeffient_call === 'number' ? dataB.coeffient_call.toFixed(4) : (dataB.coeffient_call || 'N/A')
-  rainfall_trendB.className = dataB.coeffient_call > 0 ? 'text-green-500' : 'text-red-500'
-  rainfall_meanB.innerHTML = typeof dataB.annual_rainfall === 'number' ? dataB.annual_rainfall.toFixed(4) : (dataB.annual_rainfall || 'N/A')
+  const maxA = firstDefined(toNumeric(dataA.max_rainfall_call), toNumeric(dataA.max_rainfall), toNumeric(dataA.max), toNumeric(dataA.grid_count), statsA.max);
+  const minA = firstDefined(toNumeric(dataA.min_rainfall_call), toNumeric(dataA.min_rainfall), toNumeric(dataA.min), statsA.min);
+  const meanA = firstDefined(toNumeric(dataA.annual_rainfall), toNumeric(dataA.mean), statsA.mean);
+  const rawTrendA = firstDefined(toNumeric(dataA.coeffient_call), toNumeric(dataA.coefficient_call), toNumeric(dataA.trend), null);
+  const trendA = rawTrendA !== null ? rawTrendA : computeTrendFromSeries(yearsA, seriesA);
+  const variabilityA = firstDefined(Array.isArray(dataA.variability) ? dataA.variability[0] : toNumeric(dataA.variability), computeVariabilityFromSeries(seriesA));
+
+  const maxB = firstDefined(toNumeric(dataB.max_rainfall_call), toNumeric(dataB.max_rainfall), toNumeric(dataB.max), toNumeric(dataB.grid_count), statsB.max);
+  const minB = firstDefined(toNumeric(dataB.min_rainfall_call), toNumeric(dataB.min_rainfall), toNumeric(dataB.min), statsB.min);
+  const meanB = firstDefined(toNumeric(dataB.annual_rainfall), toNumeric(dataB.mean), statsB.mean);
+  const rawTrendB = firstDefined(toNumeric(dataB.coeffient_call), toNumeric(dataB.coefficient_call), toNumeric(dataB.trend), null);
+  const trendB = rawTrendB !== null ? rawTrendB : computeTrendFromSeries(yearsB, seriesB);
+  const variabilityB = firstDefined(Array.isArray(dataB.variability) ? dataB.variability[0] : toNumeric(dataB.variability), computeVariabilityFromSeries(seriesB));
+
+  rainfall_max.innerHTML = Number.isFinite(maxA) ? maxA.toFixed(4) : (maxA !== null ? String(maxA) : 'N/A');
+  rainfall_min.innerHTML = Number.isFinite(minA) ? minA.toFixed(4) : (minA !== null ? String(minA) : 'N/A');
+  rainfall_state.innerHTML = statenamefirst;
+  rainfall_trend.innerHTML = Number.isFinite(trendA) ? trendA.toFixed(4) : (trendA !== null ? String(trendA) : 'N/A');
+  rainfall_trend.className = Number.isFinite(trendA) ? (trendA > 0 ? 'text-green-500' : 'text-red-500') : '';
+  rainfall_mean.innerHTML = Number.isFinite(meanA) ? meanA.toFixed(4) : (meanA !== null ? String(meanA) : 'N/A');
+  rainfall_var.innerHTML = Number.isFinite(variabilityA) ? ('±' + variabilityA.toFixed(2) + ' mm') : (variabilityA !== null ? String(variabilityA) : 'N/A');
+
+  rainfall_maxB.innerHTML = Number.isFinite(maxB) ? maxB.toFixed(4) : (maxB !== null ? String(maxB) : 'N/A');
+  rainfall_minB.innerHTML = Number.isFinite(minB) ? minB.toFixed(4) : (minB !== null ? String(minB) : 'N/A');
+  rainfall_stateB.innerHTML = statenamesecond;
+  rainfall_trendB.innerHTML = Number.isFinite(trendB) ? trendB.toFixed(4) : (trendB !== null ? String(trendB) : 'N/A');
+  rainfall_trendB.className = Number.isFinite(trendB) ? (trendB > 0 ? 'text-green-500' : 'text-red-500') : '';
+  rainfall_meanB.innerHTML = Number.isFinite(meanB) ? meanB.toFixed(4) : (meanB !== null ? String(meanB) : 'N/A');
+  rainfall_varB.innerHTML = Number.isFinite(variabilityB) ? ('±' + variabilityB.toFixed(2) + ' mm') : (variabilityB !== null ? String(variabilityB) : 'N/A');
  }
 
+  function normalizeSeriesByEndpoint(payload, endpoint, startYear, endYear) {
+    const years = Array.isArray(payload?.years) ? payload.years : [];
+    let values = [];
+
+    if (endpoint === "extreme_state_rainfalls") {
+      if (Array.isArray(payload?.grid_count)) {
+        values = payload.grid_count;
+      } else if (typeof payload?.grid_count === 'number' && Array.isArray(years)) {
+        values = years.map(() => payload.grid_count);
+      }
+    } else if (endpoint === "dry_state_rainfalls") {
+      if (Array.isArray(payload?.no_of_dry_days)) {
+        values = payload.no_of_dry_days;
+      } else if (Array.isArray(payload?.Events)) {
+        values = payload.Events;
+      } else if (typeof payload?.no_of_dry_days === 'number' && Array.isArray(years)) {
+        values = years.map(() => payload.no_of_dry_days);
+      }
+    } else {
+      if (Array.isArray(payload?.rainfall)) {
+        values = payload.rainfall;
+      } else if (Array.isArray(payload?.mean)) {
+        values = payload.mean;
+      } else if (Array.isArray(payload?.mean_average_rainfalls)) {
+        values = payload.mean_average_rainfalls;
+      }
+    }
+
+    const filteredYears = [];
+    const filteredValues = [];
+    years.forEach((year, index) => {
+      if (year >= startYear && year <= endYear) {
+        filteredYears.push(year);
+        filteredValues.push(values[index]);
+      }
+    });
+
+    return { years: filteredYears, rainfall: filteredValues };
+  }
 
 // for the year bar that we have
   function getSelectedRange() {
@@ -1144,30 +1257,6 @@ async function generateInsightsFromStats(stateAData, stateAName, stateBData, sta
   }
 }
 
-// why does this exists????
-  function normalizeSeriesByEndpoint(payload, endpoint, startYear, endYear) {
-    const years = Array.isArray(payload?.years) ? payload.years : [];
-    let values = [];
-
-    if (endpoint === "extreme_state_rainfalls") {
-      values = Array.isArray(payload?.grid_count) ? payload.grid_count : [];
-    } else if (endpoint === "dry_state_rainfalls") {
-      values = Array.isArray(payload?.no_of_dry_days) ? payload.no_of_dry_days : (Array.isArray(payload?.Events) ? payload.Events : []);
-    } else {
-      values = Array.isArray(payload?.rainfall) ? payload.rainfall : [];
-    }
-
-    const filteredYears = [];
-    const filteredValues = [];
-    years.forEach((year, index) => {
-      if (year >= startYear && year <= endYear) {
-        filteredYears.push(year);
-        filteredValues.push(values[index]);
-      }
-    });
-
-    return { years: filteredYears, rainfall: filteredValues };
-  }
   async function loadChartData() {
     try {
       const { startYear, endYear } = getSelectedRange();
@@ -1203,12 +1292,14 @@ async function generateInsightsFromStats(stateAData, stateAName, stateBData, sta
       }
 
       const stateARaw = stateAResponse.ok ? await stateAResponse.json() : {};
-      const stateAData = normalizeSeriesByEndpoint(stateARaw, endpoints, startYear, endYear);
+      const stateAObject = unwrapApiResponse(stateARaw);
+      const stateAData = normalizeSeriesByEndpoint(stateAObject, endpoints, startYear, endYear);
 
       const stateBRaw = stateBResponse.ok ? await stateBResponse.json() : {};
-      const stateBData = normalizeSeriesByEndpoint(stateBRaw, endpoints, startYear, endYear);
+      const stateBObject = unwrapApiResponse(stateBRaw);
+      const stateBData = normalizeSeriesByEndpoint(stateBObject, endpoints, startYear, endYear);
 
-      showstats(stateARaw, statenamefirst, stateBRaw, statenamesecond);
+      showstats(stateAObject, statenamefirst, stateBObject, statenamesecond, stateAData.rainfall, stateBData.rainfall, stateAData.years, stateBData.years);
 
       // Generate AI-powered insights asynchronously (using normalized data)
       generateInsightsFromStats(stateAData, statenamefirst, stateBData, statenamesecond, startYear, endYear, endpoints);

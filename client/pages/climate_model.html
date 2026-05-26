@@ -63,7 +63,7 @@ box-shadow:0 10px 40px rgba(0,0,0,.06);
     <div class="hidden md:flex gap-8 text-sm text-white">
       <a href="/" class="hover:text-blue-400">Home</a>
       <a href="/pages/precipitation" class="hover:text-blue-400">Rainfall</a>
-      <a href="/pages/climate-model" class="hover:text-blue-400">Climate Models</a>
+      <a href="/pages/climate_model" class="hover:text-blue-400">Climate Models</a>
       <a href="#" class="hover:text-blue-400">Physics</a>
       <a href="#" class="hover:text-blue-400">Energy Sector</a>
       <a href="#" class="hover:text-blue-400">Understand Terms</a>
@@ -340,10 +340,25 @@ input[type=range]::-webkit-slider-thumb {
 .tab-pane.active { display: flex; }
 
 /* ── PLOT ── */
-.plot-area {
+  .plot-area {
   flex: 1; min-height: 0;
   padding: 8px;
   display: flex; flex-direction: column; gap: 8px; overflow: hidden;
+}
+
+/* two-column layout for Taylor + radar */
+.plot-area.two-col { display: grid; grid-template-columns: 1fr 340px; gap: 8px; align-items: start; }
+.plot-area.two-col .plot-box { height: 420px; max-height: 560px; }
+.plot-area.two-col .plot-box#radarDiv { padding: 8px; }
+/* full-page Taylor: remove surrounding padding so plot fills viewport */
+#pane0 .plot-area { padding: 0; gap: 0; }
+#plotDiv.fullpage { margin: 0; width: 100vw; max-width: 100%; height: calc(100vh - 100px); border: none; border-radius: 0; box-shadow: none; }
+#plotDiv.fullpage .plot-canvas, #plotDiv.fullpage .main-svg { width:100% !important; height:100% !important; }
+.mrow.selected { box-shadow: 0 0 0 2px rgba(37,99,235,0.12); border-radius:7px; }
+.mrow.compare-on { border-color: rgba(37,99,235,0.22); box-shadow: 0 2px 8px rgba(37,99,235,0.06); }
+
+@media (max-width: 900px){
+  .plot-area.two-col { grid-template-columns: 1fr; }
 }
 .plot-box {
   flex: 1; min-height: 0; width: 100%;
@@ -362,6 +377,16 @@ input[type=range]::-webkit-slider-thumb {
   padding: 6px 14px; background: var(--surf);
   border-top: 1px solid var(--bdr); flex-shrink: 0; overflow-x: auto;
 }
+.legend-card {
+  background: var(--surf); border: 1px solid var(--bdr); border-radius: 8px;
+  padding: 6px 8px; box-shadow: 0 6px 18px rgba(15,23,42,0.03);
+  display: flex; flex-direction: row; flex-wrap: wrap; gap:6px; align-items:center;
+}
+.legend-card .legend-item { display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;background:transparent;border:1px solid transparent;cursor:pointer;min-width:140px; }
+.legend-card .legend-item:hover{background:var(--s2);border-color:var(--bdr2)}
+.legend-card .legend-swatch{width:16px;height:16px;border-radius:3px;flex-shrink:0;display:inline-block}
+.legend-card .legend-name{font-size:0.78rem;color:var(--t2);}
+.legend-card .legend-r{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--t3);margin-left:auto}
 .legend-strip::-webkit-scrollbar { height: 0; }
 .li { display: flex; align-items: center; gap: 6px; font-size: 0.65rem; color: var(--t2); white-space: nowrap; flex-shrink: 0; }
 .li-line { width: 18px; height: 3px; border-radius: 2px; flex-shrink: 0; }
@@ -523,12 +548,9 @@ body::before {
       </div>
       <div class="sec" id="cmp-by-sec" style="display:none;"><div class="sec-label">Compare By</div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;">
-          <button class="btn on" id="mp-rmse" onclick="setMetric('rmse')">RMSE</button>
-          <button class="btn" id="mp-bias" onclick="setMetric('bias')">Bias</button>
           <button class="btn" id="mp-var" onclick="setMetric('var')">Variability</button>
           <button class="btn" id="mp-trend" onclick="setMetric('trend')">Trend</button>
-          <button class="btn" id="mp-anom" onclick="setMetric('anom')">Anomaly</button>
-        </div>
+          </div>
       </div>
       <div class="sec grow"><div class="sec-label">
           Models
@@ -548,16 +570,18 @@ body::before {
           <option value="SSP370">SSP3-7.0 — High emission</option>
           <option value="SSP585">SSP5-8.5 — Fossil intensive</option>
         </select>
- 
       </div>
-      <div class="sec"><div class="sec-label">Projected Model</div>
-        <select id="pm-sel" onchange="onProjModelChange()"><option value="">— select model —</option></select>
-        <div id="ssp-model-list" style="margin-top:10px;font-size:0.8rem;color:var(--t3);"></div>
+      <div class="sec"><div class="sec-label">SSP Models</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
+          <div id="proj-selection-summary" style="font-size:0.78rem;color:var(--t3);">Select SSP models to compare.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" onclick="projTickAll(true)">ALL</button>
+            <button class="btn" onclick="projTickAll(false)">NONE</button>
+          </div>
+        </div>
+        <div id="proj-model-list" style="max-height:360px;overflow:auto;border:1px solid rgba(148,163,184,0.16);border-radius:12px;padding:10px;background:rgba(248,250,252,0.82);"></div>
       </div>
-      <div class="sec grow"><div class="sec-label">Scenario Notes</div>
-        <div class="ic"><div class="ic-h">Monsoon Intensification</div><p>Higher SSPs project increased interannual variability and more intense wet seasons over the Indian subcontinent.</p></div>
-        <div class="ic"><div class="ic-h">Model Uncertainty</div><p>Ensemble spread widens beyond 2050. Best-performing models from Step 1 reduce projection uncertainty.</p></div>
-      </div>
+
     </div>
   </div>
 
@@ -575,7 +599,20 @@ body::before {
         <div class="sc" style="animation-delay:.25s"><div class="sc-l">Min E'</div><div class="sc-v" id="s5">—</div></div>
       </div>
  
-      <div class="plot-area"><div class="plot-box" id="plotDiv"></div></div>
+      <div class="plot-area two-col">
+        <div class="plot-box" id="plotDiv"></div>
+        <div class="plot-box" id="radarBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;">
+            <div class="sec-label">Radar Compare</div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn" onclick="clearRadarSelection()" style="font-size:0.68rem;padding:4px 8px;">Clear</button>
+              <button class="btn" onclick="selectAllRadar()" style="font-size:0.68rem;padding:4px 8px;">All</button>
+            </div>
+          </div>
+          <div id="radarDiv" style="height:460px;width:100%;"></div>
+        </div>
+      </div>
+      <!-- Taylor legend removed -->
     </div>
 
     <!-- Pane 1 Forcing -->
@@ -630,27 +667,24 @@ body::before {
         <div style="flex:1"></div>
         <button class="btn" onclick="exportChart()">⤓ Export PNG</button>
       </div>
-      <div class="sec" style="padding:14px 18px 10px;">
-        <div class="sec-label">Model comparison</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
-          <div id="proj-selection-summary" style="font-size:0.78rem;color:var(--t3);">Select models for comparison.</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn" onclick="projTickAll(true)">ALL</button>
-            <button class="btn" onclick="projTickAll(false)">NONE</button>
-          </div>
+      <div id="proj-yr-bar">
+        <span class="yr-label">Year Range</span>
+        <span class="yr-val" id="proj-yr-disp">2015 — 2100</span>
+        <div class="yr-slider">
+          <div style="font-size:0.54rem;color:var(--t3);margin-bottom:3px;font-family:'JetBrains Mono',monospace;">Start</div>
+          <input type="range" id="proj-yr-s" min="2015" max="2095" value="2015" oninput="onProjYr()">
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <div style="flex:1;min-width:220px;">
-            <div class="sec-label" style="font-size:0.82rem;margin-bottom:6px;">Highlight</div>
-            <select id="pm-sel" onchange="onProjModelChange()"><option value="">— select model —</option></select>
-          </div>
-          <div style="flex:2;min-width:240px;">
-            <div class="sec-label" style="font-size:0.82rem;margin-bottom:6px;">SSP models</div>
-            <div id="proj-model-list" style="max-height:220px;overflow:auto;border:1px solid rgba(148,163,184,0.16);border-radius:12px;padding:10px;background:rgba(248,250,252,0.82);"></div>
-          </div>
+        <div class="yr-slider">
+          <div style="font-size:0.54rem;color:var(--t3);margin-bottom:3px;font-family:'JetBrains Mono',monospace;">End</div>
+          <input type="range" id="proj-yr-e" min="2020" max="2100" value="2100" oninput="onProjYr()">
         </div>
       </div>
-      <div class="plot-area"><div class="plot-box" id="projDiv"></div></div>
+      <div class="stats-strip" id="p2-trend-strip" style="overflow-x:auto;display:flex;gap:10px;padding:10px 0;min-height:64px;">
+        <div style="font-size:0.78rem;color:var(--t3);padding:10px 0;">Tick models in the left panel to show trend chips.</div>
+      </div>
+      <div class="plot-area" style="display:flex;flex-direction:column;flex:1;padding:0;">
+        <div class="plot-box" id="projDiv" style="flex:1;height:100%;min-height:480px;"></div>
+      </div>
     </div>
   </div>
 
@@ -704,11 +738,11 @@ body::before {
           <div><div class="cl">Mean change</div><div class="cv" id="r2-change">—</div></div>
           <div><div class="cl">Trend</div><div class="cv" id="r2-trend">—</div></div>
           <div><div class="cl">Spread</div><div class="cv" id="r2-spread">—</div></div>
-          <div><div class="cl">Dataset</div><div class="cv" style="color:var(--green);font-size:0.62rem;">CMIP6</div></div>
         </div></div>
       </div>
-
-      <div class="sec grow"><div class="sec-label">Rankings (Step 1)</div><div id="rk-list-2"></div></div>
+      <div class="sec grow overflow-auto"><div class="sec-label">Model Stats</div>
+        <div id="rp2-model-cards" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
     </div>
 
   </div>
@@ -724,12 +758,13 @@ let MODELS = [];
 const FORC={
   ghg:{label:'GHG',full:'Greenhouse Gas',color:'#dc2626',bg:'rgba(220,38,38,0.07)',bc:'rgba(220,38,38,0.22)',trend:.012,noise:.3,desc:'Rising CO₂ amplifies moisture capacity and thermodynamic rainfall intensity, with its influence becoming dominant post-2000 across the Indian subcontinent.'},
   aerosol:{label:'Aerosol',full:'Aerosol',color:'#0369a1',bg:'rgba(3,105,161,0.07)',bc:'rgba(3,105,161,0.22)',trend:-.008,noise:.4,desc:'Industrial aerosol loading suppresses monsoon precipitation via reduced surface heating and weakened Hadley circulation, most pronounced in the 1960s–1980s.'},
-  historical:{label:'Historical',full:'Historical (All Forcings)',color:'#374151',bg:'rgba(55,65,81,0.07)',bc:'rgba(55,65,81,0.22)',trend:.005,noise:.5,desc:'Combined historical forcings: anthropogenic (GHG, aerosol, land use) and natural (solar, volcanic). Enables full-period attribution and multi-metric comparison.'},
+  historical:{label:'Historical',full:'Historical (All Forcings)',color:'#6B7280',bg:'rgba(107,114,128,0.07)',bc:'rgba(107,114,128,0.22)',trend:.005,noise:.5,desc:'Combined historical forcings: anthropogenic (GHG, aerosol, land use) and natural (solar, volcanic). Enables full-period attribution and multi-metric comparison.'},
 };
-const SSPP={SSP126:{label:'SSP1-2.6',color:'#16a34a',trend:.003,spread:.15},SSP245:{label:'SSP2-4.5',color:'#b45309',trend:.007,spread:.25},SSP370:{label:'SSP3-7.0',color:'#dc2626',trend:.012,spread:.35},SSP585:{label:'SSP5-8.5',color:'#991b1b',trend:.018,spread:.45}};
-const ML={corr:'Correlation R',mae:'MAE mm',rmse:'RMSE mm/yr',bias:'Bias mm/yr',std:'Std σ'};
+const SSPP={SSP126:{label:'SSP1-2.6',color:'#16A34A',trend:.003,spread:.15},SSP245:{label:'SSP2-4.5',color:'#2563EB',trend:.007,spread:.25},SSP370:{label:'SSP3-7.0',color:'#DC2626',trend:.012,spread:.35},SSP585:{label:'SSP5-8.5',color:'#991b1b',trend:.018,spread:.45}};
+const ML={corr:'Correlation R',mae:'MAE mm',rmse:'RMSE mm',bias:'Bias mm',std:'Std σ'};
 const MG={corr:'high',mae:'low',rmse:'low',bias:'low-abs',std:'low'};
 const PT={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'JetBrains Mono,monospace',color:'#374151'},modebar:{bgcolor:'rgba(0,0,0,0)',color:'rgba(37,99,235,0.4)',activecolor:'#2563eb'}};
+const SYMBOLS=['circle','square','diamond','cross','x','triangle-up','triangle-down','star','hexagon','pentagon'];
 
 const imd_baseline=[
     7.328299125,5.927740934,8.378264123,7.62034798,7.855411823,
@@ -750,19 +785,19 @@ const imd_baseline=[
 ];
 const BASELINE_YEARS=Array.from({length:71},(_,i)=>1950+i);
 const MODEL_COLORS={
-  'MPI-ESM1-2-HR':'#1d4ed8','MPI-ESM1-2-LR':'#0891b2','EC-Earth3':'#7c3aed','CESM2':'#b45309','MIROC6':'#be185d','NorESM2-MM':'#0369a1','CanESM5':'#15803d','ACCESS-CM2':'#1558a8','UKESM1-0-LL':'#6d28d9','GFDL-CM4':'#0e7490','BCC-CSM2-MR':'#166534','INM-CM5-0':'#9b1c1c','MRI-ESM2-0':'#1e3a8a','IPSL-CM6A-LR':'#92400e','CNRM-CM6-1':'#134e4a'
+  'MPI-ESM1-2-HR':'#1d4ed8','MPI-ESM1-2-LR':'#0891b2','EC-Earth3':'#7c3aed','CESM2':'#b45309','MIROC6':'#be185d','NorESM2-MM':'#0369a1','CanESM5':'#15803d','ACCESS-CM2':'#16A34A','UKESM1-0-LL':'#6d28d9','GFDL-CM4':'#0e7490','BCC-CSM2-MR':'#166534','INM-CM5-0':'#9b1c1c','INM-CM4-8':'#DC2626','MRI-ESM2-0':'#1e3a8a','IPSL-CM6A-LR':'#92400e','CNRM-CM6-1':'#134e4a'
 };
 let ATTR_MODELS=[];
 let sspModelMap={};
 let PROJ_MODELS=[];
 let PROJ_CACHE={};
-let selectedProjModel='';
 let modelForcingMap={};
 const ATTR_STORAGE={forcing:'cm_forcing',selected:'cm_selected',metric:'cm_metric',range:'cm_range'};
 let modelFetchCache={};
 
 let corrF=0,tMode='overview',curTab=0,curSSP='SSP245',curForc='ghg',curMetric='rmse',tMetric='rmse',sortDir=1;
-let yrS=1950,yrE=2020,aiTimer=null,lastKey='';
+let fullTaylor=false;
+let yrS=1950,yrE=2020,projYrS=2015,projYrE=2100,aiTimer=null,lastKey='';
 const _c={};
 
 function rl(){['plotDiv','forcingDiv','projDiv'].forEach(id=>{try{const el=document.getElementById(id);if(el&&el._fullLayout)Plotly.relayout(id,{autosize:true});}catch{}});}
@@ -779,7 +814,7 @@ function goTab(n){
   document.getElementById('pbar').style.width=['0%','50%','100%'][n];
   curTab=n;
   if(n===1){buildMCList();renderForcing();}
-  else if(n===2){populateProjDrop();renderProj();}
+  else if(n===2){populateProjList();renderProj();}
   requestAnimationFrame(()=>requestAnimationFrame(rl));
 }
 
@@ -792,6 +827,13 @@ function rm5(arr,w=5){return arr.map((_,i)=>{const s=Math.max(0,i-Math.floor(w/2
 function getStoredJSON(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function saveStoredJSON(key,value){localStorage.setItem(key,JSON.stringify(value));}
 function colorForModel(name,i){return MODEL_COLORS[name]||`hsl(${((name.length*37)+i*23)%360},65%,45%)`;}
+function hexToRgba(hex,alpha){
+  if(!hex) return `rgba(37,99,235,${alpha})`;
+  const h = hex.replace('#','');
+  const bigint = parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);
+  const r = (bigint>>16)&255, g = (bigint>>8)&255, b = bigint&255;
+  return `rgba(${r},${g},${b},${alpha})`;
+}
 function buildAttrModels(){
   const modelNames=modelForcingMap[curForc]||[];
   const saved=getStoredJSON(ATTR_STORAGE.selected);
@@ -862,9 +904,9 @@ async function loadTaylorModels(){
 
     console.log('[loadTaylorModels] Final MODELS:',MODELS);
     // refresh UI
-    buildTaylorMList();
+    buildTaylorMList(); updateRadar();
     renderTaylor();
-    populateProjDrop();
+    populateProjList();
   }catch(e){console.error('Failed to load Taylor models',e);}
 }
 async function fetchModelData(names){
@@ -902,7 +944,7 @@ async function loadSSPModels(){
     updateSSPButtonsAndSelect();
     const list=document.getElementById('ssp-model-list');
     if(list) list.textContent='Available models will appear after selecting an SSP scenario.';
-    populateProjDrop();
+    populateProjList();
   }catch(err){
     console.warn('Could not load SSP models list',err);
   }
@@ -954,7 +996,7 @@ function buildProjModelList(){
     d.className='mrow'+(m.ticked?' on':'');
     d.id=`pm-${i}`;
     d.onclick=()=>projTickModel(i);
-    d.innerHTML=`<input type="checkbox" ${m.ticked?'checked':''} onclick="event.stopPropagation();projTickModel(${i})" style="accent-color:${m.color}"><div class="mdot" style="background:${m.color};"></div><div class="mname">${m.name}</div><div class="mval" style="font-size:0.76rem;color:var(--t3);">Compare</div>`;
+    d.innerHTML=`<input type="checkbox" ${m.ticked?'checked':''} onclick="event.stopPropagation();projTickModel(${i})" style="accent-color:${m.color}"><div class="mdot" style="background:${m.color};"></div><div class="mname">${m.name}</div>`;
     list.appendChild(d);
   });
   updateProjSelectionSummary();
@@ -1031,9 +1073,43 @@ function getProjSeries(modelName, ssp){
   if(found) return found.precipitation;
   return null;
 }
-function onProjModelChange(){
-  selectedProjModel=document.getElementById('pm-sel').value||'';
-  renderProj();
+function buildProjTrendChips(plots){
+  const strip=document.getElementById('p2-trend-strip');
+  if(!strip) return;
+  strip.innerHTML='';
+  if(!plots.length){
+    strip.innerHTML='<div style="font-size:0.78rem;color:var(--t3);padding:10px 0;">Tick models in the left panel to view trend values.</div>';
+    return;
+  }
+  plots.forEach(doc=>{
+    const trend = projTrend(doc.precipitation);
+    const trendText = `${trend>=0?'+':''}${trend.toFixed(2)} mm`;
+    const trendColor = trend>=0 ? 'var(--green)' : 'var(--red)';
+    const shortName = doc.model_name.split('-').slice(0,2).join('-');
+    strip.innerHTML += `<div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(248,250,252,0.94);border:1px solid rgba(148,163,184,0.16);min-width:180px;"><div class="mdot" style="background:${trendColor};width:10px;height:10px;"></div><div style="display:flex;flex-direction:column;line-height:1.2;"><span style="font-size:0.82rem;color:#111827;">${shortName}</span><span style="font-size:0.78rem;color:${trendColor};font-family:'JetBrains Mono',monospace;">${trendText}</span></div></div>`;
+  });
+}
+function buildRp2ModelCards(plots){
+  const container=document.getElementById('rp2-model-cards');
+  if(!container) return;
+  container.innerHTML='';
+  if(!plots.length){
+    container.innerHTML='<div style="font-size:0.78rem;color:var(--t3);padding:10px 0;">Select projection models to show detailed stats.</div>';
+    return;
+  }
+  plots.forEach(doc=>{
+    const p = Array.isArray(doc.precipitation) ? doc.precipitation : [];
+    const early = p.slice(0,16);
+    const late = p.slice(70,86);
+    const meanEarly = early.length ? early.reduce((a,b)=>a+b,0)/early.length : NaN;
+    const meanLate = late.length ? late.reduce((a,b)=>a+b,0)/late.length : NaN;
+    const trend = projTrend(p);
+    const maxv = p.length ? Math.max(...p) : NaN;
+    const minv = p.length ? Math.min(...p) : NaN;
+    const spread = Number.isFinite(maxv) && Number.isFinite(minv) ? maxv - minv : NaN;
+    const color = PROJ_MODELS.find(m=>m.name===doc.model_name)?.color || colorForModel(doc.model_name,0);
+    container.innerHTML += `<div class="ctx" style="padding:14px;background:rgba(255,255,255,0.92);border:1px solid rgba(148,163,184,0.18);border-radius:16px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;"><div class="mdot" style="background:${color};width:12px;height:12px;"></div><div style="font-weight:700;color:#111827;">${doc.model_name}</div></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"><div><div class="cl">Mean (2015–2030)</div><div class="cv">${Number.isFinite(meanEarly)?meanEarly.toFixed(2)+' mm':'—'}</div></div><div><div class="cl">Mean (2085–2100)</div><div class="cv">${Number.isFinite(meanLate)?meanLate.toFixed(2)+' mm':'—'}</div></div><div><div class="cl">Trend (mm/yr)</div><div class="cv" style="color:${trend>=0?'var(--green)':'var(--red)'};">${Number.isFinite(trend)?(trend>=0?'+':'')+trend.toFixed(2):'—'}</div></div><div><div class="cl">Spread contribution</div><div class="cv">${Number.isFinite(spread)?spread.toFixed(2)+' mm':'—'}</div></div><div><div class="cl">Max value</div><div class="cv">${Number.isFinite(maxv)?maxv.toFixed(2)+' mm':'—'}</div></div><div><div class="cl">Min value</div><div class="cv">${Number.isFinite(minv)?minv.toFixed(2)+' mm':'—'}</div></div></div></div>`;
+  });
 }
 function populateForcingOptions(){
   const sel=document.getElementById('forc-sel');
@@ -1067,6 +1143,7 @@ function restoreAttributionState(){
     document.getElementById('yr-disp').textContent=`${yrS} — ${yrE}`;
   }
   if(modelForcingMap[curForc]) buildAttrModels();
+  updateCompareMetricUI(curMetric);
 }
 function saveAttrState(){
   saveStoredJSON(ATTR_STORAGE.selected,ATTR_MODELS.filter(m=>m.ticked).map(m=>m.name));
@@ -1113,6 +1190,67 @@ function gMVModel(m, metric){
   return NaN;
 }
 
+function getMetricLabel(metric){
+  return {corr:'R',mae:'MAE',rmse:'RMSE',bias:'Bias',std:'σ',var:'σ',trend:'Trend',anom:'Anomaly'}[metric] || metric.toUpperCase();
+}
+
+function getModelSortValue(m, metric){
+  const raw = gMVModel(m, metric);
+  if(Number.isFinite(raw)) return raw;
+  const series = getModelSeries(m.name);
+  if(!series) return NaN;
+  const st = cStat(getIMD(), series);
+  return gMV(st, metric);
+}
+
+function syncTaylorMetricFromSelection(metric){
+  const mapping = {rmse:'rmse',bias:'bias',var:'std'};
+  const target = mapping[metric];
+  if(!target) return;
+  tMetric = target;
+  Object.keys(ML).forEach(k=>{
+    const el=document.getElementById('t-mp-'+k);
+    if(el) el.classList.toggle('on',k===target);
+  });
+  buildTaylorMList();
+}
+
+function updateProjRankList(){
+  const metricLabel = getMetricLabel(curMetric);
+  const good = MG[curMetric] || 'high';
+  const list = document.getElementById('rk-list-2');
+  if(!list) return;
+  const ranked = [...MODELS].filter(m=>m.on).map(m=>({
+    ...m,
+    _mv: getModelSortValue(m, curMetric),
+  })).sort((a,b)=>{
+    if(good==='high') return (b._mv||0)-(a._mv||0);
+    if(good==='low') return (a._mv||0)-(b._mv||0);
+    return Math.abs(a._mv||0)-Math.abs(b._mv||0);
+  });
+  list.innerHTML = '';
+  if(!ranked.length){
+    list.innerHTML = '<div style="font-size:0.78rem;color:var(--t3);padding:10px 0;text-align:center;">No projection models available for ranking.</div>';
+    return;
+  }
+  ranked.slice(0,8).forEach((m,i)=>{
+    const disp = Number.isFinite(m._mv) ? `${metricLabel}=${mD(m._mv,curMetric)}` : `R=${m.corr.toFixed(2)}`;
+    list.innerHTML += `<div class="rrow" style="animation-delay:${i*.04}s"><div class="rn">#${i+1}</div><div class="rdot" style="background:${m.color}"></div><div class="rnm">${m.name.split('-').slice(0,2).join('-')} <span style="font-weight:600;color:var(--t3)">(#${i+1})</span></div><div class="rvl" style="color:var(--t3)">${disp}</div></div>`;
+  });
+}
+
+function updateCompareMetricUI(metric){
+  const metricLabel = getMetricLabel(metric);
+  Object.keys(ML).forEach(k=>{
+    const el = document.getElementById('mp-'+k);
+    if(el) el.classList.toggle('on', k===metric);
+  });
+  const ctxSort = document.getElementById('ctx-sort');
+  if(ctxSort) ctxSort.textContent = metricLabel;
+  syncTaylorMetricFromSelection(metric);
+  updateProjRankList();
+}
+
 // ── YEAR ──
 function onYr(){
   yrS=parseInt(document.getElementById('yr-s').value);
@@ -1122,6 +1260,14 @@ function onYr(){
   document.getElementById('ctx-period').textContent=`${yrS}–${yrE}`;
   saveAttrState();
   renderForcing();
+}
+
+function onProjYr(){
+  projYrS=parseInt(document.getElementById('proj-yr-s').value);
+  projYrE=parseInt(document.getElementById('proj-yr-e').value);
+  if(projYrS>=projYrE){projYrE=projYrS+5;document.getElementById('proj-yr-e').value=projYrE;}
+  document.getElementById('proj-yr-disp').textContent=`${projYrS} — ${projYrE}`;
+  renderProj();
 }
 
 // ── TAYLOR MODEL LIST ──
@@ -1141,14 +1287,19 @@ function buildTaylorMList(){
     const disp = mD(val,tMetric);
     const d=document.createElement('div');
     d.className='mrow'+(m.on?' on':'');d.id=`tm-${i}`;d.onclick=()=>toggleTM(i);
-    d.innerHTML=`<input type="checkbox" ${m.on?'checked':''} onclick="event.stopPropagation();toggleTM(${i})" style="accent-color:${m.color}"><div class="mdot" style="background:${m.color}"></div><div class="mname">${m.name}</div><div class="mval">${disp}</div>`;
+    d.onmouseover = ()=>selectTaylorModel(i);
+    const cmpOn = radarSelection && radarSelection.has(i);
+    if(cmpOn) d.className += ' compare-on';
+    d.innerHTML=`<input type="checkbox" ${m.on?'checked':''} onclick="event.stopPropagation();toggleTM(${i})" style="accent-color:${m.color}"><div class="mdot" style="background:${m.color}"></div><div class="mname">${m.name}</div><div class="mval">${disp}</div><button class="btn" style="font-size:0.62rem;padding:4px 6px;margin-left:6px;" onclick="event.stopPropagation();toggleRadarSelect(${i});">${cmpOn? '✓':'+'}</button>`;
     list.appendChild(d);
   });
   // rebuild right-panel ranking
   buildTaylorRank();
+  // ensure radar updates whenever the model list is rebuilt
+  try{ updateRadar(); }catch(e){console.warn('updateRadar failed after buildTaylorMList',e); }
 }
 function toggleTM(i){MODELS[i].on=!MODELS[i].on;const row=document.getElementById(`tm-${i}`);if(row){row.className='mrow'+(MODELS[i].on?' on':'');row.querySelector('input').checked=MODELS[i].on;}renderTaylor();}
-function taylorToggleAll(s){MODELS.forEach(m=>m.on=s&&m.corr>=corrF);buildTaylorMList();renderTaylor();}
+function taylorToggleAll(s){MODELS.forEach(m=>m.on=s&&m.corr>=corrF);buildTaylorMList(); updateRadar(); renderTaylor();}
 
 // ── TAYLOR RIGHT PANEL RANK ──
 function buildTaylorRank(){
@@ -1178,6 +1329,84 @@ function buildTaylorRank(){
   });
   if(!ranked.length)rl.innerHTML=`<div style="font-size:0.7rem;color:var(--t3);padding:10px 0;text-align:center;">No active models.</div>`;
 }
+
+// ── RADAR (evaluation) ──
+let selectedTaylorModel = null;
+let radarSelection = new Set();
+
+function selectTaylorModel(i){
+  selectedTaylorModel = i;
+  // highlight selected row if present
+  const list = document.getElementById('taylor-mlist');
+  if(list) Array.from(list.children).forEach((el)=>el.classList.toggle('selected', el.id===`tm-${i}`));
+  updateRadar();
+}
+
+function toggleRadarSelect(i){
+  if(!radarSelection) radarSelection = new Set();
+  if(radarSelection.has(i)) radarSelection.delete(i); else radarSelection.add(i);
+  const row = document.getElementById(`tm-${i}`);
+  if(row) row.classList.toggle('compare-on', radarSelection.has(i));
+  updateRadar();
+}
+
+function clearRadarSelection(){
+  radarSelection = new Set();
+  const list = document.getElementById('taylor-mlist'); if(list) Array.from(list.children).forEach(el=>el.classList.remove('compare-on'));
+  updateRadar();
+}
+
+function selectAllRadar(){
+  radarSelection = new Set(MODELS.map((m,i)=>i).filter(i=>MODELS[i].on));
+  const list = document.getElementById('taylor-mlist'); if(list) Array.from(list.children).forEach(el=>{ const id=parseInt(el.id.replace('tm-','')); if(radarSelection.has(id)) el.classList.add('compare-on'); });
+  updateRadar();
+}
+
+function updateRadar(){
+  const el = document.getElementById('radarDiv');
+  if(!el) return;
+  const imd = getIMD();
+  // build radar for selected models if any, otherwise for active models
+  const axes = ['corr','mae','rmse','bias','std'];
+  const theta = ['R','MAE','RMSE','|Bias|','Std'];
+  const selIdx = radarSelection && radarSelection.size ? Array.from(radarSelection).filter(i=>MODELS[i]&&MODELS[i].on) : [];
+  const toPlot = selIdx.length ? selIdx.map(i=>MODELS[i]) : MODELS.filter(m=>m.on);
+  if(!toPlot.length){ try{ Plotly.purge('radarDiv'); }catch{}; return; }
+  toPlot.forEach(m=>{ if(!m._st) m._st = cStat(imd,getModelSeries(m.name)); });
+  const pool = toPlot.map(m=>axes.map(a=>{ const v=gMV(m._st,a); return Number.isFinite(v)?v:NaN; }));
+  const mins = axes.map((_,ai)=>{ const vals = pool.map(p=>{ const v=p[ai]; return Number.isFinite(v)?(ai===0?v:Math.abs(v)):NaN; }).filter(v=>!isNaN(v)); return vals.length?Math.min(...vals):NaN; });
+  const maxs = axes.map((_,ai)=>{ const vals = pool.map(p=>{ const v=p[ai]; return Number.isFinite(v)?(ai===0?v:Math.abs(v)):NaN; }).filter(v=>!isNaN(v)); return vals.length?Math.max(...vals):NaN; });
+  // build polar traces with distinct symbols and clearer legend
+  const traces = toPlot.map((m,i)=>{
+    const raw = axes.map(a=>gMV(m._st,a));
+    const scores = raw.map((v,ai)=>{
+      const val = Number.isFinite(v)?v:NaN; const mn=mins[ai], mx=maxs[ai];
+      if(!isFinite(mn)||!isFinite(mx)||mx===mn) return 0.5;
+      if(axes[ai]==='corr') return (val - mn)/(mx-mn);
+      return 1 - ((Math.abs(val) - mn)/(mx-mn));
+    }).map(s=>Math.max(0,Math.min(1,s))*100);
+    const isSel = selectedTaylorModel!==null && MODELS[selectedTaylorModel] && MODELS[selectedTaylorModel].name===m.name;
+    const sym = SYMBOLS[i % SYMBOLS.length];
+    return {
+      type:'scatterpolar', r:scores, theta:theta, name:m.name,
+      marker:{color:m.color,symbol:sym,size:isSel?10:7,line:{color:m.color,width:isSel?2.5:1.2}},
+      line:{color:m.color,width:isSel?2.5:1.5},
+      fill:'none', opacity:isSel?1:0.85,
+      hoverinfo:'text', text: theta.map((t,ai)=>`${t}: ${mD(gMV(m._st,axes[ai]), axes[ai])}`).join('<br>'),
+      showlegend:false
+    };
+  });
+  const layout = { polar:{ radialaxis:{ visible:true, range:[0,100], tickfont:{size:9} } }, showlegend:false, margin:{t:8,b:8,l:8,r:8}, height:Math.max(380, Math.min(720, el.clientHeight||460)) };
+  try{ Plotly.react('radarDiv',traces,layout,{responsive:true,displaylogo:false});
+    // build separate HTML legend for radar
+  }catch(e){ console.warn('Radar render failed',e); }
+}
+
+// update radar when Taylor models change
+const origBuildTaylorMList = buildTaylorMList;
+// ensure radar updates after initial list build
+function buildTaylorMList_withRadar(){ origBuildTaylorMList(); updateRadar(); }
+// replace calls where appropriate
 
 // ── TAYLOR METRIC ──
 function setTMetric(m){
@@ -1220,11 +1449,18 @@ function buildMCList(){
 function tickModel(i){ATTR_MODELS[i].ticked=!ATTR_MODELS[i].ticked;const r=document.getElementById(`mc-${i}`);if(r){r.className='mrow'+(ATTR_MODELS[i].ticked?' on':'');r.querySelector('input').checked=ATTR_MODELS[i].ticked;}saveAttrState();renderForcing();updateChips();}
 function tickAll(s){ATTR_MODELS.forEach(m=>m.ticked=s);saveAttrState();buildMCList();renderForcing();}
 function updateChips(){const t=ATTR_MODELS.filter(m=>m.ticked);document.getElementById('chip-m').textContent=`${t.length} MODEL${t.length!==1?'S':''}`;document.getElementById('chip-m').classList.toggle('on',t.length>0);document.getElementById('tb-ticked').textContent=t.length;}
-function setMetric(m){curMetric=m;Object.keys(ML).forEach(k=>{const el=document.getElementById('mp-'+k); if(el) el.classList.toggle('on',k===m);});document.getElementById('ctx-sort').textContent=m;saveAttrState();buildMCList();renderForcing();updateRankList();}
+function setMetric(m){
+  curMetric=m;
+  updateCompareMetricUI(m);
+  saveAttrState();
+  buildMCList();
+  renderForcing();
+  updateRankList();
+}
 
 // ── SORT (attribution) ──
-function setSort(m){curMetric=m;document.querySelectorAll('.sort-btn[data-sort]').forEach(b=>b.classList.toggle('on',b.dataset.sort===m));document.getElementById('ctx-sort').textContent=m;updateRankList();}
-function toggleSortDir(){sortDir*=-1;document.getElementById('sort-dir-btn').textContent=sortDir===1?'↑↓':'↓↑';updateRankList();}
+function setSort(m){curMetric=m;document.querySelectorAll('.sort-btn[data-sort]').forEach(b=>b.classList.toggle('on',b.dataset.sort===m));document.getElementById('ctx-sort').textContent=getMetricLabel(m);updateRankList();updateProjRankList();}
+function toggleSortDir(){sortDir*=-1;document.getElementById('sort-dir-btn').textContent=sortDir===1?'↑↓':'↓↑';updateRankList();updateProjRankList();}
 
 // ── FORCING CHART ──
 async function renderForcing(){
@@ -1302,7 +1538,7 @@ function cArc(cx,cy,r,n=120){const x=[],y=[];for(let i=0;i<=n;i++){const t=2*Mat
 function buildTaylorTr(active){
   const tr=[],OX=1;
   const maxStd = Math.max(1.6, ...MODELS.map(m=>Number.isFinite(m.std)?m.std:0));
-  const MS = Math.max(1.6, maxStd * 1.08);
+  const MS = Math.max(1.5, maxStd * 1.12);
   const oa=arcP(MS,0,Math.PI/2);
   tr.push({x:[0,...oa.x,0],y:[0,...oa.y,0],mode:'lines',line:{color:'rgba(37,99,235,0.06)',width:1},fill:'toself',fillcolor:'rgba(37,99,235,0.025)',hoverinfo:'skip',showlegend:false});
   [.25,.5,.75,1,1.25,1.5].forEach(r=>{const a=arcP(r,0,Math.PI/2);tr.push({x:a.x,y:a.y,mode:'lines',line:{color:r===1?'rgba(37,99,235,0.3)':'rgba(37,99,235,0.09)',width:r===1?1.6:0.8},hoverinfo:'skip',showlegend:false});});
@@ -1313,25 +1549,35 @@ function buildTaylorTr(active){
   const best=active.reduce((a,b)=>a.corr>b.corr?a:b);
   const worst=active.reduce((a,b)=>a.corr<b.corr?a:b);
   active.forEach(m=>{
-    const t=Math.acos(Math.max(-0.999,Math.min(0.999,m.corr)));
-    const plotStd = Math.min(m.std, MS * 0.98);
+    // clamp correlation to [0,0.999] for plotting within first quadrant
+    const corrClamped = Math.max(0, Math.min(0.999, Number.isFinite(m.corr)?m.corr:0.0));
+    const t = Math.acos(corrClamped);
+    const plotStd = Math.min(Number.isFinite(m.std)?m.std:1, MS * 0.96);
     const x = plotStd * Math.cos(t), y = plotStd * Math.sin(t);
-    const iB=m.name===best.name,iW=m.name===worst.name;
-    const rank=`#${active.slice().sort((a,b)=>b.corr-a.corr).findIndex(v=>v.name===m.name)+1}`;
+    const iB = m.name===best.name, iW = m.name===worst.name;
+    const rank = `#${active.slice().sort((a,b)=>b.corr-a.corr).findIndex(v=>v.name===m.name)+1}`;
+    const idx = MODELS.findIndex(mm=>mm.name===m.name);
+    const sym = SYMBOLS[idx % SYMBOLS.length];
+    const rgbaFill = `rgba(${hRGB(m.color)},${iB?0.18:iW?0.12:0.10})`;
+    // determine text position based on angle to reduce overlap
+    let textPos = 'top center';
+    if(t < Math.PI*0.125) textPos = 'middle right';
+    else if(t < Math.PI*0.375) textPos = 'top right';
+    else if(t < Math.PI*0.625) textPos = 'top center';
+    else textPos = 'top left';
     tr.push({x:[x],y:[y],mode:'markers',
-      marker:{size:iB?16:iW?14:10,color:iB?'rgba(22,163,74,0.12)':iW?'rgba(220,38,38,0.08)':m.color+'18',symbol:iB?'star':iW?'diamond':'circle',line:{color:iB?'#16a34a':iW?'#dc2626':m.color,width:iB||iW?2.5:1.5},opacity:.95},
-      text:[`<b>${m.name}</b><br>R: ${m.corr.toFixed(3)}<br>σ: ${m.std.toFixed(3)}<br>E': ${m.rmsd.toFixed(3)}<br>${iB?'✦ BEST':iW?'▼ WORST':rank}`],
-      hovertemplate:'%{text}<extra></extra>',
+      name:m.name,legendgroup:m.name,
+      marker:{size:iB?16:iW?14:11,fillcolor:rgbaFill,color:m.color,symbol:sym,line:{color:iB?'#16a34a':iW?'#dc2626':m.color,width:iB||iW?2.5:1.5},opacity:0.98},
+      hovertemplate:`<b>${m.name}</b><br>R: ${m.corr.toFixed(3)}<br>σ: ${m.std.toFixed(3)}<br>E': ${m.rmsd.toFixed(3)}<br>${iB?'✦ BEST':iW?'▼ WORST':rank}`,
       hoverlabel:{bgcolor:'rgba(255,255,255,0.97)',bordercolor:iB?'#16a34a':iW?'#dc2626':m.color,font:{family:'JetBrains Mono',size:11,color:'#111827'}},
-      showlegend:false});
-    tr.push({x:[x],y:[y + MS*0.02],mode:'text',text:[m.name.split('-').slice(0,2).join('-')],textposition:'top center',textfont:{family:'Inter',size:Math.max(8, Math.min(12, Math.round(MS*5))),color:iB?'#16a34a':iW?'#dc2626':'rgba(55,65,81,0.65)'},hoverinfo:'skip',showlegend:false});
+      showlegend:true});
   });
   return tr;
 }
 
 function buildTaylorLayout(){
   const maxStd = Math.max(1.6, ...MODELS.map(m=>Number.isFinite(m.std)?m.std:0));
-  const MS = Math.max(1.6, maxStd * 1.08);
+  const MS = Math.max(1.5, maxStd * 1.12);
   const anns=[];
   const ins={overview:'Overview: spread, correlation, and reference agreement.',bias:'Bias: models far from OBS show larger systematic error.',skill:'Skill: top-performing models by correlation.',rank:'Rank: sorted by correlation R.'};
   anns.push({x:.01,y:.99,xref:'paper',yref:'paper',text:ins[tMode],showarrow:false,font:{size:10,color:'rgba(55,65,81,0.45)'},align:'left'});
@@ -1340,9 +1586,14 @@ function buildTaylorLayout(){
   [.5,1].forEach(r=>anns.push({x:1+r*Math.cos(Math.PI*.72),y:r*Math.sin(Math.PI*.72),xref:'x',yref:'y',text:`E'=${r}`,showarrow:false,font:{family:'JetBrains Mono',size:8,color:'rgba(180,83,9,0.45)'}}));
   anns.push({x:.5,y:-.13,xref:'paper',yref:'paper',text:'Standard Deviation (Normalised)',showarrow:false,font:{size:10,color:'rgba(55,65,81,0.38)'}});
   anns.push({x:MS*.71,y:MS*.71+.1,xref:'x',yref:'y',text:'CORRELATION',showarrow:false,font:{size:9,color:'rgba(37,99,235,0.38)'},textangle:-45});
-  return{...PT,margin:{l:36,r:16,t:20,b:50},
-    xaxis:{range:[-.05,MS+.18],showgrid:false,zeroline:true,zerolinecolor:'rgba(37,99,235,0.07)',showticklabels:false},
-    yaxis:{range:[-.14,MS+.18],showgrid:false,zeroline:true,zerolinecolor:'rgba(37,99,235,0.07)',showticklabels:false,scaleanchor:'x',scaleratio:1},
+  const margins = fullTaylor ? {l:8,r:8,t:8,b:8} : {l:36,r:16,t:20,b:160};
+  // reduce annotation sizes when full page
+  if(fullTaylor){ anns.forEach(a=>{ if(a.font) a.font.size = Math.max(8, (a.font.size||10)-2); }); }
+  return{...PT,margin:margins,
+    showlegend:true,
+    legend:{orientation:'h',x:0,y:-0.04,xanchor:'left',yanchor:'top',font:{family:'JetBrains Mono,monospace',size:8.5,color:'#374151'},bgcolor:'rgba(249,250,251,0.94)',bordercolor:'rgba(37,99,235,0.15)',borderwidth:1,itemwidth:30},
+    xaxis:{range:[-.08,MS+.22],showgrid:false,zeroline:true,zerolinecolor:'rgba(37,99,235,0.07)',showticklabels:false},
+    yaxis:{range:[-.18,MS+.22],showgrid:false,zeroline:true,zerolinecolor:'rgba(37,99,235,0.07)',showticklabels:false,scaleanchor:'x',scaleratio:1},
     annotations:anns,hoverdistance:14,hovermode:'closest',dragmode:'pan'};
 }
 
@@ -1366,39 +1617,39 @@ function renderTaylor(){
   if(!window._tI){Plotly.newPlot('plotDiv',buildTaylorTr(active),buildTaylorLayout(),cfg);window._tI=true;requestAnimationFrame(()=>requestAnimationFrame(rl));}
   else Plotly.react('plotDiv',buildTaylorTr(active),buildTaylorLayout(),cfg);
   buildTaylorRank();
+  // if full page mode is enabled, force Plotly to relayout to the viewport size
+  if(fullTaylor){
+    try{
+      const pd = document.getElementById('plotDiv');
+      const w = Math.max(320, window.innerWidth);
+      const h = Math.max(240, window.innerHeight - 100);
+      if(pd){ pd.style.display='block'; pd.style.width = w + 'px'; pd.style.height = h + 'px'; }
+      Plotly.relayout('plotDiv',{width:w,height:h});
+      // small timeout to ensure DOM applied
+      setTimeout(()=>{ try{ Plotly.relayout('plotDiv',{width:w,height:h}); }catch(e){} },160);
+    }catch(e){console.warn('Failed to force fullpage relayout',e);}  
+  }
 }
 
-function toggleAll(s){MODELS.forEach(m=>m.on=s&&m.corr>=corrF);buildTaylorMList();renderTaylor();}
-function onCF(v){corrF=parseFloat(v);document.getElementById('fv-val').textContent=corrF.toFixed(2);MODELS.forEach(m=>{if(m.corr<corrF)m.on=false;});buildTaylorMList();renderTaylor();}
-function resetF(){corrF=0;document.getElementById('cF').value=0;document.getElementById('fv-val').textContent='0.00';MODELS.forEach(m=>m.on=true);buildTaylorMList();renderTaylor();}
+// Taylor legend removed
+
+function toggleAll(s){MODELS.forEach(m=>m.on=s&&m.corr>=corrF);buildTaylorMList(); updateRadar(); renderTaylor();}
+function onCF(v){corrF=parseFloat(v);document.getElementById('fv-val').textContent=corrF.toFixed(2);MODELS.forEach(m=>{if(m.corr<corrF)m.on=false;});buildTaylorMList(); updateRadar(); renderTaylor();}
+function resetF(){corrF=0;document.getElementById('cF').value=0;document.getElementById('fv-val').textContent='0.00';MODELS.forEach(m=>m.on=true);buildTaylorMList(); updateRadar(); renderTaylor();}
 function setTMode(m){tMode=m;['overview','bias','skill','rank'].forEach(x=>document.getElementById('ib-'+x).classList.toggle('on',x===m));renderTaylor();}
 
 // ── PROJECTION ──
-function populateProjDrop(){
-  const sel=document.getElementById('pm-sel'),pv=sel.value;
-  const modelList=getSSPModelList();
-  sel.innerHTML='<option value="">— select model —</option>';
-  modelList.forEach(name=>{
-    const info=MODELS.find(m=>m.name===name);
-    const o=document.createElement('option');
-    o.value=name;
-    o.textContent=`${name}${info?` (R=${info.corr.toFixed(2)})`:''}`;
-    sel.appendChild(o);
-  });
-  const defaultValue = pv && modelList.includes(pv) ? pv : selectedProjModel && modelList.includes(selectedProjModel) ? selectedProjModel : modelList[0] || '';
-  sel.value = defaultValue;
-  selectedProjModel = sel.value;
+function populateProjList(){
   buildProjModels();
-  const rl=document.getElementById('rk-list-2');rl.innerHTML='';
-  [...MODELS].filter(m=>m.on).sort((a,b)=>b.corr-a.corr).slice(0,8).forEach((m,i)=>{
-    rl.innerHTML+=`<div class="rrow" style="animation-delay:${i*.04}s"><div class="rn">#${i+1}</div><div class="rdot" style="background:${m.color}"></div><div class="rnm">${m.name.split('-').slice(0,2).join('-')} <span style="font-weight:600;color:var(--t3)">(#${i+1})</span></div><div class="rvl" style="color:var(--t3)">R=${m.corr.toFixed(2)}</div></div>`;
-  });
+  buildProjModelList();
 }
 async function renderProj(){
-  const years=Array.from({length:86},(_,i)=>2015+i);
+  const allYears=Array.from({length:86},(_,i)=>2015+i);
+  const yearMask = allYears.map(y => y >= projYrS && y <= projYrE);
+  const years = allYears.filter((y,i) => yearMask[i]);
   const ssp=curSSP;
   const ticked = getTickedProjModels();
-  const selectedNames = ticked.length ? ticked : selectedProjModel ? [selectedProjModel] : getSSPModelList().slice(0,Math.min(3,getSSPModelList().length));
+  const selectedNames = ticked;
   const docs = await fetchSSPProjectionData(getSSPModelList(),ssp);
   const plots = docs.filter(doc=>selectedNames.includes(doc.model_name));
   const hasActual = plots.length>0;
@@ -1407,48 +1658,74 @@ async function renderProj(){
   let meanTrend='—';
   const traces=[];
   if(hasActual){
-    const meanSeries = years.map((_,i)=>plots.reduce((sum,doc)=>sum+doc.precipitation[i],0)/plots.length);
-    const upperSeries = years.map((_,i)=>Math.max(...plots.map(doc=>doc.precipitation[i])));
-    const lowerSeries = years.map((_,i)=>Math.min(...plots.map(doc=>doc.precipitation[i])));
-    const firstTen = meanSeries.slice(0,10).reduce((a,b)=>a+b,0)/10;
-    const lastTen = meanSeries.slice(-10).reduce((a,b)=>a+b,0)/10;
+    const meanSeries = allYears.map((_,i)=>plots.reduce((sum,doc)=>sum+doc.precipitation[i],0)/plots.length).filter((v,i) => yearMask[i]);
+    const upperSeries = allYears.map((_,i)=>Math.max(...plots.map(doc=>doc.precipitation[i]))).filter((v,i) => yearMask[i]);
+    const lowerSeries = allYears.map((_,i)=>Math.min(...plots.map(doc=>doc.precipitation[i]))).filter((v,i) => yearMask[i]);
+    const firstTen = meanSeries.slice(0,Math.min(10,meanSeries.length)).reduce((a,b)=>a+b,0)/(Math.min(10,meanSeries.length)||1);
+    const lastTen = meanSeries.slice(-Math.min(10,meanSeries.length)).reduce((a,b)=>a+b,0)/(Math.min(10,meanSeries.length)||1);
     meanChange=`${(lastTen-firstTen).toFixed(2)} mm`;
     spreadSummary=`${(upperSeries[upperSeries.length-1]-lowerSeries[lowerSeries.length-1]).toFixed(2)} mm`;
-    const trends = plots.map(doc=>projTrend(doc.precipitation));
-    meanTrend = `${(trends.reduce((a,b)=>a+b,0)/trends.length).toFixed(3)} mm/yr`;
-    traces.push({x:[...years,...years.slice().reverse()],y:[...upperSeries,...lowerSeries.slice().reverse()],fill:'toself',fillcolor:'rgba(37,99,235,0.06)',mode:'lines',line:{color:'transparent'},hoverinfo:'skip',showlegend:false});
-    traces.push({x:years,y:meanSeries,mode:'lines',name:`${SSPP[ssp]?.label||ssp} ensemble mean`,line:{color:SSPP[ssp]?.color||'#2563eb',width:2.6},hovertemplate:'%{x}: %{y:.1f}<extra>Ensemble mean</extra>'});
+    const trends = plots.map(doc=>{const filtered=doc.precipitation.filter((_,i)=>yearMask[i]);return projTrend(filtered);});
+    meanTrend = `${(trends.reduce((a,b)=>a+b,0)/trends.length).toFixed(3)} mm`;
+    const meanColor = SSPP[ssp]?.color || '#2563EB';
+    traces.push({x:[...years,...years.slice().reverse()],y:[...upperSeries,...lowerSeries.slice().reverse()],fill:'toself',fillcolor:hexToRgba(meanColor,0.10),mode:'lines',line:{color:'transparent'},hoverinfo:'skip',showlegend:false});
+    traces.push({x:years,y:meanSeries,mode:'lines',name:`${SSPP[ssp]?.label||ssp} ensemble mean`,line:{color:meanColor,width:2.5},hovertemplate:'%{x} — %{y:.1f} mm<extra>${SSPP[ssp]?.label||ssp} ensemble mean</extra>'});
     plots.forEach(doc=>{
-      traces.push({x:years,y:doc.precipitation,mode:'lines',name:doc.model_name,line:{color:colorForModel(doc.model_name,0),width:1.8},hovertemplate:'%{x}: %{y:.1f}<extra>'+doc.model_name+'</extra>'});
+      const modelData = doc.precipitation.filter((_,i)=>yearMask[i]);
+      traces.push({x:years,y:modelData,mode:'lines',name:doc.model_name,line:{color:colorForModel(doc.model_name,0),width:1.5},hovertemplate:'%{x} — %{y:.1f} mm<extra>'+doc.model_name+'</extra>'});
     });
   } else {
-    const sp=SSPP[ssp] || {label:ssp,color:'#2563eb',trend:0.01,spread:0.2};
+    const sp=SSPP[ssp] || {label:ssp,color:'#2563EB',trend:0.01,spread:0.2};
     const central=years.map((_,i)=>7+sp.trend*i*0.08+Math.sin(i*.4)*0.15);
-    const upper=central.map((v,i)=>v+sp.spread*0.3*(.3+i/86*.7));
-    const lower=central.map((v,i)=>v-sp.spread*0.3*(.3+i/86*.7));
-    traces.push({x:[...years,...years.slice().reverse()],y:[...upper,...lower.slice().reverse()],fill:'toself',fillcolor:'rgba(37,99,235,0.06)',mode:'lines',line:{color:'transparent'},hoverinfo:'skip',showlegend:false});
-    traces.push({x:years,y:central,mode:'lines',name:sp.label,line:{color:sp.color,width:2.6},hovertemplate:'%{x}: %{y:.1f}<extra>'+sp.label+'</extra>'});
+    const upper=central.map((v,i)=>v+sp.spread*0.3*(.3+i/years.length*.7));
+    const lower=central.map((v,i)=>v-sp.spread*0.3*(.3+i/years.length*.7));
+    traces.push({x:[...years,...years.slice().reverse()],y:[...upper,...lower.slice().reverse()],fill:'toself',fillcolor:hexToRgba(sp.color,0.10),mode:'lines',line:{color:'transparent'},hoverinfo:'skip',showlegend:false});
+    traces.push({x:years,y:central,mode:'lines',name:sp.label,line:{color:sp.color,width:2.5},hovertemplate:'%{x} — %{y:.1f} mm<extra>'+sp.label+'</extra>'});
   }
-  const hY=Array.from({length:21},(_,i)=>1994+i);
+  const hY=Array.from({length:21},(_,i)=>1994+i).filter(y => y >= projYrS && y <= projYrE);
   const hist=hY.map((_,i)=>7+Math.sin(i*.4)*0.2+i*0.02);
-  traces.push({x:hY,y:hist,mode:'lines',name:'Historical',line:{color:'rgba(55,65,81,0.5)',width:2},hovertemplate:'%{x}: %{y:.1f}<extra>Historical</extra>'});
+  if(hY.length > 0) {
+    traces.push({x:hY,y:hist,mode:'lines',name:'Historical',line:{color:FORC.historical.color,width:1.5,dash:'dash'},hovertemplate:'%{x} — %{y:.1f} mm<extra>Historical</extra>'});
+  }
   if(!hasActual){
-    Object.entries(SSPP).forEach(([k,s])=>{if(k===ssp)return;const c=years.map((_,i)=>7+s.trend*i*0.08+Math.sin(i*.4)*0.12);traces.push({x:years,y:c,mode:'lines',name:s.label,line:{color:s.color,width:1,dash:'dot'},opacity:.25});});
+    Object.entries(SSPP).forEach(([k,s])=>{if(k===ssp)return;const c=years.map((_,i)=>7+s.trend*i*0.08+Math.sin(i*.4)*0.12);traces.push({x:years,y:c,mode:'lines',name:s.label,line:{color:s.color,width:1,dash:'dot'},opacity:.25,hovertemplate:'%{x} — %{y:.1f} mm<extra>'+s.label+'</extra>'});});
   }
   Plotly.react('projDiv',traces,{
-    ...PT,margin:{l:54,r:14,t:26,b:46},
-    xaxis:{title:{text:'Year',font:{size:11,color:'#6b7280'}},gridcolor:'rgba(37,99,235,0.06)',tickfont:{size:10},zeroline:false},
-    yaxis:{title:{text:'Rainfall (mm)',font:{size:11,color:'#6b7280'}},gridcolor:'rgba(37,99,235,0.06)',tickfont:{size:10},zeroline:false},
-    shapes:[{type:'line',x0:2015,x1:2015,y0:0,y1:1,yref:'paper',line:{color:'rgba(55,65,81,0.18)',width:1.5,dash:'dash'}}],
-    annotations:[{x:2016,y:.97,xref:'x',yref:'paper',text:'Historical | Projected',showarrow:false,font:{size:9,color:'rgba(55,65,81,0.38)'}},{x:.5,y:1.04,xref:'paper',yref:'paper',text:`${SSPP[curSSP]?.label || curSSP} · SSP Projection · Indian Subcontinent`,showarrow:false,font:{size:9,color:'rgba(55,65,81,0.42)'}}],
-    legend:{font:{size:9.5,color:'#374151'},bgcolor:'rgba(249,250,251,0.96)',bordercolor:'rgba(37,99,235,0.15)',borderwidth:1},
-    hovermode:'x unified',hoverlabel:{bgcolor:'rgba(255,255,255,0.97)',bordercolor:'rgba(37,99,235,0.25)',font:{size:11,color:'#111827'}}
+    ...PT,margin:{l:54,r:14,t:46,b:46},
+    paper_bgcolor:'#F9FAFB',plot_bgcolor:'#F9FAFB',
+    title:{text:`${SSPP[curSSP]?.label || curSSP} · SSP Projection · Indian Subcontinent`,x:0.5,font:{size:14,color:'#111827',family:'IBM Plex Mono, monospace'}},
+    xaxis:{title:{text:'Year',font:{size:11,color:'#6b7280'}},range:[hY.length>0?hY[0]:projYrS,years[years.length-1]||projYrE],tickmode:'linear',dtick:5,showgrid:false,tickfont:{size:11,color:'#6b7280'},zeroline:false},
+    yaxis:{title:{text:'Rainfall (mm)',font:{size:12,color:'#374151'}},showgrid:true,gridcolor:'#E5E7EB',gridwidth:1,tickfont:{size:10,color:'#374151'},zeroline:false},
+    shapes:[{type:'line',x0:2015,x1:2015,y0:0,y1:1,yref:'paper',line:{color:'#000000',width:1.5,dash:'dash'}}],
+    annotations:[
+      {x:2014.5,y:.98,xref:'x',yref:'paper',text:'<i>Historical</i>',showarrow:false,font:{size:11,color:'#6B7280'}},
+      {x:2016.5,y:.98,xref:'x',yref:'paper',text:'<i>Projected</i>',showarrow:false,font:{size:11,color:'#6B7280'}}
+    ],
+    legend:{orientation:'h',x:0.5,xanchor:'center',y:1.06,font:{size:12,color:'#374151'},bgcolor:'rgba(0,0,0,0)',borderwidth:0},
+    hovermode:'x unified',hoverlabel:{bgcolor:'#ffffff',bordercolor:'#E5E7EB',font:{family:'IBM Plex Mono, monospace',size:12,color:'#111827'}}
   },{responsive:true,displaylogo:false});
+  Plotly.relayout('projDiv',{autosize:true});
+  buildProjTrendChips(plots);
+  buildRp2ModelCards(plots);
   document.getElementById('r2-count').textContent=plots.length||'—';
-  document.getElementById('r2-model').textContent=selectedProjModel||'None';
+  document.getElementById('r2-model').textContent=ticked.length ? ticked.map(name=>name.split('-').slice(0,2).join('-')).join(', ') : 'None';
   document.getElementById('r2-change').textContent=hasActual?meanChange:'—';
   document.getElementById('r2-spread').textContent=hasActual?spreadSummary:'—';
   document.getElementById('r2-trend').textContent=hasActual?meanTrend:'—';
+  const selectedLabel = SSPP[curSSP]?.label || curSSP;
+  const selectedCount = selectedNames.length;
+  const p2Scenario = document.getElementById('p2-ssp');
+  const p2Selected = document.getElementById('p2-selected');
+  const p2Count = document.getElementById('p2-count');
+  const p2Mean = document.getElementById('p2-mean-change');
+  const p2Trend = document.getElementById('p2-trend');
+  const p2Spread = document.getElementById('p2-spread');
+  if(p2Scenario) p2Scenario.textContent = selectedLabel;
+  if(p2Selected) p2Selected.textContent = selectedCount ? `${selectedCount} model${selectedCount!==1?'s':''}` : 'None';
+  if(p2Count) p2Count.textContent = plots.length || '—';
+  if(p2Mean) p2Mean.textContent = hasActual ? meanChange : '—';
+  if(p2Trend) p2Trend.textContent = hasActual ? meanTrend : '—';
+  if(p2Spread) p2Spread.textContent = hasActual ? spreadSummary : '—';
 }
 function onSSPChange(){curSSP=document.getElementById('ssp-sel').value;updateSSPState();}
 function qSSP(s){curSSP=s;document.getElementById('ssp-sel').value=s;updateSSPState();}
@@ -1457,7 +1734,7 @@ function updateSSPState(){
   document.getElementById('chip-s').textContent=curSSP;document.getElementById('chip-s').style.display='';document.getElementById('chip-s').classList.add('on');
   const selectedLabel = SSPP[curSSP]?.label || curSSP;
   document.querySelectorAll('.ssp-btn').forEach(p=>p.classList.toggle('on',p.textContent===selectedLabel));
-  populateProjDrop();
+  populateProjList();
   renderProj();
 }
 
@@ -1507,6 +1784,17 @@ window.addEventListener('load', function(){
   loadForcingConfig();
   loadTaylorModels();
   loadSSPModels();
+  // radar temporarily removed: hide radar container
+  try{ const rb=document.getElementById('radarBox'); if(rb) rb.style.display='none'; }catch(e){}
+  // expand Taylor plot to full width when radar is hidden and remove padding
+  try{
+    const pa = document.querySelector('.plot-area.two-col');
+    const pd = document.getElementById('plotDiv');
+    const rb = document.getElementById('radarBox');
+    if(rb && rb.style.display==='none' && pa && pd){
+      pa.style.gridTemplateColumns='1fr'; pd.style.gridColumn='1 / -1'; pd.classList.add('fullpage'); fullTaylor=true;
+    }
+  }catch(e){}
   setTimeout(rl,350);
 });
 </script>

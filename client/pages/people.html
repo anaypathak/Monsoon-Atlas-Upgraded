@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>People — Meet Our Contributors</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-50:  #E6F1FB;
+    --blue-100: #B5D4F4;
+    --blue-200: #85B7EB;
+    --blue-400: #378ADD;
+    --blue-600: #185FA5;
+    --blue-800: #0C447C;
+    --blue-900: #042C53;
+    --glass-bg: rgba(255,255,255,0.08);
+    --glass-border: rgba(255,255,255,0.18);
+    --glass-hover: rgba(255,255,255,0.13);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #021b3a 0%, #0a3060 35%, #0f4a8a 65%, #0d2f5c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    overflow-x: hidden;
+  }
+
+  /* Atmospheric bg orbs */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    width: 500px; height: 500px;
+    background: #378ADD;
+    top: -100px; left: -100px;
+    animation: drift1 18s ease-in-out infinite alternate;
+  }
+  body::after {
+    width: 400px; height: 400px;
+    background: #B5D4F4;
+    bottom: -80px; right: -80px;
+    animation: drift2 22s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift1 { to { transform: translate(60px, 80px); } }
+  @keyframes drift2 { to { transform: translate(-60px, -60px); } }
+
+  .section {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  /* Header */
+  .section-header {
+    text-align: center;
+    margin-bottom: 3.5rem;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blue-200);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .eyebrow::before, .eyebrow::after {
+    content: '';
+    display: block;
+    width: 36px; height: 1px;
+    background: linear-gradient(to right, transparent, var(--blue-400));
+  }
+  .eyebrow::after {
+    background: linear-gradient(to left, transparent, var(--blue-400));
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .section-title span {
+    background: linear-gradient(120deg, var(--blue-200), #fff 60%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .section-sub {
+    margin-top: 1rem;
+    font-size: 15px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+  }
+
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  /* Glass card */
+  .card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 2rem;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+    animation: fadeUp 0.8s ease both;
+  }
+  .card:nth-child(2) { animation-delay: 0.15s; }
+
+  .card:hover {
+    transform: translateY(-4px);
+    background: var(--glass-hover);
+    border-color: rgba(255,255,255,0.28);
+  }
+
+  /* Subtle top shimmer line */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.45), transparent);
+    border-radius: 1px;
+  }
+
+  /* Corner accent */
+  .card::after {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(55,138,221,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Card header */
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .avatar {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .avatar-shreeya {
+    background: linear-gradient(135deg, rgba(21,95,165,0.6), rgba(11,68,124,0.8));
+    color: var(--blue-100);
+  }
+  .avatar-anay {
+    background: linear-gradient(135deg, rgba(55,138,221,0.5), rgba(24,95,165,0.8));
+    color: #fff;
+  }
+
+  .card-name-block { flex: 1; min-width: 0; }
+
+  .card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+
+  .role-badge.ds {
+    background: rgba(21,95,165,0.3);
+    border-color: rgba(133,183,235,0.4);
+    color: var(--blue-100);
+  }
+  .role-badge.sde {
+    background: rgba(55,138,221,0.25);
+    border-color: rgba(181,212,244,0.35);
+    color: #C8E2F8;
+  }
+
+  .role-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .ds .role-dot { background: var(--blue-200); }
+  .sde .role-dot { background: #B5D4F4; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+    margin-bottom: 1.4rem;
+  }
+
+  /* Responsibility tag */
+  .responsibility {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 0.8rem;
+  }
+
+  /* Contribution list */
+  .contrib-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .contrib-list li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13.5px;
+    line-height: 1.55;
+    font-weight: 300;
+    color: rgba(255,255,255,0.75);
+  }
+
+  .contrib-list li::before {
+    content: '';
+    display: block;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--blue-400);
+    margin-top: 7px;
+    flex-shrink: 0;
+    opacity: 0.8;
+  }
+
+  /* Domain chip */
+  .domain-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 1.4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .chip {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 400;
+    background: rgba(55,138,221,0.15);
+    border: 1px solid rgba(55,138,221,0.25);
+    color: var(--blue-100);
+    letter-spacing: 0.02em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 680px) {
+    body { padding: 2.5rem 1rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .section-title { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<section class="section" aria-label="Meet Our Contributors">
+
+  <header class="section-header">
+    <p class="eyebrow">The Team</p>
+    <h2 class="section-title">Meet Our <span>Contributors</span></h2>
+    <p class="section-sub">The people behind the climate data platform</p>
+  </header>
+
+  <div class="cards-grid">
+
+    <!-- Shreeya -->
+    <article class="card">
+      <div class="card-header">
+        <div class="avatar avatar-shreeya">SP</div>
+        <div class="card-name-block">
+          <p class="card-name">Shreeya Nadgowda</p>
+          <span class="role-badge ds">
+            <span class="role-dot"></span>
+            Data Scientist
+          </span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="responsibility">Responsibilities</p>
+      <ul class="contrib-list">
+        <li>Processed and analyzed CMIP6 climate datasets, including mean and extreme dry day metrics across SSP scenarios</li>
+        <li>Authored and organized core website content, ensuring domain accuracy and scientific clarity</li>
+        <li>Designed and implemented the complete Climate Model tab UI — including SSP and CMIP graph logic</li>
+        <li>Ensured data integration with visualization components for meaningful representation</li>
+        <li>Worked on performance considerations including computation handling and scalability</li>
+      </ul>
+
+      <div class="domain-chips">
+        <span class="chip">CMIP6 Analysis</span>
+        <span class="chip">Data Pipelines</span>
+        <span class="chip">Climate Science</span>
+        <span class="chip">Data Viz</span>
+        <span class="chip">SSP Scenarios</span>
+      </div>
+    </article>
+
+    <!-- Anay -->
+    <article class="card">
+      <div class="card-header">
+        <div class="avatar avatar-anay">AP</div>
+        <div class="card-name-block">
+          <p class="card-name">Anay Pathak</p>
+          <span class="role-badge sde">
+            <span class="role-dot"></span>
+            Software Dev Engineer
+          </span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="responsibility">Responsibilities</p>
+      <ul class="contrib-list">
+        <li>Designed and developed the complete software system architecture (SDE) for the platform</li>
+        <li>Built and integrated data pipelines to handle processed climate datasets efficiently</li>
+        <li>Implemented frontend and backend systems, including UI, APIs, and data flow mechanisms</li>
+        <li>Worked on performance considerations including computation handling and scalability</li>
+        <li>Ensured seamless data integration across visualization components</li>
+      </ul>
+
+      <div class="domain-chips">
+        <span class="chip">System Architecture</span>
+        <span class="chip">Full-Stack</span>
+        <span class="chip">APIs</span>
+        <span class="chip">Data Flow</span>
+        <span class="chip">Performance</span>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+</body>
+</html>

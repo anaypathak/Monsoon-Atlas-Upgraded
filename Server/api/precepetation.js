@@ -2,6 +2,7 @@ import express from 'express';
 import mongoDB from '../utils/db.js';
 import MeanRainfallschema from '../models/mean_rainfall.js';
 import ExtremeRainfallschema from '../models/extreme.js';
+import DryRainfallschema from '../models/dry.js';
 import climateModelSchema from '../models/climate_model.js';
 import TaylorMetricSchema from '../models/taylor_metrics.js';
 import sspDataSchema from '../models/ssp_data.js';
@@ -10,7 +11,8 @@ const router = express.Router();
 router.get('/mean_average_rainfalls', async (req, res) => {
   try {
     const {stateName} = req.query;
-    const data = await mongoDB.getData(MeanRainfallschema, { State_Name: stateName });
+    const query = { $or: [{ state: stateName }, { State_Name: stateName }] };
+    const data = await mongoDB.getData(MeanRainfallschema, query);
     res.json(data);
   } catch (error) {
     console.error('Error fetching mean average rainfalls data:', error);
@@ -20,10 +22,23 @@ router.get('/mean_average_rainfalls', async (req, res) => {
 router.get('/extreme_state_rainfalls', async (req, res) => {
   try {
     const {stateName} = req.query;
-    const data = await mongoDB.getData(ExtremeRainfallschema, { State_Name: stateName });
+    const query = { $or: [{ state: stateName }, { State_Name: stateName }] };
+    const data = await mongoDB.getData(ExtremeRainfallschema, query);
     res.json(data);
   } catch (error) {
     console.error('Error fetching extreme state rainfalls data:', error);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
+router.get('/dry_state_rainfalls', async (req, res) => {
+  try {
+    const {stateName} = req.query;
+    const query = { $or: [{ state: stateName }, { State_Name: stateName }] };
+    const data = await mongoDB.getData(DryRainfallschema, query);
+    res.json(data);
+  } catch (error) {
+    console.error('Error fetching dry state rainfalls data:', error);
     res.status(500).send('Internal Server Error');
   }
 });
