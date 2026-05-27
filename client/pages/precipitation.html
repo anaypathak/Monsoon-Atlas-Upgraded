@@ -417,9 +417,9 @@ box-shadow:0 10px 40px rgba(0,0,0,.06);
       <a href="/" class="hover:text-blue-400">Home</a>
       <a href="/pages/precipitation" class="hover:text-blue-400">Rainfall</a>
       <a href="/pages/climate_model" class="hover:text-blue-400">Climate Models</a>
-      <a href="#" class="hover:text-blue-400">Physics</a>
-      <a href="#" class="hover:text-blue-400">Energy Sector</a>
-      <a href="#" class="hover:text-blue-400">Understand Terms</a>
+      <a href="/pages/physics" class="hover:text-blue-400">Physics</a>
+      <a href="/pages/energy_sector" class="hover:text-blue-400">Energy Sector</a>
+      <a href="/pages/understanding_terms" class="hover:text-blue-400">Understand Terms</a>
       <a href="/pages/contributors" class="hover:text-blue-400">People</a>
     </div>
 
@@ -685,12 +685,6 @@ box-shadow:0 10px 40px rgba(0,0,0,.06);
         <div class="insight-title">What are you seeing?</div>
         <div class="insight-body" id="insightWhat">
           Monsoon rainfall across India shows a declining trend over the past 70 years, with increased variability in recent decades.
-        </div>
-      </div>
-      <div class="insight-card">
-        <div class="insight-title">Why Matters?</div>
-        <div class="insight-body" id="insightWhy">
-          Understanding rainfall patterns helps predict monsoon behavior and supports agricultural planning and water management strategies.
         </div>
       </div>
     </div>
@@ -1045,19 +1039,32 @@ let rainfallChart = null;
     return { max, min, mean };
   }
 
+  function formatTrendValue(v) {
+    if (v === undefined || v === null || v === 'undefined') return 'N/A';
+    const n = toNumeric(v);
+    if (Number.isFinite(n)) return n.toFixed(4);
+    return String(v);
+  }
+
   function computeTrendFromSeries(years, values) {
     if (!Array.isArray(values) || values.length < 2) return null;
-    const numericY = values.map(toNumeric).filter(v => v !== null);
-    if (numericY.length !== values.length) return null;
-
-    const x = Array.isArray(years) && years.length === values.length
-      ? years.map(Number)
-      : values.map((_, idx) => idx);
-
-    const meanX = x.reduce((sum, value) => sum + value, 0) / x.length;
-    const meanY = numericY.reduce((sum, value) => sum + value, 0) / numericY.length;
-    const numerator = x.reduce((sum, xi, idx) => sum + ((xi - meanX) * (numericY[idx] - meanY)), 0);
-    const denominator = x.reduce((sum, xi) => sum + ((xi - meanX) ** 2), 0);
+    // Build paired arrays of numeric (x,y) where y is numeric
+    const pairs = [];
+    const useYear = Array.isArray(years) && years.length === values.length;
+    for (let i = 0; i < values.length; i++) {
+      const y = toNumeric(values[i]);
+      if (y === null) continue;
+      const x = useYear ? Number(years[i]) : i;
+      if (!Number.isFinite(x)) continue;
+      pairs.push([x, y]);
+    }
+    if (pairs.length < 2) return null;
+    const xArr = pairs.map(p => p[0]);
+    const yArr = pairs.map(p => p[1]);
+    const meanX = xArr.reduce((s, v) => s + v, 0) / xArr.length;
+    const meanY = yArr.reduce((s, v) => s + v, 0) / yArr.length;
+    const numerator = xArr.reduce((sum, xi, idx) => sum + ((xi - meanX) * (yArr[idx] - meanY)), 0);
+    const denominator = xArr.reduce((sum, xi) => sum + ((xi - meanX) ** 2), 0);
     return denominator === 0 ? null : numerator / denominator;
   }
 
@@ -1112,8 +1119,8 @@ let rainfallChart = null;
   metBMaxLabel.textContent = maxLabel;
   metBMinLabel.textContent = minLabel;
 
-  metAMeanContainer.style.display = showMean ? 'block' : 'none';
-  metBMeanContainer.style.display = showMean ? 'block' : 'none';
+  // We'll conditionally show mean only when a sensible mean exists
+  // Delay toggling until we've computed the mean values below.
 
   const statsA = getSeriesStats(seriesA);
   const statsB = getSeriesStats(seriesB);
@@ -1135,17 +1142,41 @@ let rainfallChart = null;
   rainfall_max.innerHTML = Number.isFinite(maxA) ? maxA.toFixed(4) : (maxA !== null ? String(maxA) : 'N/A');
   rainfall_min.innerHTML = Number.isFinite(minA) ? minA.toFixed(4) : (minA !== null ? String(minA) : 'N/A');
   rainfall_state.innerHTML = statenamefirst;
-  rainfall_trend.innerHTML = Number.isFinite(trendA) ? trendA.toFixed(4) : (trendA !== null ? String(trendA) : 'N/A');
-  rainfall_trend.className = Number.isFinite(trendA) ? (trendA > 0 ? 'text-green-500' : 'text-red-500') : '';
-  rainfall_mean.innerHTML = Number.isFinite(meanA) ? meanA.toFixed(4) : (meanA !== null ? String(meanA) : 'N/A');
+  // Show trend as mm/decade when possible (slope is per year)
+  const trendANum = toNumeric(trendA) !== null ? toNumeric(trendA) : computeTrendFromSeries(yearsA, seriesA);
+  if (Number.isFinite(trendANum)) {
+    rainfall_trend.innerHTML = (trendANum * 10).toFixed(4) + ' mm/decade';
+    rainfall_trend.className = trendANum > 0 ? 'text-green-500' : 'text-red-500';
+  } else {
+    rainfall_trend.innerHTML = 'N/A';
+    rainfall_trend.className = '';
+  }
+  // Show mean only when it's a finite positive number
+  if (Number.isFinite(meanA) && meanA !== 0) {
+    metAMeanContainer.style.display = 'block';
+    rainfall_mean.innerHTML = meanA.toFixed(4);
+  } else {
+    metAMeanContainer.style.display = 'none';
+  }
   rainfall_var.innerHTML = Number.isFinite(variabilityA) ? ('±' + variabilityA.toFixed(2) + ' mm') : (variabilityA !== null ? String(variabilityA) : 'N/A');
 
   rainfall_maxB.innerHTML = Number.isFinite(maxB) ? maxB.toFixed(4) : (maxB !== null ? String(maxB) : 'N/A');
   rainfall_minB.innerHTML = Number.isFinite(minB) ? minB.toFixed(4) : (minB !== null ? String(minB) : 'N/A');
   rainfall_stateB.innerHTML = statenamesecond;
-  rainfall_trendB.innerHTML = Number.isFinite(trendB) ? trendB.toFixed(4) : (trendB !== null ? String(trendB) : 'N/A');
-  rainfall_trendB.className = Number.isFinite(trendB) ? (trendB > 0 ? 'text-green-500' : 'text-red-500') : '';
-  rainfall_meanB.innerHTML = Number.isFinite(meanB) ? meanB.toFixed(4) : (meanB !== null ? String(meanB) : 'N/A');
+  const trendBNum = toNumeric(trendB) !== null ? toNumeric(trendB) : computeTrendFromSeries(yearsB, seriesB);
+  if (Number.isFinite(trendBNum)) {
+    rainfall_trendB.innerHTML = (trendBNum * 10).toFixed(4) + ' mm/decade';
+    rainfall_trendB.className = trendBNum > 0 ? 'text-green-500' : 'text-red-500';
+  } else {
+    rainfall_trendB.innerHTML = 'N/A';
+    rainfall_trendB.className = '';
+  }
+  if (Number.isFinite(meanB) && meanB !== 0) {
+    metBMeanContainer.style.display = 'block';
+    rainfall_meanB.innerHTML = meanB.toFixed(4);
+  } else {
+    metBMeanContainer.style.display = 'none';
+  }
   rainfall_varB.innerHTML = Number.isFinite(variabilityB) ? ('±' + variabilityB.toFixed(2) + ' mm') : (variabilityB !== null ? String(variabilityB) : 'N/A');
  }
 
@@ -1313,8 +1344,13 @@ async function generateInsightsFromStats(stateAData, stateAName, stateBData, sta
 
         return years.map(year => intercept + slope * year);
       };
-    const trendAData = calculateTrendLine(stateAData.years, stateAData.rainfall, stateARaw.coeffient_call || 0);
-    const trendBData = calculateTrendLine(stateBData.years, stateBData.rainfall, stateBRaw.coeffient_call || 0);
+    const rawSlopeA = firstDefined(toNumeric(stateARaw.coeffient_call), toNumeric(stateARaw.coefficient_call), toNumeric(stateARaw.trend), null);
+    const slopeA = rawSlopeA !== null ? rawSlopeA : (computeTrendFromSeries(stateAData.years, stateAData.rainfall) || 0);
+    const rawSlopeB = firstDefined(toNumeric(stateBRaw.coeffient_call), toNumeric(stateBRaw.coefficient_call), toNumeric(stateBRaw.trend), null);
+    const slopeB = rawSlopeB !== null ? rawSlopeB : (computeTrendFromSeries(stateBData.years, stateBData.rainfall) || 0);
+
+    const trendAData = calculateTrendLine(stateAData.years, stateAData.rainfall, slopeA);
+    const trendBData = calculateTrendLine(stateBData.years, stateBData.rainfall, slopeB);
 
     chartpopulate(
       stateAData.years || [],
@@ -1346,6 +1382,16 @@ async function generateInsightsFromStats(stateAData, stateAName, stateBData, sta
   }
 
   }
+  // Debounce helper to avoid excessive API calls on rapid input changes
+  function debounce(fn, wait = 300) {
+    let timer = null;
+    return function(...args) {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(this, args), wait);
+    };
+  }
+
+  const debouncedLoadChartData = debounce(loadChartData, 300);
   const button_element = document.getElementsByClassName("ext_dry");
   if (!document.querySelector(".ext_dry.active")) {
     const meanButton = Array.from(button_element).find(btn => btn.textContent.trim() === "Mean");
@@ -1364,7 +1410,7 @@ async function generateInsightsFromStats(stateAData, stateAName, stateBData, sta
       } else {
         endpoints = "mean_average_rainfalls";
       }
-      loadChartData();
+      debouncedLoadChartData();
     });
   });
 
@@ -1376,11 +1422,11 @@ async function generateInsightsFromStats(stateAData, stateAName, stateBData, sta
   // Sync sliders with number inputs
   yearStart.addEventListener("input", () => {
     yearStartInput.value = yearStart.value;
-    loadChartData();
+    debouncedLoadChartData();
   })
   yearEnd.addEventListener("input", () => {
     yearEndInput.value = yearEnd.value;
-    loadChartData();
+    debouncedLoadChartData();
   })
 
   // Sync number inputs with sliders
@@ -1390,7 +1436,7 @@ async function generateInsightsFromStats(stateAData, stateAName, stateBData, sta
     val = Math.max(1950, Math.min(val, 2020));
     yearStart.value = val;
     yearStartInput.value = val;
-    loadChartData();
+    debouncedLoadChartData();
   })
   yearEndInput.addEventListener("input", () => {
     let val = Number.parseInt(yearEndInput.value, 10);
@@ -1398,19 +1444,19 @@ async function generateInsightsFromStats(stateAData, stateAName, stateBData, sta
     val = Math.max(1950, Math.min(val, 2020));
     yearEnd.value = val;
     yearEndInput.value = val;
-    loadChartData();
+    debouncedLoadChartData();
   })
 
   stateA.addEventListener("change", () => {
     localStorage.setItem('precipitation_stateA', stateA.value);
     if (typeof simulationState === 'undefined' || !simulationState.isRunning) {
-      loadChartData();
+      debouncedLoadChartData();
     }
   });
   stateB.addEventListener("change", () => {
     localStorage.setItem('precipitation_stateB', stateB.value);
     if (typeof simulationState === 'undefined' || !simulationState.isRunning) {
-      loadChartData();
+      debouncedLoadChartData();
     }
   });
  

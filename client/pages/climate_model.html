@@ -46,7 +46,6 @@ box-shadow:0 10px 40px rgba(0,0,0,.06);
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
 
 </head>
-
 <body>
 <div class="construction-banner">
   🚧 Website Under Construction - All Information is Incomplete and Unfinished 🚧
@@ -57,16 +56,14 @@ box-shadow:0 10px 40px rgba(0,0,0,.06);
 
     <a href="/" class="flex items-end gap-3">
       <img src="/public/images/Slice_1-removebg-preview.png" alt="Monsoon Atlas logo" class="h-16 rounded-2xl p-1 object-contain">
-
     </a>
-
     <div class="hidden md:flex gap-8 text-sm text-white">
       <a href="/" class="hover:text-blue-400">Home</a>
       <a href="/pages/precipitation" class="hover:text-blue-400">Rainfall</a>
       <a href="/pages/climate_model" class="hover:text-blue-400">Climate Models</a>
-      <a href="#" class="hover:text-blue-400">Physics</a>
-      <a href="#" class="hover:text-blue-400">Energy Sector</a>
-      <a href="#" class="hover:text-blue-400">Understand Terms</a>
+      <a href="/pages/physics" class="hover:text-blue-400">Physics</a>
+      <a href="/pages/energy_sector" class="hover:text-blue-400">Energy Sector</a>
+      <a href="/pages/understanding_terms" class="hover:text-blue-400">Understand Terms</a>
       <a href="/pages/contributors" class="hover:text-blue-400">People</a>
     </div>
 
@@ -1019,6 +1016,7 @@ function projTickAll(value){
   renderProj();
 }
 function projTrend(series){
+  if(!Array.isArray(series) || series.length===0) return 0;
   const n=series.length;
   const meanY=series.reduce((sum,v)=>sum+v,0)/n;
   const meanX=(n-1)/2;
@@ -1068,9 +1066,18 @@ async function fetchSSPProjectionData(models,ssp){
   }
 }
 function getProjSeries(modelName, ssp){
-  const models=PROJ_CACHE[`${ssp}|${getSSPModelList().join(',')}`]||[];
-  const found=models.find(doc=>doc.model_name===modelName);
+  // First try the direct cache key (common case)
+  const directKey = `${ssp}|${getSSPModelList().join(',')}`;
+  const direct = PROJ_CACHE[directKey] || [];
+  let found = direct.find(doc=>doc.model_name===modelName);
   if(found) return found.precipitation;
+  // Fallback: search all cached projection entries for this SSP
+  for(const k of Object.keys(PROJ_CACHE)){
+    if(!k.startsWith(ssp+"|")) continue;
+    const arr = PROJ_CACHE[k] || [];
+    found = arr.find(doc=>doc.model_name===modelName);
+    if(found) return found.precipitation;
+  }
   return null;
 }
 function buildProjTrendChips(plots){
@@ -1797,7 +1804,25 @@ window.addEventListener('load', function(){
   }catch(e){}
   setTimeout(rl,350);
 });
+
+window.getMonsoonPageContext = function() {
+  const tickedModels = getTickedProjModels();
+  const yearRange = `${projYrS}–${projYrE}`;
+  return {
+    page: 'climate_model',
+    scenario: curSSP,
+    selectedModels: tickedModels,
+    yearRange,
+    chartData: {
+      years: Array.from({length:86},(_,i)=>2015+i).filter(y => y >= projYrS && y <= projYrE),
+      models: tickedModels.map(name => ({ name, series: getProjSeries(name, curSSP) || [] }))
+    },
+    whatSeeing: document.getElementById('p2-trend-strip')?.innerText || '',
+    whyMatters: 'Projected monsoon rainfall and model trends for the selected scenario.'
+  };
+};
 </script>
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script src="/public/chatbot-widget.js"></script>
 </body>
 </html>

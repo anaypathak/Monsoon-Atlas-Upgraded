@@ -3,1599 +3,359 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Atmospheric Parcel Simulator</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<title>Atmospheric Parcel Journey</title>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  :root {
-    --bg: #060a14;
-    --panel: rgba(10,18,35,0.85);
-    --border: rgba(100,180,255,0.18);
-    --accent: #4fc3f7;
-    --warm: #ff7043;
-    --cool: #64b5f6;
-    --green: #69f0ae;
-    --text: #cfe4ff;
-    --muted: rgba(180,210,255,0.45);
-    --mono: 'Space Mono', monospace;
-    --sans: 'DM Sans', sans-serif;
-  }
+html,body{
+  margin:0;
+  padding:0;
+  overflow-x:hidden;
+  background:black;
+  font-family:Arial,sans-serif;
+}
 
-  html, body {
-    width: 100%; height: 100%;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    overflow: hidden;
-    user-select: none;
-  }
+canvas{
+  position:fixed;
+  inset:0;
+}
 
-  #ui-overlay {
-    position: fixed;
-    inset: 0;
-    display: grid;
-    grid-template-columns: 280px 1fr 260px;
-    grid-template-rows: 1fr;
-    pointer-events: none;
-    z-index: 10;
-  }
+#scroll-space{
+  height:500vh;
+}
 
-  /* LEFT PANEL */
-  #left-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 22px 16px;
-    background: var(--panel);
-    border-right: 1px solid var(--border);
-    backdrop-filter: blur(12px);
-    pointer-events: all;
-    overflow-y: auto;
-  }
-
-  .panel-title {
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    color: var(--accent);
-    text-transform: uppercase;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .control-group {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .control-label {
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .control-label span {
-    color: var(--accent);
-    font-size: 11px;
-  }
-
-  input[type=range] {
-    -webkit-appearance: none;
-    width: 100%;
-    height: 4px;
-    border-radius: 2px;
-    background: rgba(79,195,247,0.18);
-    outline: none;
-    cursor: pointer;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 14px; height: 14px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 8px rgba(79,195,247,0.7);
-    cursor: pointer;
-    transition: transform 0.1s;
-  }
-  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
-
-  .btn {
-    padding: 10px 14px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: rgba(79,195,247,0.08);
-    color: var(--accent);
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    cursor: pointer;
-    transition: all 0.18s;
-    text-transform: uppercase;
-    text-align: center;
-  }
-  .btn:hover {
-    background: rgba(79,195,247,0.18);
-    border-color: var(--accent);
-    box-shadow: 0 0 16px rgba(79,195,247,0.25);
-  }
-  .btn.primary {
-    background: rgba(79,195,247,0.2);
-    border-color: var(--accent);
-  }
-  .btn.warm {
-    color: var(--warm);
-    border-color: rgba(255,112,67,0.35);
-    background: rgba(255,112,67,0.07);
-  }
-  .btn.warm:hover {
-    background: rgba(255,112,67,0.18);
-    box-shadow: 0 0 16px rgba(255,112,67,0.3);
-  }
-  .btn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-
-  /* READOUT CARDS */
-  .readout-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .readout-card {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 10px 10px 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .readout-card .val {
-    font-family: var(--mono);
-    font-size: 16px;
-    font-weight: 700;
-  }
-  .readout-card .lbl {
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-    text-transform: uppercase;
-  }
-  .val.positive { color: var(--warm); }
-  .val.negative { color: var(--cool); }
-  .val.neutral  { color: var(--green); }
-
-  /* INFO BOX */
-  #info-box {
-    background: rgba(79,195,247,0.06);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 12px;
-    font-size: 12px;
-    line-height: 1.7;
-    color: var(--muted);
-    min-height: 100px;
-    transition: all 0.3s;
-  }
-  #info-box strong { color: var(--accent); font-family: var(--mono); font-size: 11px; display: block; margin-bottom: 5px; letter-spacing: 0.1em; }
-
-  /* STAGE BAR */
-  #stage-indicator {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .stage-step {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-family: var(--mono);
-    letter-spacing: 0.07em;
-    color: rgba(180,210,255,0.35);
-    border: 1px solid transparent;
-    transition: all 0.35s;
-  }
-  .stage-step.active {
-    color: var(--accent);
-    background: rgba(79,195,247,0.08);
-    border-color: rgba(79,195,247,0.25);
-  }
-  .stage-step .dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: rgba(79,195,247,0.2);
-    flex-shrink: 0;
-    transition: all 0.35s;
-  }
-  .stage-step.active .dot {
-    background: var(--accent);
-    box-shadow: 0 0 8px rgba(79,195,247,0.8);
-  }
-
-  /* RIGHT PANEL - temp graph */
-  #right-panel {
-    display: flex;
-    flex-direction: column;
-    padding: 22px 16px;
-    background: var(--panel);
-    border-left: 1px solid var(--border);
-    backdrop-filter: blur(12px);
-    pointer-events: all;
-    gap: 14px;
-  }
-
-  #temp-graph-container {
-    flex: 1;
-    position: relative;
-    min-height: 0;
-  }
-
-  #temp-canvas {
-    width: 100%;
-    height: 100%;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: rgba(0,0,0,0.3);
-  }
-
-  /* CENTER - canvas sits underneath */
-  #sketch-holder {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-  }
-  #sketch-holder canvas { position: absolute; inset: 0; }
-
-  /* TOOLTIP */
-  #tooltip {
-    position: fixed;
-    background: rgba(6,10,20,0.95);
-    border: 1px solid var(--accent);
-    border-radius: 6px;
-    padding: 10px 14px;
-    font-size: 12px;
-    line-height: 1.65;
-    max-width: 220px;
-    pointer-events: none;
-    z-index: 100;
-    display: none;
-    color: var(--text);
-  }
-  #tooltip strong { color: var(--accent); font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; display: block; margin-bottom: 4px; }
-
-  /* INSTABILITY badge */
-  #instability-badge {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    border: 1px solid var(--border);
-    background: rgba(0,0,0,0.2);
-    transition: all 0.4s;
-  }
-  #instability-badge.stable { border-color: rgba(100,181,246,0.4); color: var(--cool); }
-  #instability-badge.unstable { border-color: rgba(255,112,67,0.5); color: var(--warm); box-shadow: 0 0 20px rgba(255,112,67,0.15); }
-  #instability-badge.neutral { border-color: rgba(105,240,174,0.4); color: var(--green); }
-  #instability-badge .badge-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: currentColor;
-    box-shadow: 0 0 6px currentColor;
-  }
-
-  /* ── STORY CARD ── */
-  #story-card {
-    position: fixed;
-    left: 280px;
-    right: 260px;
-    bottom: 24px;
-    z-index: 30;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  #story-inner {
-    width: min(600px, 88%);
-    background: rgba(4, 9, 22, 0.92);
-    border: 1px solid rgba(79, 195, 247, 0.3);
-    border-radius: 12px;
-    padding: 18px 22px 14px;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 8px 48px rgba(0,0,0,0.7);
-    pointer-events: all;
-  }
-
-  #story-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-
-  #story-tag {
-    font-family: 'Space Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #4fc3f7;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  #story-tag::before {
-    content: '';
-    display: inline-block;
-    width: 5px; height: 5px;
-    border-radius: 50%;
-    background: #4fc3f7;
-    box-shadow: 0 0 6px #4fc3f7;
-    animation: pulseDot 1.8s ease-in-out infinite;
-  }
-  @keyframes pulseDot {
-    0%,100% { opacity: 1; transform: scale(1); }
-    50%      { opacity: 0.4; transform: scale(0.7); }
-  }
-
-  #story-queue-badge {
-    font-family: 'Space Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    color: #4fc3f7;
-    background: rgba(79,195,247,0.12);
-    border: 1px solid rgba(79,195,247,0.25);
-    border-radius: 20px;
-    padding: 2px 9px;
-    display: none;
-  }
-  #story-queue-badge.visible { display: inline-block; }
-
-  #story-headline {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 15px;
-    font-weight: 500;
-    line-height: 1.65;
-    color: #e8f4ff;
-    letter-spacing: 0.01em;
-  }
-
-  #story-sub {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 12.5px;
-    font-weight: 300;
-    line-height: 1.65;
-    color: rgba(160, 200, 255, 0.6);
-    margin-top: 7px;
-  }
-
-  #story-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 14px;
-    padding-top: 11px;
-    border-top: 1px solid rgba(79,195,247,0.12);
-    min-height: 32px;
-  }
-
-  #story-waiting {
-    font-family: 'Space Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 0.12em;
-    color: rgba(79,195,247,0.35);
-    display: none;
-  }
-  #story-waiting.visible { display: block; }
-
-  #story-next {
-    display: none;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    margin-left: auto;
-  }
-  #story-next.visible { display: flex; }
-  #story-next:hover #story-next-label { color: #4fc3f7; }
-  #story-next:hover #story-next-btn {
-    background: rgba(79,195,247,0.25);
-    border-color: #4fc3f7;
-    box-shadow: 0 0 12px rgba(79,195,247,0.35);
-  }
-
-  #story-next-label {
-    font-family: 'Space Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: rgba(79,195,247,0.55);
-    transition: color 0.15s;
-  }
-  #story-next-btn {
-    width: 30px; height: 30px;
-    border-radius: 50%;
-    border: 1px solid rgba(79,195,247,0.35);
-    background: rgba(79,195,247,0.1);
-    display: flex; align-items: center; justify-content: center;
-    transition: all 0.15s;
-    flex-shrink: 0;
-  }
-
-  #story-card .keyword {
-    font-family: 'Space Mono', monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.07em;
-    padding: 1px 6px 2px;
-    border-radius: 3px;
-    margin: 0 1px;
-  }
-  #story-card .kw-blue   { background: rgba(79,195,247,0.15);  color: #4fc3f7; }
-  #story-card .kw-orange { background: rgba(255,112,67,0.16);  color: #ff8a65; }
-  #story-card .kw-green  { background: rgba(105,240,174,0.15); color: #69f0ae; }
-  #story-card .kw-white  { background: rgba(255,255,255,0.09); color: #cde4ff; }
-
-  /* Stage badge that floats near the parcel in the canvas zone */
-  #stage-float {
-    position: fixed;
-    z-index: 25;
-    pointer-events: none;
-    transition: top 0.35s ease, opacity 0.4s;
-    opacity: 0;
-  }
-  #stage-float-inner {
-    background: rgba(6,10,20,0.82);
-    border: 1px solid rgba(79,195,247,0.35);
-    border-radius: 6px;
-    padding: 5px 12px;
-    font-family: 'Space Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    color: #4fc3f7;
-    white-space: nowrap;
-    backdrop-filter: blur(8px);
-  }
 </style>
 </head>
+
 <body>
 
-<div id="sketch-holder"></div>
-
-<div id="ui-overlay">
-
-  <!-- LEFT PANEL -->
-  <div id="left-panel">
-    <div class="panel-title">⬡ Parcel Controls</div>
-
-    <div class="control-group">
-      <div class="control-label">Surface Temp <span id="surf-temp-val">25°C</span></div>
-      <input type="range" id="surf-temp" min="10" max="45" value="25" step="0.5">
-    </div>
-
-    <div class="control-group">
-      <div class="control-label">Dew Point <span id="dewpt-val">14°C</span></div>
-      <input type="range" id="dewpt" min="0" max="30" value="14" step="0.5">
-    </div>
-
-    <div class="control-group">
-      <div class="control-label">Env. Lapse Rate <span id="elr-val">6.5°C/km</span></div>
-      <input type="range" id="elr" min="3" max="12" value="6.5" step="0.1">
-    </div>
-
-    <div style="display:flex;gap:8px;">
-      <button class="btn primary" id="btn-launch" style="flex:1">▶ Launch</button>
-      <button class="btn" id="btn-reset" style="flex:0.6">↺ Reset</button>
-    </div>
-    <button class="btn warm" id="btn-heat" disabled>🔥 Add Heat Burst</button>
-
-    <div class="panel-title" style="margin-top:4px;">⬡ Readouts</div>
-
-    <div class="readout-grid">
-      <div class="readout-card">
-        <div class="val neutral" id="ro-alt">0.0</div>
-        <div class="lbl">Altitude km</div>
-      </div>
-      <div class="readout-card">
-        <div class="val neutral" id="ro-ptemp">25.0</div>
-        <div class="lbl">Parcel T °C</div>
-      </div>
-      <div class="readout-card">
-        <div class="val neutral" id="ro-etemp">25.0</div>
-        <div class="lbl">Env T °C</div>
-      </div>
-      <div class="readout-card">
-        <div class="val neutral" id="ro-diff">0.0</div>
-        <div class="lbl">Δ T °C</div>
-      </div>
-    </div>
-
-    <div id="instability-badge" class="neutral">
-      <div class="badge-dot"></div>
-      <span id="instability-text">NEUTRAL</span>
-    </div>
-
-    <div class="panel-title" style="margin-top:4px;">⬡ Stage</div>
-    <div id="stage-indicator">
-      <div class="stage-step active" id="stage-0"><div class="dot"></div>Surface Parcel</div>
-      <div class="stage-step" id="stage-1"><div class="dot"></div>Dry Adiabatic Lift</div>
-      <div class="stage-step" id="stage-2"><div class="dot"></div>LCL — Condensation</div>
-      <div class="stage-step" id="stage-3"><div class="dot"></div>Moist Adiabatic Lift</div>
-      <div class="stage-step" id="stage-4"><div class="dot"></div>Cloud Formation</div>
-    </div>
-
-    <div class="panel-title" style="margin-top:4px;">⬡ Concept</div>
-    <div id="info-box">
-      <strong>FLUID PARCEL</strong>
-      A parcel is a small, discrete volume of air that moves as a unit through the atmosphere. Adjust temperature and dew point above, then launch!
-    </div>
-  </div>
-
-  <!-- CENTER placeholder -->
-  <div></div>
-
-  <!-- RIGHT PANEL -->
-  <div id="right-panel">
-    <div class="panel-title">⬡ Temp vs Altitude</div>
-    <div id="temp-graph-container">
-      <canvas id="temp-canvas"></canvas>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)">
-      <div style="display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;">
-        <div style="width:20px;height:2px;background:#ff7043"></div> Parcel temp
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;">
-        <div style="width:20px;height:2px;background:#64b5f6"></div> Environment
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;">
-        <div style="width:20px;height:2px;background:rgba(105,240,174,0.6);border-top: 1px dashed rgba(105,240,174,0.6)"></div> LCL height
-      </div>
-      <div style="font-size:10px;margin-top:4px;line-height:1.6;">Drag mouse over graph to inspect values.</div>
-    </div>
-    <div style="font-family:var(--mono);font-size:9px;color:var(--muted);line-height:1.7;border-top:1px solid var(--border);padding-top:10px;">
-      DALR: 9.8°C/km<br>
-      SALR: ~6.5°C/km<br>
-      ELR: configurable
-    </div>
-  </div>
-</div>
-
-<div id="tooltip"></div>
-
-<!-- STORY CARD -->
-<div id="story-card">
-  <div id="story-inner">
-    <div id="story-top-row">
-      <div id="story-tag">Atmospheric Narrator</div>
-      <div id="story-queue-badge"></div>
-    </div>
-    <div id="story-headline">Set surface temperature and dew point, then hit Launch.</div>
-    <div id="story-sub">The closer dew point is to surface temp, the lower the LCL — and the sooner clouds form.</div>
-    <div id="story-footer">
-      <div id="story-waiting">Watching the parcel…</div>
-      <div id="story-next">
-        <div id="story-next-label">Next</div>
-        <div id="story-next-btn">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path d="M2 6h8M7 3l3 3-3 3" stroke="#4fc3f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- FLOATING STAGE BADGE (follows parcel) -->
-<div id="stage-float"><div id="stage-float-inner">SURFACE PARCEL</div></div>
+<div id="scroll-space"></div>
 
 <script>
-// ─── PHYSICS CONSTANTS ───────────────────────────────────────────────────────
-const DALR = 9.8;    // Dry adiabatic lapse rate °C/km
-const SALR = 6.0;    // Saturated adiabatic lapse rate °C/km
-const MAX_ALT = 14;  // km troposphere limit
 
-// ─── STATE ───────────────────────────────────────────────────────────────────
-let state = {
-  launched: false,
-  surfTemp: 25,
-  dewPoint: 14,
-  elr: 6.5,
-  altitude: 0,       // km
-  velocity: 0,       // km/s (sim units)
-  parcelTemp: 25,
-  envTemp: 25,
-  lcl: 0,            // km
-  aboveLcl: false,
-  heatBurstActive: false,
-  heatBurstTimer: 0,
-  trail: [],
-  waterParticles: [],
-  cloudParticles: [],
-  finished: false,
-  stage: 0,
+new p5(function(p){
+
+let scroll = 0;
+
+const parcel = {
+
+  x:0,
+  y:0,
+  size:42
 };
 
-// Compute LCL altitude: LCL ≈ (T - Td) / 8 km  (lift index approx)
-function computeLCL(T, Td) {
-  return Math.max(0.1, (T - Td) / 8.0);
-}
+p.setup = function(){
 
-function envTempAt(alt) {
-  return state.surfTemp - state.elr * alt;
-}
+  p.createCanvas(
+    window.innerWidth,
+    window.innerHeight
+  );
 
-function parcelTempAt(alt) {
-  const lcl = state.lcl;
-  if (alt <= lcl) {
-    return state.surfTemp - DALR * alt;
-  } else {
-    return (state.surfTemp - DALR * lcl) - SALR * (alt - lcl);
-  }
-}
+  parcel.x = p.width * 0.72;
 
-function getBuoyancy(pT, eT) {
-  // Positive = warmer than environment = buoyant
-  return pT - eT;
-}
-
-// ─── GRAPH CANVAS ────────────────────────────────────────────────────────────
-const graphCanvas = document.getElementById('temp-canvas');
-const gCtx = graphCanvas.getContext('2d');
-let graphMouseY = -1;
-
-function resizeGraph() {
-  const rect = graphCanvas.parentElement.getBoundingClientRect();
-  graphCanvas.width = rect.width;
-  graphCanvas.height = rect.height;
-}
-
-graphCanvas.addEventListener('mousemove', e => {
-  graphMouseY = e.offsetY;
-  drawGraph();
-});
-graphCanvas.addEventListener('mouseleave', () => {
-  graphMouseY = -1;
-  drawGraph();
-});
-
-function drawGraph() {
-  const W = graphCanvas.width, H = graphCanvas.height;
-  if (!W || !H) return;
-
-  const pad = { t: 14, b: 28, l: 34, r: 10 };
-  const gW = W - pad.l - pad.r;
-  const gH = H - pad.t - pad.b;
-
-  gCtx.clearRect(0, 0, W, H);
-  gCtx.fillStyle = 'rgba(0,0,0,0.0)';
-  gCtx.fillRect(0, 0, W, H);
-
-  // Temperature range
-  const tMin = -80, tMax = 55;
-  const tRange = tMax - tMin;
-
-  function tX(t) { return pad.l + ((t - tMin) / tRange) * gW; }
-  function aY(a) { return pad.t + (1 - a / MAX_ALT) * gH; }
-
-  // Grid
-  gCtx.strokeStyle = 'rgba(100,180,255,0.07)';
-  gCtx.lineWidth = 1;
-  for (let t = -80; t <= 50; t += 20) {
-    gCtx.beginPath(); gCtx.moveTo(tX(t), pad.t); gCtx.lineTo(tX(t), pad.t + gH); gCtx.stroke();
-    gCtx.fillStyle = 'rgba(180,210,255,0.3)';
-    gCtx.font = '8px Space Mono';
-    gCtx.fillText(t + '°', tX(t) - 8, pad.t + gH + 12);
-  }
-  for (let a = 0; a <= MAX_ALT; a += 2) {
-    gCtx.beginPath(); gCtx.moveTo(pad.l, aY(a)); gCtx.lineTo(pad.l + gW, aY(a)); gCtx.stroke();
-    gCtx.fillStyle = 'rgba(180,210,255,0.3)';
-    gCtx.font = '8px Space Mono';
-    gCtx.fillText(a + 'k', 2, aY(a) + 3);
-  }
-
-  // Environment lapse rate line
-  gCtx.strokeStyle = '#64b5f6';
-  gCtx.lineWidth = 1.5;
-  gCtx.setLineDash([]);
-  gCtx.beginPath();
-  for (let a = 0; a <= MAX_ALT; a += 0.1) {
-    const t = envTempAt(a);
-    if (a === 0) gCtx.moveTo(tX(t), aY(a));
-    else gCtx.lineTo(tX(t), aY(a));
-  }
-  gCtx.stroke();
-
-  // Parcel temp line
-  gCtx.strokeStyle = '#ff7043';
-  gCtx.lineWidth = 2;
-  gCtx.beginPath();
-  const curAlt = state.altitude;
-  for (let a = 0; a <= curAlt; a += 0.05) {
-    const t = parcelTempAt(a);
-    if (a === 0) gCtx.moveTo(tX(t), aY(a));
-    else gCtx.lineTo(tX(t), aY(a));
-  }
-  gCtx.stroke();
-
-  // LCL line
-  if (state.lcl > 0) {
-    const lclY = aY(state.lcl);
-    gCtx.strokeStyle = 'rgba(105,240,174,0.55)';
-    gCtx.lineWidth = 1;
-    gCtx.setLineDash([4, 4]);
-    gCtx.beginPath();
-    gCtx.moveTo(pad.l, lclY); gCtx.lineTo(pad.l + gW, lclY);
-    gCtx.stroke();
-    gCtx.setLineDash([]);
-    gCtx.fillStyle = 'rgba(105,240,174,0.7)';
-    gCtx.font = '8px Space Mono';
-    gCtx.fillText('LCL', pad.l + 2, lclY - 3);
-  }
-
-  // Current parcel dot
-  if (state.launched || state.altitude > 0) {
-    const pDotT = parcelTempAt(state.altitude);
-    gCtx.beginPath();
-    gCtx.arc(tX(pDotT), aY(state.altitude), 5, 0, Math.PI * 2);
-    gCtx.fillStyle = '#ff7043';
-    gCtx.shadowColor = '#ff7043';
-    gCtx.shadowBlur = 10;
-    gCtx.fill();
-    gCtx.shadowBlur = 0;
-  }
-
-  // Hover inspection line
-  if (graphMouseY >= pad.t && graphMouseY <= pad.t + gH) {
-    const inspectAlt = (1 - (graphMouseY - pad.t) / gH) * MAX_ALT;
-    gCtx.strokeStyle = 'rgba(255,255,255,0.2)';
-    gCtx.lineWidth = 1;
-    gCtx.setLineDash([3, 3]);
-    gCtx.beginPath();
-    gCtx.moveTo(pad.l, graphMouseY); gCtx.lineTo(pad.l + gW, graphMouseY);
-    gCtx.stroke();
-    gCtx.setLineDash([]);
-
-    const pT = parcelTempAt(inspectAlt);
-    const eT = envTempAt(inspectAlt);
-    gCtx.fillStyle = 'rgba(255,255,255,0.75)';
-    gCtx.font = '8px Space Mono';
-    gCtx.fillText(`${inspectAlt.toFixed(1)}km`, 2, graphMouseY - 3);
-
-    const tt = document.getElementById('tooltip');
-    tt.style.display = 'block';
-    tt.style.left = (graphCanvas.getBoundingClientRect().left - 230) + 'px';
-    tt.style.top = (graphCanvas.getBoundingClientRect().top + graphMouseY - 20) + 'px';
-    tt.innerHTML = `<strong>ALT ${inspectAlt.toFixed(2)} km</strong>
-      Parcel: ${pT.toFixed(1)}°C<br>
-      Env:&nbsp;&nbsp;&nbsp; ${eT.toFixed(1)}°C<br>
-      ΔT:&nbsp;&nbsp;&nbsp;&nbsp; ${(pT - eT).toFixed(1)}°C`;
-  } else {
-    document.getElementById('tooltip').style.display = 'none';
-  }
-}
-
-// ─── P5 SKETCH ───────────────────────────────────────────────────────────────
-new p5(function(p) {
-
-  // Parcel pixel position (center of canvas zone)
-  let px, py;
-  let canvasL, canvasW, canvasH;
-
-  // Particles
-  let waterVapor = [];
-  let cloudPuffs  = [];
-  let rainDrops   = [];
-
-  // Stars
-  let stars = [];
-
-  // Atmosphere layers (pixel y range)
-  const LAYERS = [
-    { name:'Troposphere', color:[15,30,80],   toColor:[20,80,170],  topFrac:0.0, botFrac:0.55 },
-    { name:'Upper Trop',  color:[8,18,55],    toColor:[15,55,130],  topFrac:0.55,botFrac:0.78 },
-    { name:'Tropopause',  color:[5,10,35],    toColor:[8,18,55],    topFrac:0.78,botFrac:0.90 },
-    { name:'Stratosphere',color:[2,4,18],     toColor:[5,10,35],    topFrac:0.90,botFrac:1.00 },
-  ];
-
-  function altToY(alt) {
-    // alt 0 = bottom, MAX_ALT = top margin
-    const topY = canvasH * 0.04;
-    const botY = canvasH * 0.94;
-    return p.map(alt, 0, MAX_ALT, botY, topY);
-  }
-
-  p.setup = function() {
-    const holder = document.getElementById('sketch-holder');
-    const cvs = p.createCanvas(window.innerWidth, window.innerHeight);
-    cvs.parent(holder);
-    cvs.style('pointer-events','none');
-
-    canvasL = 280; // left panel width
-    canvasW = window.innerWidth - 280 - 260;
-    canvasH = window.innerHeight;
-
-    px = canvasL + canvasW * 0.52;
-    py = altToY(0);
-
-    // Stars
-    for (let i = 0; i < 160; i++) {
-      stars.push({
-        x: canvasL + Math.random() * canvasW,
-        y: Math.random() * canvasH,
-        r: Math.random() * 1.2 + 0.3,
-        bright: Math.random(),
-      });
-    }
-
-    // Initial vapor particles
-    spawnVapor(20);
-
-    resizeGraph();
-    drawGraph();
-    updateUI();
-    setInterval(drawGraph, 60);
-  };
-
-  p.draw = function() {
-    p.background(6, 10, 20);
-
-    drawAtmosphere();
-    drawStars();
-    drawAltitudeRuler();
-    drawLclLine();
-    drawTrail();
-    drawWaterVapor();
-    drawCloudPuffs();
-    drawRainDrops();
-    drawParcel();
-    drawTemperatureAura();
-    drawBuoyancyArrow();
-    drawSceneLabels();
-
-    if (state.launched && !state.finished) {
-      simulateStep();
-    }
-
-    // Update parcel screen position
-    py = p.lerp(py, altToY(state.altitude), 0.06);
-    px = canvasL + canvasW * 0.52;
-
-    // Update floating badge
-    if (window._updateFloatBadge) window._updateFloatBadge(py, state.stage);
-
-    // Spawn particles
-    if (state.launched && !state.finished) {
-      if (p.frameCount % 4 === 0) spawnVapor(1);
-      if (state.aboveLcl && p.frameCount % 3 === 0) spawnCloud();
-      if (state.altitude > state.lcl + 2 && p.frameCount % 6 === 0) spawnRain();
-    }
-
-    // Animate particles
-    animateVapor();
-    animateCloud();
-    animateRain();
-
-    updateUI();
-  };
-
-  function drawAtmosphere() {
-    // Layered gradient sky
-    for (let y = 0; y < canvasH; y++) {
-      const frac = y / canvasH;
-      let r, g, b;
-      if      (frac < 0.55) { r = p.lerp(90,20,frac/0.55); g = p.lerp(150,55,frac/0.55); b = p.lerp(255,170,frac/0.55); }
-      else if (frac < 0.78) { const t=(frac-0.55)/0.23; r=p.lerp(20,10,t); g=p.lerp(55,18,t); b=p.lerp(170,55,t); }
-      else if (frac < 0.90) { const t=(frac-0.78)/0.12; r=p.lerp(10,5,t); g=p.lerp(18,10,t); b=p.lerp(55,35,t); }
-      else                  { const t=(frac-0.90)/0.10; r=p.lerp(5,2,t); g=p.lerp(10,4,t); b=p.lerp(35,18,t); }
-
-      p.stroke(r, g, b);
-      p.line(canvasL, y, canvasL + canvasW, y);
-    }
-
-    // Ground
-    const gY = altToY(0) + 10;
-    p.noStroke();
-    for (let y = gY; y < canvasH; y++) {
-      const t = (y - gY) / (canvasH - gY);
-      p.fill(p.lerp(40,20,t), p.lerp(80,45,t), p.lerp(50,30,t));
-      p.rect(canvasL, y, canvasW, 1);
-    }
-
-    // Subtle layer separators
-    const lyrAlts = [2, 4, 6, 8, 10, 12];
-    p.strokeWeight(0.5);
-    p.stroke(100, 180, 255, 18);
-    for (const a of lyrAlts) {
-      const ly = altToY(a);
-      p.line(canvasL, ly, canvasL + canvasW, ly);
-    }
-  }
-
-  function drawStars() {
-    for (const s of stars) {
-      const flicker = 0.6 + 0.4 * Math.sin(p.millis() * 0.001 * (1+s.bright) + s.x);
-      p.noStroke();
-      p.fill(200, 220, 255, 180 * flicker * Math.min(1, (canvasH - s.y) / (canvasH * 0.5)));
-      p.circle(s.x, s.y, s.r * 2);
-    }
-  }
-
-  function drawAltitudeRuler() {
-    const x = canvasL + canvasW - 28;
-    p.stroke(100, 160, 220, 70);
-    p.strokeWeight(1);
-    p.line(x, altToY(0), x, altToY(MAX_ALT));
-
-    for (let a = 0; a <= MAX_ALT; a += 2) {
-      const y = altToY(a);
-      p.stroke(100, 160, 220, 70);
-      p.line(x - 5, y, x + 3, y);
-      p.noStroke();
-      p.fill(150, 190, 240, 120);
-      p.textFont('Space Mono');
-      p.textSize(9);
-      p.textAlign(p.RIGHT);
-      p.text(a + ' km', x - 8, y + 3);
-    }
-  }
-
-  function drawLclLine() {
-    const lcl = state.lcl;
-    if (lcl <= 0) return;
-    const ly = altToY(lcl);
-    p.strokeWeight(1);
-    p.drawingContext.setLineDash([6, 5]);
-    p.stroke(105, 240, 174, 100);
-    p.line(canvasL + 10, ly, canvasL + canvasW - 35, ly);
-    p.drawingContext.setLineDash([]);
-
-    p.noStroke();
-    p.fill(105, 240, 174, 160);
-    p.textSize(10);
-    p.textFont('Space Mono');
-    p.textAlign(p.LEFT);
-    p.text('◆ LCL ' + lcl.toFixed(1) + ' km', canvasL + 12, ly - 4);
-  }
-
-  function drawTrail() {
-    for (let i = 0; i < state.trail.length; i++) {
-      const pt = state.trail[i];
-      const alpha = (i / state.trail.length) * 120;
-      const buoyancy = pt.buoy;
-      const r = buoyancy > 0 ? 255 : 100;
-      const g = buoyancy > 0 ? 100 : 150;
-      const b = 200;
-      p.noStroke();
-      p.fill(r, g, b, alpha * 0.7);
-      p.circle(pt.x, altToY(pt.alt), 6);
-    }
-  }
-
-  function drawWaterVapor() {
-    for (const v of waterVapor) {
-      const alpha = v.life * 120;
-      p.noStroke();
-      p.fill(150, 200, 255, alpha);
-      p.circle(v.x, v.y, v.r * 2);
-    }
-  }
-
-  function drawCloudPuffs() {
-    for (const c of cloudPuffs) {
-      const alpha = c.life * 200;
-      p.noStroke();
-      p.fill(255, 255, 255, alpha);
-      p.circle(c.x, c.y, c.r * 2);
-    }
-  }
-
-  function drawRainDrops() {
-    p.stroke(100, 160, 255, 160);
-    p.strokeWeight(1.5);
-    for (const r of rainDrops) {
-      p.line(r.x, r.y, r.x, r.y + 8);
-    }
-  }
-
-  function drawParcel() {
-    // Glow halo
-    const buoy = getBuoyancy(state.parcelTemp, state.envTemp);
-    const haloR = buoy > 0 ? 255 : 100;
-    const haloG = buoy > 0 ? 100 : 180;
-    const haloB = buoy > 0 ? 60  : 255;
-
-    for (let i = 4; i >= 1; i--) {
-      const a = 25 * i;
-      p.noStroke();
-      p.fill(haloR, haloG, haloB, a);
-      p.circle(px, py, 40 + i * 12);
-    }
-
-    // Main body — bubble shape
-    p.noStroke();
-    if (state.aboveLcl) {
-      // White cloud-like parcel
-      p.fill(240, 248, 255, 230);
-    } else {
-      // Warm gradient parcel
-      const warmness = p.map(state.parcelTemp, -80, 45, 0, 1);
-      p.fill(p.lerp(100, 255, warmness), p.lerp(180, 80, warmness), p.lerp(255, 60, warmness), 210);
-    }
-    p.circle(px, py, 38);
-
-    // Shine
-    p.fill(255, 255, 255, 60);
-    p.circle(px - 6, py - 7, 12);
-
-    // Heat burst flash
-    if (state.heatBurstActive) {
-      const flash = (Math.sin(p.millis() * 0.02) + 1) * 0.5;
-      p.fill(255, 150, 50, 100 * flash);
-      p.circle(px, py, 60);
-    }
-
-    // Temperature label
-    p.noStroke();
-    p.fill(255);
-    p.textSize(11);
-    p.textFont('Space Mono');
-    p.textAlign(p.CENTER);
-    p.text(state.parcelTemp.toFixed(1) + '°', px, py + 4);
-
-    // Cloud puffs on top of parcel if above LCL
-    if (state.aboveLcl) {
-      p.fill(255, 255, 255, 180);
-      p.noStroke();
-      for (let i = -1; i <= 1; i++) {
-        p.circle(px + i * 12, py - 22 + Math.abs(i) * 4, 14 + Math.abs(i) * 2);
-      }
-    }
-  }
-
-  function drawTemperatureAura() {
-    // Thermal shimmer lines rising from parcel
-    if (!state.launched || state.finished) return;
-    const buoy = getBuoyancy(state.parcelTemp, state.envTemp);
-    if (buoy <= 0) return;
-
-    p.stroke(255, 100, 50, 40);
-    p.strokeWeight(1.5);
-    p.drawingContext.setLineDash([2, 6]);
-    for (let i = -1; i <= 1; i++) {
-      const wave = Math.sin(p.millis() * 0.003 + i) * 6;
-      p.line(px + i * 10 + wave, py - 20, px + i * 10 + wave * 0.5, py - 55);
-    }
-    p.drawingContext.setLineDash([]);
-  }
-
-  function drawBuoyancyArrow() {
-    if (!state.launched || state.finished || state.altitude <= 0) return;
-    const buoy = getBuoyancy(state.parcelTemp, state.envTemp);
-    const arrowLen = p.constrain(Math.abs(buoy) * 6, 5, 55);
-    const arrowDir = buoy > 0 ? -1 : 1;
-    const ax = px + 34;
-    const ay = py;
-    const tip = ay + arrowDir * arrowLen;
-
-    const col = buoy > 0 ? [255,100,60] : [100,160,255];
-    p.stroke(...col, 200);
-    p.strokeWeight(2.5);
-    p.line(ax, ay, ax, tip);
-    p.fill(...col, 220);
-    p.noStroke();
-    if (arrowDir < 0) {
-      p.triangle(ax, tip - 7, ax - 5, tip + 2, ax + 5, tip + 2);
-    } else {
-      p.triangle(ax, tip + 7, ax - 5, tip - 2, ax + 5, tip - 2);
-    }
-  }
-
-  function drawSceneLabels() {
-    // Ground label
-    const gy = altToY(0) + 22;
-    p.noStroke();
-    p.fill(150, 200, 130, 160);
-    p.textSize(10);
-    p.textFont('Space Mono');
-    p.textAlign(p.CENTER);
-    p.text('SURFACE  ' + state.surfTemp.toFixed(0) + '°C', canvasL + canvasW * 0.5, gy);
-  }
-
-  // ─── PARTICLE SYSTEMS ──────────────────────────────────────────────────────
-  function spawnVapor(n) {
-    for (let i = 0; i < n; i++) {
-      waterVapor.push({
-        x: px + p.random(-20, 20),
-        y: py + p.random(-12, 12),
-        vx: p.random(-0.4, 0.4),
-        vy: p.random(-1.2, -0.3),
-        r: p.random(2, 5),
-        life: 1,
-      });
-    }
-    if (waterVapor.length > 200) waterVapor.splice(0, 50);
-  }
-
-  function spawnCloud() {
-    cloudPuffs.push({
-      x: px + p.random(-40, 40),
-      y: py + p.random(-30, 10),
-      vx: p.random(-0.5, 0.5),
-      vy: p.random(-0.6, -0.15),
-      r: p.random(8, 22),
-      life: 1,
-    });
-    if (cloudPuffs.length > 150) cloudPuffs.splice(0, 30);
-  }
-
-  function spawnRain() {
-    rainDrops.push({
-      x: px + p.random(-80, 80),
-      y: py + p.random(-30, 30),
-      vy: p.random(2.5, 5),
-      life: 1,
-    });
-    if (rainDrops.length > 200) rainDrops.splice(0, 40);
-  }
-
-  function animateVapor() {
-    for (const v of waterVapor) {
-      v.x += v.vx;
-      v.y += v.vy;
-      v.life -= 0.015;
-    }
-    waterVapor = waterVapor.filter(v => v.life > 0);
-  }
-
-  function animateCloud() {
-    for (const c of cloudPuffs) {
-      c.x += c.vx;
-      c.y += c.vy;
-      c.r += 0.15;
-      c.life -= 0.008;
-    }
-    cloudPuffs = cloudPuffs.filter(c => c.life > 0);
-  }
-
-  function animateRain() {
-    for (const r of rainDrops) {
-      r.y += r.vy;
-      r.life -= 0.018;
-    }
-    rainDrops = rainDrops.filter(r => r.life > 0 && r.y < canvasH);
-  }
-
-  p.windowResized = function() {
-    p.resizeCanvas(window.innerWidth, window.innerHeight);
-    canvasW = window.innerWidth - 280 - 260;
-    canvasH = window.innerHeight;
-    px = canvasL + canvasW * 0.52;
-    resizeGraph();
-    drawGraph();
-  };
-
-}, document.getElementById('sketch-holder'));
-
-// ─── SIMULATION STEP ─────────────────────────────────────────────────────────
-let lastTime = performance.now();
-
-function simulateStep() {
-  if (!state.launched || state.finished) return;
-
-  const dt = 0.016;
-  const buoy = getBuoyancy(state.parcelTemp, state.envTemp);
-  const acc = buoy * 0.012;
-
-  state.velocity += acc * dt;
-  state.velocity = Math.max(-0.5, Math.min(0.5, state.velocity));
-
-  // Heat burst
-  if (state.heatBurstActive) {
-    state.velocity += 0.04;
-    state.heatBurstTimer--;
-    if (state.heatBurstTimer <= 0) state.heatBurstActive = false;
-  }
-
-  state.altitude += state.velocity * dt * 5;
-  state.altitude = Math.max(0, state.altitude);
-
-  state.aboveLcl = state.altitude >= state.lcl;
-  state.parcelTemp = parcelTempAt(state.altitude);
-  state.envTemp    = envTempAt(state.altitude);
-
-  // Trail
-  state.trail.push({ alt: state.altitude, x: 280 + (window.innerWidth - 540) * 0.52, buoy });
-  if (state.trail.length > 120) state.trail.shift();
-
-  // Stop conditions
-  if (state.altitude >= MAX_ALT || (state.altitude <= 0.01 && state.velocity < 0)) {
-    state.finished = true;
-    state.launched = false;
-    document.getElementById('btn-launch').disabled = false;
-    document.getElementById('btn-heat').disabled = true;
-    setTimeout(() => {
-      
-      if (state.altitude >= MAX_ALT - 0.5) enqueueBeat(BEATS.end_high(state));
-      else enqueueBeat(BEATS.end_low());
-    }, 400);
-  }
-
-  // Fire narrative events
-  fireNarrativeForState(state);
-
-  // Stage update
-  if      (state.altitude < 0.05)       updateStage(0);
-  else if (state.altitude < state.lcl)  updateStage(1);
-  else if (state.altitude < state.lcl + 0.3) updateStage(2);
-  else if (buoy > 0)                    updateStage(3);
-  else                                  updateStage(4);
-}
-
-function updateStage(s) {
-  if (state.stage === s) return;
-  state.stage = s;
-  document.querySelectorAll('.stage-step').forEach((el, i) => {
-    el.classList.toggle('active', i === s);
-  });
-
-  const infoData = [
-    { title:'FLUID PARCEL', body:'A discrete volume of air that moves as a unit. Its temperature, pressure, and moisture are tracked independently from the surrounding atmosphere.' },
-    { title:'DRY ADIABATIC LIFT', body:'Rising unsaturated air cools at 9.8°C per km (DALR) with no heat exchange with surroundings. If the parcel stays warmer than its environment, it remains buoyant.' },
-    { title:'LIFTING CONDENSATION LEVEL', body:'The altitude where the rising parcel cools to its dew point. Relative humidity reaches 100% and water vapour condenses — clouds begin to form here.' },
-    { title:'MOIST ADIABATIC LIFT', body:'Above the LCL, the parcel cools at the slower SALR (~6°C/km) because latent heat released during condensation partially offsets cooling.' },
-    { title:'CLOUD FORMATION & RAINFALL', body:'Continued condensation builds cloud droplets. When droplets merge and grow heavy enough, precipitation falls. Latent heat release can sustain convection even longer.' },
-  ];
-  const d = infoData[s];
-  document.getElementById('info-box').innerHTML = `<strong>${d.title}</strong>${d.body}`;
-}
-
-// ─── UI UPDATES ──────────────────────────────────────────────────────────────
-function updateUI() {
-  const buoy = getBuoyancy(state.parcelTemp, state.envTemp);
-
-  document.getElementById('ro-alt').textContent   = state.altitude.toFixed(2);
-  document.getElementById('ro-ptemp').textContent = state.parcelTemp.toFixed(1);
-  document.getElementById('ro-etemp').textContent = state.envTemp.toFixed(1);
-
-  const diffEl = document.getElementById('ro-diff');
-  diffEl.textContent = (buoy >= 0 ? '+' : '') + buoy.toFixed(1);
-  diffEl.className = 'val ' + (buoy > 0.5 ? 'positive' : buoy < -0.5 ? 'negative' : 'neutral');
-
-  const badge  = document.getElementById('instability-badge');
-  const badgeTx = document.getElementById('instability-text');
-  if (buoy > 0.5) {
-    badge.className = 'unstable'; badgeTx.textContent = 'UNSTABLE — BUOYANT';
-  } else if (buoy < -0.5) {
-    badge.className = 'stable';   badgeTx.textContent = 'STABLE — INHIBITED';
-  } else {
-    badge.className = 'neutral';  badgeTx.textContent = 'NEAR NEUTRAL';
-  }
-}
-
-// ─── NARRATIVE ENGINE — click-to-advance ─────────────────────────────────────
-
-function kw(text, color) {
-  return `<span class="keyword kw-${color}">${text}</span>`;
-}
-
-// Story beats
-const BEATS = {
-  idle: () => ({
-    tag: 'Ready to launch',
-    headline: `Set surface temperature and dew point, then hit ${kw('Launch','green')} to begin.`,
-    sub: `The closer dew point is to surface temp, the lower the ${kw('LCL','green')} — and the sooner clouds form.`
-  }),
-  launch: (s) => ({
-    tag: 'Fluid Parcel',
-    headline: `A pocket of air at ${kw(s.surfTemp.toFixed(0)+'°C','orange')} lifts off the surface. This is a ${kw('fluid parcel','blue')} — a discrete bubble of atmosphere we'll follow upward.`,
-    sub: `It carries heat and moisture from the surface, moving as a self-contained unit independent of its surroundings.`
-  }),
-  dalr: (s) => ({
-    tag: 'Dry Adiabatic Lift',
-    headline: `The parcel rises freely, cooling at the ${kw('Dry Adiabatic Lapse Rate','blue')} — ${kw('9.8°C per km','white')}.`,
-    sub: `No heat is exchanged with surroundings. At ${kw(s.altitude.toFixed(1)+' km','white')}: parcel is ${kw(s.parcelTemp.toFixed(1)+'°C','orange')}, environment is ${kw(s.envTemp.toFixed(1)+'°C','blue')}.`
-  }),
-  buoyant: (s) => ({
-    tag: 'Positively Buoyant',
-    headline: `Warmer than the surrounding air by ${kw((s.parcelTemp-s.envTemp).toFixed(1)+'°C','orange')}, the parcel is ${kw('positively buoyant','orange')} — it accelerates upward like a hot air balloon.`,
-    sub: `Buoyancy force = g × (ΔT / T_env). The bigger the temperature gap, the faster the rise.`
-  }),
-  stable: (s) => ({
-    tag: 'Stable Atmosphere',
-    headline: `The parcel is now ${kw('cooler','blue')} than its surroundings — ${kw(s.parcelTemp.toFixed(1)+'°C','blue')} vs ${kw(s.envTemp.toFixed(1)+'°C','white')}. The atmosphere resists the ascent.`,
-    sub: `${kw('Negative buoyancy','blue')} pushes the parcel back down. Convection is inhibited here.`
-  }),
-  lcl: (s) => ({
-    tag: '↑ Lifting Condensation Level',
-    headline: `At ${kw(s.lcl.toFixed(2)+' km','green')}, the parcel cools to its ${kw('dew point','green')}. Relative humidity reaches ${kw('100%','green')} — condensation begins.`,
-    sub: `Invisible water vapour converts to liquid droplets. The parcel turns white. This altitude is the cloud base.`
-  }),
-  latent: (s) => ({
-    tag: 'Latent Heat Release',
-    headline: `Condensation releases ${kw('latent heat','orange')} — energy stored in water vapour now warms the parcel, slowing cooling to ${kw('~6°C per km','white')}.`,
-    sub: `This is the ${kw('Saturated Adiabatic Lapse Rate','blue')}. Latent heat sustains convection far longer and higher than dry air alone.`
-  }),
-  salr_buoyant: (s) => ({
-    tag: 'Moist Convection',
-    headline: `At ${kw(s.altitude.toFixed(1)+' km','white')}, latent heat keeps the parcel ${kw('warmer than the environment','orange')}. The storm is feeding itself.`,
-    sub: `Each metre of rise releases more latent heat, fuelling the next. This loop is how thunderstorms grow so tall.`
-  }),
-  rain: (s) => ({
-    tag: 'Precipitation',
-    headline: `Cloud droplets collide and coalesce inside the growing column. At ${kw(s.altitude.toFixed(1)+' km','white')}, they are heavy enough — ${kw('precipitation','blue')} begins to fall.`,
-    sub: `What began as invisible vapour at the surface is now falling as rain. The water cycle completes.`
-  }),
-  tropopause: (s) => ({
-    tag: 'Approaching Tropopause',
-    headline: `At ${kw(s.altitude.toFixed(1)+' km','white')}, the parcel nears the ${kw('tropopause','blue')} — where temperature stops falling and the stratosphere begins.`,
-    sub: `The tropopause acts as a lid on weather. Convective clouds flatten here into the anvil shape of a cumulonimbus.`
-  }),
-  top_out: (s) => ({
-    tag: 'Level of Neutral Buoyancy',
-    headline: `The parcel's temperature matches the environment — ${kw('buoyancy reaches zero','green')}. This is the ceiling of convection. The cloud stops growing here.`,
-    sub: `Above the LNB the parcel would be negatively buoyant and sink. This marks the top of the storm tower.`
-  }),
-  sinking: (s) => ({
-    tag: 'Subsidence',
-    headline: `The parcel is denser than its surroundings and begins to ${kw('sink','blue')}. Descending air compresses and warms adiabatically.`,
-    sub: `Subsiding air dries out, evaporating cloud. This is why the downdraft side of a storm is often cloud-free.`
-  }),
-  heat_burst: () => ({
-    tag: '🔥 Heat Burst',
-    headline: `A sudden thermal injection surges through the parcel — ${kw('buoyancy spikes','orange')}. The parcel accelerates sharply upward.`,
-    sub: `In nature, heat bursts occur when rain evaporates in dry air below cloud base, dramatically warming a descending column.`
-  }),
-  end_high: (s) => ({
-    tag: 'Journey Complete',
-    headline: `The parcel rose ${kw(s.altitude.toFixed(1)+' km','white')} before reaching equilibrium. In the real atmosphere, this convection would power a ${kw('cumulonimbus','orange')} — a deep thunderstorm.`,
-    sub: `Deep convection drives monsoon rainfall, severe storms, and much of Earth's heat redistribution from equator to poles.`
-  }),
-  end_low: () => ({
-    tag: 'Suppressed Convection',
-    headline: `The parcel returned to the surface. A ${kw('stable atmosphere','blue')} suppressed deep convection before it could develop.`,
-    sub: `Try raising surface temperature or increasing the environmental lapse rate — a steeper ELR makes the atmosphere more unstable.`
-  }),
+  parcel.y = p.height * 0.1;
 };
 
-// ── Queue state ──
-let _beatQueue   = [];   // pending beats waiting to be read
-let _currentBeat = null; // what is currently shown
-let _fired       = {};   // event flags
+p.draw = function(){
 
-const _headlineEl  = document.getElementById('story-headline');
-const _subEl       = document.getElementById('story-sub');
-const _tagEl       = document.getElementById('story-tag');
-const _nextBtn     = document.getElementById('story-next');
-const _waitingEl   = document.getElementById('story-waiting');
-const _queueBadge  = document.getElementById('story-queue-badge');
+  /* SCROLL VALUE */
 
-function _updateQueueBadge() {
-  if (_beatQueue.length > 0) {
-    _queueBadge.textContent = _beatQueue.length + ' more';
-    _queueBadge.classList.add('visible');
-  } else {
-    _queueBadge.classList.remove('visible');
+  const maxScroll =
+    document.documentElement.scrollHeight
+    - window.innerHeight;
+
+  scroll =
+    window.scrollY / maxScroll;
+
+  /* BACKGROUND */
+
+  drawSky();
+
+  /* PARCEL MOVEMENT */
+
+  const topY =
+    p.height * 0.10;
+
+  const bottomY =
+    p.height * 0.90;
+
+  parcel.y =
+    p.lerp(
+      topY,
+      bottomY,
+      scroll
+    );
+
+  /* STAGE LABELS */
+
+  drawStageLabels();
+
+  /* DRAW PARCEL */
+
+  drawParcel();
+};
+
+/* SKY BACKGROUND */
+
+function drawSky(){
+
+  for(let y=0;y<p.height;y++){
+
+    const t =
+      y / p.height;
+
+    const r =
+      p.lerp(5,90,t);
+
+    const g =
+      p.lerp(10,150,t);
+
+    const b =
+      p.lerp(20,255,t);
+
+    p.stroke(r,g,b);
+
+    p.line(
+      0,
+      y,
+      p.width,
+      y
+    );
   }
 }
 
-function _showCurrent(beat) {
-  _currentBeat = beat;
-  _tagEl.textContent    = beat.tag || '';
-  _headlineEl.innerHTML = beat.headline || '';
-  _subEl.innerHTML      = beat.sub || '';
-  _refreshFooter();
-  _updateQueueBadge();
+/* PARCEL */
+
+function drawParcel(){
+
+  p.rectMode(p.CENTER);
+
+  /* BODY */
+
+  p.noStroke();
+
+  p.fill(255);
+
+  p.rect(
+    parcel.x,
+    parcel.y,
+    parcel.size,
+    parcel.size,
+    8
+  );
+
+  /* EYES */
+
+  p.fill(0);
+
+  p.circle(
+    parcel.x - 8,
+    parcel.y - 6,
+    5
+  );
+
+  p.circle(
+    parcel.x + 8,
+    parcel.y - 6,
+    5
+  );
+
+  /* SMILE */
+
+  p.noFill();
+
+  p.stroke(0);
+
+  p.strokeWeight(2);
+
+  p.arc(
+    parcel.x,
+    parcel.y + 3,
+    16,
+    12,
+    0,
+    p.PI
+  );
 }
 
-function _refreshFooter() {
-  const hasNext = _beatQueue.length > 0;
-  const simLive = state.launched && !state.finished;
-  if (hasNext) {
-    _nextBtn.classList.add('visible');
-    _waitingEl.classList.remove('visible');
-  } else if (simLive) {
-    _nextBtn.classList.remove('visible');
-    _waitingEl.classList.add('visible');
-  } else {
-    _nextBtn.classList.remove('visible');
-    _waitingEl.classList.remove('visible');
+/* LABEL LOGIC */
+
+function drawStageLabels(){
+
+  if(scroll < 0.15){
+
+    drawInfoLabel(
+
+      "FLUID PARCEL",
+
+`Fluid parcel is a specific amount
+of fluid material moving in a
+fluid flow and usually the mass
+of the fluid element is fixed
+or constant.`
+
+    );
+  }
+
+  else if(scroll < 0.30){
+
+    drawInfoLabel(
+
+      "BUOYANCY",
+
+`Buoyancy is the upward force
+experienced by a parcel when it
+becomes warmer and less dense
+than the surrounding atmosphere.`
+
+    );
+  }
+
+  else if(scroll < 0.45){
+
+    drawInfoLabel(
+
+      "LAPSE RATE",
+
+`Lapse rate is the rate at which
+temperature decreases with height
+in the atmosphere.`
+
+    );
+  }
+
+  else if(scroll < 0.60){
+
+    drawInfoLabel(
+
+      "LIFTING CONDENSATION LEVEL",
+
+`The lifting condensation level
+(LCL) is the height where rising
+air first becomes saturated and
+condensation begins.`
+
+    );
+  }
+
+  else if(scroll < 0.75){
+
+    drawInfoLabel(
+
+      "CONDENSATION",
+
+`Condensation is the conversion
+of water vapour into liquid water
+when relative humidity reaches
+100 percent.`
+
+    );
+  }
+
+  else{
+
+    drawInfoLabel(
+
+      "LATENT HEAT",
+
+`Latent heat is the heat released
+during condensation which warms
+the parcel and strengthens ascent.`
+
+    );
   }
 }
 
-function _advanceQueue() {
-  if (_beatQueue.length === 0) { _refreshFooter(); return; }
-  const next = _beatQueue.shift();
-  _showCurrent(next);
+/* GENERIC LABEL */
+
+function drawInfoLabel(title,body){
+
+  const startX =
+    p.width * 0.34;
+
+  const startY =
+    p.height * 0.32;
+
+  const elbowX =
+    p.width * 0.54;
+
+  const elbowY =
+    p.height * 0.32;
+
+  const endX =
+    parcel.x - 28;
+
+  const endY =
+    parcel.y + 8;
+
+  /* CONNECTING LINE */
+
+  p.stroke(255);
+
+  p.strokeWeight(2);
+
+  p.line(
+    startX,
+    startY,
+    elbowX,
+    elbowY
+  );
+
+  p.line(
+    elbowX,
+    elbowY,
+    endX,
+    endY
+  );
+
+  /* TITLE */
+
+  p.noStroke();
+
+  p.fill(255);
+
+  p.textAlign(p.LEFT);
+
+  p.textStyle(p.BOLD);
+
+  p.textSize(18);
+
+  p.text(
+    title,
+    startX,
+    startY - 18
+  );
+
+  /* BODY */
+
+  p.textStyle(p.NORMAL);
+
+  p.textSize(13);
+
+  p.text(
+    body,
+    startX,
+    startY + 28
+  );
 }
 
-function enqueueBeat(beat) {
-  if (!beat) return;
-  if (_currentBeat === null) {
-    _showCurrent(beat);
-  } else {
-    _beatQueue.push(beat);
-    _nextBtn.classList.add('visible');
-    _waitingEl.classList.remove('visible');
-    _updateQueueBadge();
-  }
-}
+p.windowResized = function(){
 
-// Next button click
-_nextBtn.addEventListener('click', () => {
-  _advanceQueue();
-  _updateQueueBadge();
+  p.resizeCanvas(
+    window.innerWidth,
+    window.innerHeight
+  );
+
+  parcel.x =
+    p.width * 0.72;
+};
+
 });
 
-function resetNarrativeFlags() {
-  _fired      = {};
-  _beatQueue  = [];
-  _currentBeat = null;
-  _nextBtn.classList.remove('visible');
-  _waitingEl.classList.remove('visible');
-  _updateQueueBadge();
-}
-
-function fireNarrativeForState(s) {
-  const buoy = getBuoyancy(s.parcelTemp, s.envTemp);
-
-  // One-shot events — enqueue immediately when triggered
-  if (!_fired.lcl && s.aboveLcl) {
-    _fired.lcl = true;
-    enqueueBeat(BEATS.lcl(s));
-    return;
-  }
-  if (!_fired.latent && s.aboveLcl && s.altitude > s.lcl + 0.4) {
-    _fired.latent = true;
-    enqueueBeat(BEATS.latent(s));
-    return;
-  }
-  if (!_fired.rain && s.altitude > s.lcl + 2.2) {
-    _fired.rain = true;
-    enqueueBeat(BEATS.rain(s));
-    return;
-  }
-  if (!_fired.tropo && s.altitude > 8.5) {
-    _fired.tropo = true;
-    enqueueBeat(BEATS.tropopause(s));
-    return;
-  }
-  if (!_fired.topout && buoy < -1.2 && s.altitude > 1.5) {
-    _fired.topout = true;
-    enqueueBeat(BEATS.top_out(s));
-    return;
-  }
-  if (!_fired.sink && s.velocity < -0.04 && s.altitude > 0.8) {
-    _fired.sink = true;
-    enqueueBeat(BEATS.sinking(s));
-    return;
-  }
-
-  // Contextual beat every 1.5 km
-  const bucket    = Math.floor(s.altitude / 1.5);
-  const bucketKey = 'b' + bucket;
-  if (!_fired[bucketKey]) {
-    _fired[bucketKey] = true;
-    if (!s.aboveLcl) {
-      if      (buoy > 0.8)  enqueueBeat(BEATS.buoyant(s));
-      else if (buoy < -0.3) enqueueBeat(BEATS.stable(s));
-      else                  enqueueBeat(BEATS.dalr(s));
-    } else {
-      if (buoy > 0.5) enqueueBeat(BEATS.salr_buoyant(s));
-    }
-  }
-}
-function updateFloatBadge(py, stage) {
-  const badge = document.getElementById('stage-float');
-  const inner = document.getElementById('stage-float-inner');
-  const labels = ['SURFACE PARCEL','DRY ADIABATIC LIFT','LCL — CONDENSATION','MOIST ADIABATIC','CLOUD & RAIN'];
-  inner.textContent = labels[stage] || '';
-  badge.style.top   = (py - 52) + 'px';
-  badge.style.left  = (280 + (window.innerWidth - 540) * 0.52 + 28) + 'px';
-  badge.style.opacity = state.launched || state.altitude > 0.1 ? '1' : '0';
-}
-window._updateFloatBadge = updateFloatBadge;
-
-// ─── CONTROLS ────────────────────────────────────────────────────────────────
-function syncSliders() {
-  state.surfTemp = parseFloat(document.getElementById('surf-temp').value);
-  state.dewPoint = parseFloat(document.getElementById('dewpt').value);
-  state.elr      = parseFloat(document.getElementById('elr').value);
-
-  if (state.dewPoint >= state.surfTemp) {
-    state.dewPoint = state.surfTemp - 0.5;
-    document.getElementById('dewpt').value = state.dewPoint;
-  }
-
-  document.getElementById('surf-temp-val').textContent = state.surfTemp.toFixed(1) + '°C';
-  document.getElementById('dewpt-val').textContent     = state.dewPoint.toFixed(1) + '°C';
-  document.getElementById('elr-val').textContent       = state.elr.toFixed(1) + '°C/km';
-
-  state.lcl = computeLCL(state.surfTemp, state.dewPoint);
-  state.parcelTemp = parcelTempAt(state.altitude);
-  state.envTemp    = envTempAt(state.altitude);
-
-  drawGraph();
-  updateUI();
-}
-
-['surf-temp','dewpt','elr'].forEach(id => {
-  document.getElementById(id).addEventListener('input', syncSliders);
-});
-
-document.getElementById('btn-launch').addEventListener('click', () => {
-  if (state.launched) return;
-
-  state.altitude  = 0;
-  state.velocity  = 0.015;
-  state.aboveLcl  = false;
-  state.finished  = false;
-  state.launched  = true;
-  state.trail     = [];
-  state.lcl       = computeLCL(state.surfTemp, state.dewPoint);
-  state.parcelTemp = state.surfTemp;
-  state.envTemp    = state.surfTemp;
-
-  document.getElementById('btn-launch').disabled = true;
-  document.getElementById('btn-heat').disabled   = false;
-
-  resetNarrativeFlags();
-  enqueueBeat(BEATS.launch(state));
-  updateStage(1);
-});
-
-document.getElementById('btn-reset').addEventListener('click', () => {
-  state.launched  = false;
-  state.finished  = false;
-  state.altitude  = 0;
-  state.velocity  = 0;
-  state.aboveLcl  = false;
-  state.trail     = [];
-  state.parcelTemp = state.surfTemp;
-  state.envTemp    = state.surfTemp;
-  state.stage     = 0;
-
-  document.querySelectorAll('.stage-step').forEach((el, i) => {
-    el.classList.toggle('active', i === 0);
-  });
-  document.getElementById('info-box').innerHTML = `<strong>FLUID PARCEL</strong>A discrete volume of air. Adjust sliders to set surface conditions, then hit Launch.`;
-  document.getElementById('btn-launch').disabled = false;
-  document.getElementById('btn-heat').disabled   = true;
-
-  resetNarrativeFlags();
-  enqueueBeat(BEATS.idle());
-  drawGraph();
-  updateUI();
-});
-
-document.getElementById('btn-heat').addEventListener('click', () => {
-  if (!state.launched) return;
-  state.heatBurstActive = true;
-  state.heatBurstTimer  = 60;
-  // heat burst
-  enqueueBeat(BEATS.heat_burst());
-});
-
-// Init
-syncSliders();
-resizeGraph();
-drawGraph();
-window.addEventListener('resize', () => { resizeGraph(); drawGraph(); });
-setTimeout(() => enqueueBeat(BEATS.idle()), 600);
 </script>
+
 </body>
 </html>

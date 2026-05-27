@@ -3,757 +3,1499 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Atmospheric Rainfall Physics — 3D Simulation</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<title>Atmospheric Rainfall Physics</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
 <style>
+
 :root{
-  --acc:#5bc8f5;--acc2:#ff8c42;--acc3:#4ade80;
-  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+  --accent:#5bc8f5;
+  --mono:'IBM Plex Mono', monospace;
+  --sans:'IBM Plex Sans', sans-serif;
 }
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{overflow-x:hidden;background:#020810;font-family:var(--sans);scroll-behavior:smooth}
-#gl-wrap{position:fixed;inset:0;z-index:0}
-#gl-wrap canvas{display:block;width:100%!important;height:100%!important}
 
-/* ── HUD ─────────────────────────────────────────────────── */
-#hud{position:fixed;top:1.4rem;right:1.4rem;z-index:200;width:270px;pointer-events:none;user-select:none}
-#hud-top{
-  background:rgba(2,8,20,.88);border:1px solid rgba(91,200,245,.22);
-  backdrop-filter:blur(22px);padding:1rem 1.2rem 0.8rem;margin-bottom:6px
+html,body{
+  margin:0;
+  padding:0;
+  overflow-x:hidden;
+  background:black;
+  font-family:var(--sans);
+  scroll-behavior:smooth;
 }
-#hud-sname{font-family:var(--mono);font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-bottom:.35rem}
-#hud-eq{font-family:var(--mono);font-size:.72rem;color:rgba(255,255,255,.55);line-height:1.65;min-height:2.4rem}
-#hud-bar-wrap{height:2px;background:rgba(91,200,245,.1);margin-top:.8rem}
-#hud-bar{height:100%;background:var(--acc);width:0%;transition:width .35s}
-#hud-params{
-  background:rgba(2,8,20,.88);border:1px solid rgba(91,200,245,.14);
-  backdrop-filter:blur(22px);padding:.75rem 1.2rem;
-  display:grid;grid-template-columns:1fr 1fr;gap:.55rem
-}
-.hp{font-family:var(--mono)}
-.hp-l{font-size:.53rem;letter-spacing:.14em;color:rgba(91,200,245,.55);text-transform:uppercase}
-.hp-v{font-size:.82rem;color:#fff;margin-top:.1rem}
 
-/* ── HINT ────────────────────────────────────────────────── */
-#hint-scroll{
-  position:fixed;bottom:4vh;left:50%;transform:translateX(-50%);z-index:200;
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;
-  color:rgba(255,255,255,.45);text-align:center;pointer-events:none;
-  animation:pulse 2.5s ease-in-out infinite
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
 }
-#hint-drag{
-  position:fixed;bottom:4vh;left:1.4rem;z-index:200;
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;
-  color:rgba(91,200,245,.38);pointer-events:none
-}
-@keyframes pulse{0%,100%{opacity:.18}50%{opacity:.85}}
 
-/* ── INFO CARDS ──────────────────────────────────────────── */
-#scroll-space{position:relative;height:3200vh;z-index:10;pointer-events:none}
-.card{
-  position:absolute;width:min(420px,88vw);
-  background:rgba(2,8,20,.84);backdrop-filter:blur(22px);
-  border:1px solid rgba(91,200,245,.18);padding:1.6rem;
-  pointer-events:auto
+#scroll-space{
+  position:relative;
+  height:8000vh;
+  z-index:10;
 }
-.card-lbl{
-  font-family:var(--mono);font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--acc);margin-bottom:.65rem;display:flex;align-items:center;gap:.5rem
+
+.info-card{
+
+  position:absolute;
+
+  width:min(430px,88vw);
+
+  background:rgba(0,0,0,.72);
+
+  backdrop-filter:blur(18px);
+
+  border:1px solid rgba(91,200,245,.15);
+
+  padding:1.6rem;
+
+  box-shadow:0 10px 60px rgba(0,0,0,.55);
+
+  color:white;
+
+  z-index:100;
 }
-.card-lbl::before{content:'';display:inline-block;width:5px;height:5px;
-  background:var(--acc);border-radius:50%;flex-shrink:0}
-.card-title{font-size:1.45rem;font-weight:500;line-height:1.2;color:#fff;margin-bottom:.85rem}
-.card-body{font-size:.88rem;line-height:1.82;color:rgba(200,220,255,.72)}
+
+.label{
+  font-family:var(--mono);
+  color:var(--accent);
+  font-size:.7rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  margin-bottom:.8rem;
+}
+
+.title{
+  font-size:1.7rem;
+  line-height:1.2;
+  margin-bottom:1rem;
+}
+
+.body{
+  line-height:1.8;
+  color:rgba(220,235,255,.82);
+  font-size:.92rem;
+}
+
 .eq{
-  display:block;font-family:var(--mono);font-size:.78rem;
-  background:rgba(91,200,245,.06);border-left:2px solid var(--acc);
-  color:var(--acc);padding:.7rem 1rem;margin:.9rem 0
+  display:block;
+  margin:1rem 0;
+  font-family:var(--mono);
+  background:rgba(91,200,245,.08);
+  border-left:2px solid var(--accent);
+  color:var(--accent);
+  padding:.8rem;
+  font-size:.82rem;
 }
+
+#scroll-banner{
+
+  position:fixed;
+
+  bottom:2vh;
+
+  width:100%;
+
+  text-align:center;
+
+  z-index:9999;
+
+  font-family:var(--mono);
+
+  letter-spacing:.22em;
+
+  text-transform:uppercase;
+
+  font-size:.72rem;
+
+  color:rgba(255,255,255,.72);
+
+  animation:pulse 2s infinite;
+
+  pointer-events:none;
+}
+
+@keyframes pulse{
+
+  0%,100%{
+    opacity:.25;
+  }
+
+  50%{
+    opacity:1;
+  }
+}
+
 </style>
 </head>
+
 <body>
 
-<div id="gl-wrap"></div>
-
-<div id="hud">
-  <div id="hud-top">
-    <div id="hud-sname">Stage 0 · Overview</div>
-    <div id="hud-eq">Initialising simulation…</div>
-    <div id="hud-bar-wrap"><div id="hud-bar"></div></div>
-  </div>
-  <div id="hud-params">
-    <div class="hp"><div class="hp-l">Temperature</div><div class="hp-v" id="pT">+30°C</div></div>
-    <div class="hp"><div class="hp-l">Pressure</div><div class="hp-v" id="pP">1013 hPa</div></div>
-    <div class="hp"><div class="hp-l">Rel. Humidity</div><div class="hp-v" id="pRH">60%</div></div>
-    <div class="hp"><div class="hp-l">ω (Pa/s)</div><div class="hp-v" id="pOm">0.00</div></div>
-    <div class="hp"><div class="hp-l">Buoyancy</div><div class="hp-v" id="pB">0.0 m/s²</div></div>
-    <div class="hp"><div class="hp-l">CAPE</div><div class="hp-v" id="pCAPE">0 J/kg</div></div>
-  </div>
+<div id="scroll-banner">
+SCROLL UP ↑
 </div>
-
-<div id="hint-scroll">↑ scroll to ascend · drag to orbit ↑</div>
-<div id="hint-drag">⟳ drag scene</div>
 
 <div id="scroll-space">
 
-  <!-- CARD 1 -->
-  <div class="card" style="right:5vw;bottom:8vh">
-    <div class="card-lbl">Stage 1 · Surface Heating</div>
-    <div class="card-title">Radiation &amp; Boundary Layer</div>
-    <div class="card-body">Shortwave solar radiation heats the surface. The atmosphere is warmed from below by longwave re-emission and turbulent fluxes.</div>
-    <code class="eq">dp/dz = −ρg &nbsp;&nbsp;&nbsp;&nbsp; (Hydrostatic balance)</code>
-    <div class="card-body">Pressure decreases with height. Temperature falls at the environmental lapse rate, controlling stability and convective potential.</div>
-    <code class="eq">Γ<sub>env</sub> = −dT/dz ≈ 6.5 K km⁻¹</code>
-  </div>
+<!-- CARD 1 -->
 
-  <!-- CARD 2 -->
-  <div class="card" style="left:5vw;bottom:520vh">
-    <div class="card-lbl">Stage 2 · Buoyant Ascent</div>
-    <div class="card-title">Surface Heating &amp; Upward Motion</div>
-    <div class="card-body">Differential surface heating produces parcels warmer than their surroundings. Buoyancy force drives upward acceleration at the DALR (9.8 K km⁻¹).</div>
-    <code class="eq">B ∝ (T<sub>parcel</sub> − T<sub>env</sub>) / T<sub>env</sub></code>
-    <div class="card-body">Vertical pressure velocity ω &lt; 0 signifies ascent. Parcels cool adiabatically as they expand into lower pressure.</div>
-    <code class="eq">ω = dp/dt &lt; 0 &nbsp;&nbsp;&nbsp; (upward motion)</code>
-  </div>
+<div
+class="info-card"
+style="
+  right:7vw;
+  bottom:20vh;
+"
+>
 
-  <!-- CARD 3 -->
-  <div class="card" style="right:5vw;bottom:980vh">
-    <div class="card-lbl">Stage 3 · Condensation &amp; LCL</div>
-    <div class="card-title">Adiabatic Cooling &amp; Saturation</div>
-    <div class="card-body">As the parcel rises, adiabatic cooling increases relative humidity to 100% at the Lifting Condensation Level (LCL ~4 km). Cloud droplets nucleate, releasing latent heat.</div>
-    <code class="eq">c = −ω (dq<sub>s</sub>/dp) &nbsp;&nbsp; (condensation rate)</code>
-    <div class="card-body">Above the LCL the MALR applies (~6 K km⁻¹). Total vertical motion decomposes into four forcing terms:</div>
-    <code class="eq">ω = ω<sub>BF</sub> + ω<sub>T</sub> + ω<sub>τ</sub> + ω<sub>Q</sub></code>
-  </div>
+<div class="label">
+Surface Heating
+</div>
 
-  <!-- CARD 4 -->
-  <div class="card" style="left:5vw;bottom:1380vh">
-    <div class="card-lbl">Stage 4 · Boundary &amp; Thermal Forcing</div>
-    <div class="card-title">Convergence &amp; Warm Advection</div>
-    <div class="card-body">Non-uniform surface heating drives surface convergence and boundary-layer forced ascent. Heterogeneous heating creates mesoscale circulations.</div>
-    <code class="eq">ω<sub>BF</sub> &lt; 0 &nbsp;&nbsp;&nbsp; (boundary-layer forcing)</code>
-    <div class="card-body">Warm air advection expands the atmospheric column from below, generating widespread ascent in the middle troposphere.</div>
-    <code class="eq">ω<sub>T</sub> &lt; 0 &nbsp;&nbsp;&nbsp; (thermal advection forcing)</code>
-  </div>
+<div class="title">
+Radiation & Boundary Layer
+</div>
 
-  <!-- CARD 5 -->
-  <div class="card" style="right:5vw;bottom:1780vh">
-    <div class="card-lbl">Stage 5 · Dynamical Forcing</div>
-    <div class="card-title">Cyclonic Vorticity &amp; Deep Clouds</div>
-    <div class="card-body">Upper-level troughs and Rossby waves produce positive vorticity advection (PVA), forcing ascent via the QG omega equation throughout the tropospheric column.</div>
-    <code class="eq">ω<sub>τ</sub> &lt; 0 &nbsp;&nbsp;&nbsp; (vorticity advection forcing)</code>
-    <div class="card-body">Cumulus towers deepen as all four ω components reinforce one another. The cyclone organises moisture convergence and deepens the cloud system.</div>
-  </div>
+<div class="body">
 
-  <!-- CARD 6 -->
-  <div class="card" style="left:5vw;bottom:2180vh">
-    <div class="card-lbl">Stage 6 · Latent Heat Feedback</div>
-    <div class="card-title">Conditional Instability</div>
-    <div class="card-body">Condensation releases 2.5 MJ kg⁻¹ of latent heat, warming the parcel above the moist adiabat and reducing its density relative to the environment.</div>
-    <code class="eq">ω<sub>Q</sub> &lt; 0 &nbsp;&nbsp;&nbsp; (diabatic heating forcing)</code>
-    <div class="card-body">Positive convective feedback drives explosive cloud deepening. Above the Level of Free Convection (LFC), the parcel accelerates spontaneously — conditional instability is fully released.</div>
-  </div>
+The Sun emits energy mainly as shortwave radiation which reaches the surface. Hence the atmosphere is heated from below.
 
-  <!-- CARD 7 -->
-  <div class="card" style="right:5vw;bottom:2580vh">
-    <div class="card-lbl">Stage 7 · Deep Convection &amp; Rainfall</div>
-    <div class="card-title">LFC, CAPE &amp; Precipitation</div>
-    <div class="card-body">Above the LFC the parcel is positively buoyant throughout the CAPE layer. The available energy accelerates the updraft to 10–20 m s⁻¹.</div>
-    <code class="eq">CAPE = g ∫<sup>EL</sup><sub>LFC</sub> (T<sub>p</sub>−T<sub>e</sub>)/T<sub>e</sub> dz</code>
-    <div class="card-body">Collision–coalescence and the Bergeron–Findeisen process generate precipitation. The cumulonimbus anvil spreads laterally at the tropopause.</div>
-    <code class="eq">B ∝ T<sub>parcel</sub> − T<sub>env</sub> &gt; 0 &nbsp;&nbsp; (free ascent)</code>
-  </div>
+</div>
+
+<div class="body">
+
+As we move upward, there is less air above us, so atmospheric pressure decreases with height:
+
+</div>
+<code class="eq">
+dp/dz = -ρg; p=pressure, ρ= density, z=vertical height  
+</code>
+
+<div class="body">
+The Troposhpere is mainly heated through surface hence temprature also decreases with heigh. The rate at which temperature decreases with height is called the environmental lapse rate:
+
+</div>
+<code class="eq">
+Γenv = -dT/dz; T= temprature, Γenv= enviornmental lapse rate
+</code>
+
+
+
+</div>
+
+<!-- CARD 2 -->
+
+<div
+class="info-card"
+style="
+  left:5vw;
+  bottom:550vh;
+"
+>
+
+<div class="label">
+Buoyant Ascent
+</div>
+
+<div class="title">
+Surface Heating & Upward Motion
+</div>
+
+<div class="body">
+
+Surface heating warms the air near the ground, making it lighter than the surrounding air:
+
+</div>
+
+<code class="eq">
+B ∝ Tparcel - Tenv; B= Buoyancy, Tparcel= Temprature of a single fluid parcel
+</code>
+
+<div class="body">
+
+The warm air starts rising upward.
+
+As the air rises higher, pressure decreases, so the air expands and becomes cooler.
+
+Upward motion is represented by:
+
+</div>
+
+<code class="eq">
+ω = dp/dt , ω &lt; 0
+</code>
+
+<div class="body">
+
+Negative ω means rising air.
+
+</div>
+
+</div>
+
+<!-- CARD 3 -->
+
+<div
+class="info-card"
+style="
+  right:7vw;
+  bottom:1490vh;
+"
+>
+
+<div class="label">
+Condensation & LCL
+</div>
+
+<div class="title">
+Adiabatic Cooling & Saturation
+</div>
+
+<div class="body">
+
+As the rising air cools, it can hold less moisture. Relative humidity increases until the air becomes fully saturated at the Lifting Condensation Level (LCL).
+
+Cloud droplets begin to form and latent heat is released.
+
+</div>
+
+<code class="eq">
+c = -ω (dqₛ/dp)
+</code>
+
+<div class="body">
+
+This equation shows that condensation depends on: 
+1. upward motion (ω < 0)
+2. how rapidly saturation humidity changes with height (dqₛ/dp).
+
+As air rises and cools, the maximum moisture the air can hold decreases. Excess water vapour then condenses into cloud droplets.
+
+Total upward motion comes from different processes acting together given by:
+
+</div>
+
+<code class="eq">
+ω = ωBF + ωT + ωτ + ωQ
+</code>
+
+</div>
+
+<!-- CARD 4 -->
+
+<div
+class="info-card"
+style="
+  left:5vw;
+  bottom:2920vh;
+"
+>
+
+<div class="label">
+  Boundary & Thermal Forcing
+</div>
+
+<div class="title">
+Surface Heating & Warm Advection
+</div>
+
+<div class="body">
+
+Surface heating is not the same everywhere. Some regions become warmer than others.
+
+Warm air near the surface becomes lighter and starts rising upward. Nearby air flows inward to replace the rising air, creating low-level convergence and convective updrafts:
+
+</div>
+
+<code class="eq">
+ωBF &lt; 0; ω due to boundry forcing
+</code>
+
+<div class="body">
+
+At the same time, winds can transport warm moist air from one region to another. This is called warm air advection.
+
+When warm air moves into a region, the atmospheric column expands vertically and helps generate large-scale upward motion This strengthens regional ascent, cloud growth, and moisture transport:
+
+</div>
+
+<code class="eq">
+ωT &lt; 0; ω due to Temprature advection
+</code>
+
+</div>
+
+<!-- CARD 5 -->
+
+<div
+class="info-card"
+style="
+  right:7vw;
+  bottom:5800vh;
+"
+>
+
+<div class="label">
+Dynamical Forcing
+</div>
+
+<div class="title">
+Cyclonic Vorticity & Deep Clouds
+</div>
+
+<div class="body">
+
+Large-scale winds in the atmosphere create Rossby waves, troughs, jet streams, and cyclonic circulation.
+
+These systems spin the air cyclonically and transport higher vorticity into a region. This process is called positive vorticity advection (PVA).
+
+PVA disturbs the atmospheric balance and helps force air to rise upward:
+
+</div>
+
+<code class="eq">
+ωτ &lt; 0; ω due to Vorticity advection
+</code>
+
+<div class="body">
+
+As the air continues to rise, it cools further and more water vapour condenses into cloud droplets.
+
+Condensation becomes stronger, latent heat release increases, and cumulus clouds grow vertically into deeper convective clouds.
+
+</div>
+
+</div>
+
+<!-- CARD 6 -->
+
+<div
+class="info-card"
+style="
+  left:5vw;
+  bottom:6510vh;
+"
+>
+
+<div class="label">
+Latent Heat Feedback
+</div>
+
+<div class="title">
+Conditional Instability
+</div>
+
+<div class="body">
+
+As more condensation occurs, latent heat is released into the rising air parcel.
+
+This warms the parcel, making it lighter and less dense than the surrounding environment.
+
+The parcel now rises even faster:
+</div>
+
+<code class="eq">
+ωQ &lt; 0; ω due to diabatic heating
+</code>
+
+<div class="body">
+
+This additional upward motion strengthens condensation and cloud growth even more.
+
+This is called a positive convective feedback, where rising motion and condensation continuously reinforce each other.
+
+</div>
+
+</div>
+
+<!-- CARD 7 -->
+
+<div
+class="info-card"
+style="
+  right:7vw;
+  bottom:7230vh;
+"
+>
+
+<div class="label">
+Deep Convection & Rainfall
+</div>
+
+<div class="title">
+LFC, Buoyancy & Precipitation
+</div>
+
+<div class="body">
+
+After clouds begin to form at the LCL, condensation releases latent heat into the rising air parcel.
+
+This added heat slows down the cooling of the parcel, so it stays warmer than the surrounding atmosphere.
+
+</div>
+
+<code class="eq">
+B ∝ Tparcel − Tenv &gt; 0
+</code>
+
+<div class="body">
+
+Since the parcel is now warmer and lighter than the surrounding air, buoyancy becomes positive again and the air rises more rapidly.
+
+Above the Level of Free Convection (LFC), the parcel can continue rising on its own without extra lifting.
+
+This leads to deep cloud growth, strong convection, and eventually rainfall formation.
+
+</div>
+
+</div>
 
 </div>
 
 <script>
-'use strict';
-// ─── PHYSICS CONSTANTS ─────────────────────────────────────────────────────
-var LCL_H=4, LFC_H=6, TROP_H=16, DALR=9.8, MALR=6.0, T_SFC=30;
 
-// ─── RENDERER ──────────────────────────────────────────────────────────────
-var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.getElementById('gl-wrap').appendChild(renderer.domElement);
+new p5(function(p){
 
-var scene=new THREE.Scene();
-var camera=new THREE.PerspectiveCamera(55,window.innerWidth/window.innerHeight,0.1,600);
-camera.position.set(0,6,36);
+let scroll = 1;
 
-// ─── LIGHTING ──────────────────────────────────────────────────────────────
-scene.add(new THREE.AmbientLight(0x304070,0.65));
-var sunLight=new THREE.DirectionalLight(0xfff5dd,1.4);
-sunLight.position.set(25,30,-20); sunLight.castShadow=true;
-scene.add(sunLight);
+const ATM_HEIGHT = 13;
 
-// ─── SKY SHADER ────────────────────────────────────────────────────────────
-var skyMat=new THREE.ShaderMaterial({
-  uniforms:{
-    cTop:{value:new THREE.Color(0x0033aa)},
-    cBot:{value:new THREE.Color(0x88bbee)},
-    sTop:{value:new THREE.Color(0x05111f)},
-    sBot:{value:new THREE.Color(0x1a2d40)},
-    storm:{value:0.0}
-  },
-  vertexShader:[
-    'varying vec3 vP;',
-    'void main(){vP=position;',
-    'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}'
-  ].join('\n'),
-  fragmentShader:[
-    'uniform vec3 cTop,cBot,sTop,sBot;',
-    'uniform float storm;',
-    'varying vec3 vP;',
-    'void main(){',
-    '  float t=clamp((vP.y+20.0)/300.0,0.0,1.0);',
-    '  vec3 clear=mix(cBot,cTop,t);',
-    '  vec3 stormy=mix(sBot,sTop,t);',
-    '  gl_FragColor=vec4(mix(clear,stormy,storm),1.0);',
-    '}'
-  ].join('\n'),
-  side:THREE.BackSide
-});
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(280,32,16),skyMat));
+const ATM_VISUAL_HEIGHT = 1.8;
 
-// ─── TERRAIN ───────────────────────────────────────────────────────────────
-(function(){
-  var geo=new THREE.PlaneGeometry(90,60,80,55);
-  geo.rotateX(-Math.PI/2);
-  var pos=geo.attributes.position;
-  for(var i=0;i<pos.count;i++){
-    var x=pos.getX(i), z=pos.getZ(i);
-    var dx=x+10, dz=z;
-    var d=Math.sqrt(dx*dx+dz*dz);
-    var e=d<11?Math.max(0,(11-d)*0.65)*(1-Math.abs(z)/28):0;
-    e+=Math.sin(x*0.25)*0.08+Math.cos(z*0.33)*0.05;
-    pos.setY(i,Math.max(0,e));
-  }
-  geo.computeVertexNormals();
-  var mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xb8a875}));
-  mesh.receiveShadow=true;
-  scene.add(mesh);
-})();
+const MOUNTAIN_HEIGHT = 1.0;
 
-// ─── ATMOSPHERIC LAYER PLANES ──────────────────────────────────────────────
-(function(){
-  var layers=[
-    {y:2,      col:0xff9933, op:0.04, lbl:'Boundary Layer  2 km'},
-    {y:LCL_H,  col:0xffffff, op:0.07, lbl:'LCL  4 km  |  cloud base'},
-    {y:LFC_H,  col:0x44ff88, op:0.05, lbl:'LFC  6 km  |  free convection'},
-    {y:12,     col:0x8899ff, op:0.04, lbl:'Upper troposphere  12 km'},
-    {y:TROP_H, col:0xccddff, op:0.09, lbl:'Tropopause  16 km'}
-  ];
-  layers.forEach(function(l){
-    var pGeo=new THREE.PlaneGeometry(65,45);
-    var plane=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({
-      color:l.col,transparent:true,opacity:l.op,side:THREE.DoubleSide,depthWrite:false
-    }));
-    plane.rotation.x=-Math.PI/2; plane.position.y=l.y;
-    scene.add(plane);
+const PX_PER_KM = 60;
 
-    var eGeo=new THREE.EdgesGeometry(pGeo);
-    var eLine=new THREE.LineSegments(eGeo,new THREE.LineDashedMaterial({
-      color:l.col,transparent:true,opacity:0.22,dashSize:1.5,gapSize:1.0
-    }));
-    eLine.rotation.x=-Math.PI/2; eLine.position.y=l.y;
-    eLine.computeLineDistances();
-    scene.add(eLine);
+const MAX_KM = 11;
 
-    // floating label sprite
-    var cv=document.createElement('canvas'); cv.width=512; cv.height=48;
-    var ctx=cv.getContext('2d');
-    var c=new THREE.Color(l.col);
-    ctx.fillStyle='rgba('+Math.round(c.r*255)+','+Math.round(c.g*255)+','+Math.round(c.b*255)+',0.88)';
-    ctx.font='500 21px "IBM Plex Mono"'; ctx.fillText(l.lbl,8,33);
-    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));
-    sp.position.set(-26,l.y+0.3,-18); sp.scale.set(12,1.1,1);
-    scene.add(sp);
-  });
-})();
+let particles = [];
 
-// ─── SUN ───────────────────────────────────────────────────────────────────
-var sunGroup=(function(){
-  var g=new THREE.Group();
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(3,16,12),new THREE.MeshBasicMaterial({color:0xfffacc})));
-  [1.8,3.5,5.5].forEach(function(r,i){
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(3+r,12,8),new THREE.MeshBasicMaterial({
-      color:0xffee88,transparent:true,opacity:0.12/(i+1),depthWrite:false,blending:THREE.AdditiveBlending
-    })));
-  });
-  g.position.set(25,36,-28);
-  scene.add(g);
-  return g;
-})();
+p.setup = function(){
 
-// ─── RADIATION PARTICLES ───────────────────────────────────────────────────
-var radSys=(function(){
-  var N=1800;
-  var pos=new Float32Array(N*3), vel=new Float32Array(N*3);
-  for(var i=0;i<N;i++){
-    pos[i*3]=(Math.random()-0.5)*55;
-    pos[i*3+1]=Math.random()*38;
-    pos[i*3+2]=(Math.random()-0.5)*40;
-    vel[i*3]=-0.025; vel[i*3+1]=-(0.22+Math.random()*0.08); vel[i*3+2]=0.008;
-  }
-  var geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  var pts=new THREE.Points(geo,new THREE.PointsMaterial({
-    color:0xffdd44,size:0.14,transparent:true,opacity:0.75,depthWrite:false,blending:THREE.AdditiveBlending
-  }));
-  pts.visible=false; scene.add(pts);
-  return {
-    update:function(active){
-      pts.visible=active; if(!active)return;
-      for(var i=0;i<N;i++){
-        pos[i*3]+=vel[i*3]; pos[i*3+1]+=vel[i*3+1]; pos[i*3+2]+=vel[i*3+2];
-        if(pos[i*3+1]<0){
-          pos[i*3]=(Math.random()-0.5)*55; pos[i*3+1]=36+Math.random()*2; pos[i*3+2]=(Math.random()-0.5)*40;
-        }
-      }
-      geo.attributes.position.needsUpdate=true;
-    }
-  };
-})();
-
-// ─── AIR PARCEL PARTICLES (colored by T using DALR/MALR) ───────────────────
-var parcelSys=(function(){
-  var N=4500;
-  var pos=new Float32Array(N*3), col=new Float32Array(N*3);
-  var vx=new Float32Array(N), vy=new Float32Array(N), vz=new Float32Array(N);
-  var life=new Float32Array(N), maxL=new Float32Array(N);
-  var cHot=new THREE.Color(0xff4400), cWarm=new THREE.Color(0xffaa22);
-  var cMid=new THREE.Color(0x55aaee), cCold=new THREE.Color(0x2255ff);
-  var tmp=new THREE.Color();
-
-  function reset(i){
-    var x=(Math.random()-0.5)*32;
-    pos[i*3]=x; pos[i*3+1]=Math.random()*0.5; pos[i*3+2]=(Math.random()-0.5)*22;
-    var spd=0.025+Math.random()*0.035;
-    // mountain orographic lift
-    vx[i]=(Math.random()-0.5)*0.018;
-    vy[i]=spd*(x<-4&&x>-16?1.85:1.0);
-    vz[i]=(Math.random()-0.5)*0.012;
-    life[i]=Math.random()*80; maxL[i]=70+Math.random()*60;
-    cWarm.toArray(col,i*3);
-  }
-  for(var i=0;i<N;i++) reset(i);
-
-  var geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
-  scene.add(new THREE.Points(geo,new THREE.PointsMaterial({
-    size:0.13,vertexColors:true,transparent:true,opacity:0.85,depthWrite:false
-  })));
-
-  return {
-    update:function(maxH){
-      for(var i=0;i<N;i++){
-        var y=pos[i*3+1];
-        var lift=vy[i];
-        if(y>LCL_H) lift*=0.82;   // MALR < DALR above cloud base
-        if(y>LFC_H) lift*=1.25;   // free convective acceleration
-        pos[i*3]+=vx[i]; pos[i*3+1]+=lift; pos[i*3+2]+=vz[i];
-        life[i]++;
-        // colour by physical temperature proxy (lapse rate)
-        if(y<1)          tmp.copy(cHot);
-        else if(y<LCL_H) tmp.copy(cWarm).lerp(cMid,(y-1)/(LCL_H-1));
-        else             tmp.copy(cMid).lerp(cCold,(y-LCL_H)/(TROP_H-LCL_H));
-        tmp.toArray(col,i*3);
-        if(pos[i*3+1]>maxH||life[i]>maxL[i]) reset(i);
-      }
-      geo.attributes.position.needsUpdate=true;
-      geo.attributes.color.needsUpdate=true;
-    }
-  };
-})();
-
-// ─── TEMPERATURE SOUNDING (env + parcel profiles) ─────────────────────────
-(function(){
-  var envPts=[], parcelPts=[];
-  for(var h=0;h<=TROP_H;h+=0.25){
-    var Te=T_SFC-6.5*h;
-    var Tp=h<=LCL_H?T_SFC-DALR*h:(T_SFC-DALR*LCL_H)-MALR*(h-LCL_H);
-    function xMap(T){return 13+(T+50)*0.065;}
-    var z=-17;
-    envPts.push(new THREE.Vector3(xMap(Te),h,z));
-    parcelPts.push(new THREE.Vector3(xMap(Tp),h,z));
-  }
-  function mkLine(pts,col,op){
-    return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
-      new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op||0.7}));
-  }
-  scene.add(mkLine(envPts,0xff5555));
-  scene.add(mkLine(parcelPts,0x55aaff));
-  // vertical T axis
-  scene.add(mkLine([new THREE.Vector3(13,0,-17),new THREE.Vector3(13,TROP_H,-17)],0xffffff,0.3));
-
-  // CAPE shading (crude area fill using line segments)
-  for(var h2=LFC_H;h2<=TROP_H;h2+=0.5){
-    var Te2=T_SFC-6.5*h2;
-    var Tp2=(T_SFC-DALR*LCL_H)-MALR*(h2-LCL_H);
-    function xM(T){return 13+(T+50)*0.065;}
-    if(Tp2>Te2){
-      var capePts=[new THREE.Vector3(xM(Te2),h2,-17),new THREE.Vector3(xM(Tp2),h2,-17)];
-      var seg=new THREE.Line(new THREE.BufferGeometry().setFromPoints(capePts),
-        new THREE.LineBasicMaterial({color:0x4ade80,transparent:true,opacity:0.25}));
-      scene.add(seg);
-    }
-  }
-
-  // Legend sprite
-  var cv=document.createElement('canvas'); cv.width=340; cv.height=110;
-  var ctx=cv.getContext('2d');
-  ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='19px "IBM Plex Mono"';
-  ctx.fillText('Temp. sounding',6,28);
-  ctx.fillStyle='#ff6666'; ctx.fillRect(0,46,26,3);
-  ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='15px "IBM Plex Mono"'; ctx.fillText(' Env',26,52);
-  ctx.fillStyle='#55aaff'; ctx.fillRect(120,46,26,3);
-  ctx.fillText(' Parcel',146,52);
-  ctx.fillStyle='rgba(74,222,128,.6)'; ctx.fillRect(240,46,26,3);
-  ctx.fillText(' CAPE',266,52);
-  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
-  sp.position.set(17,TROP_H+1.6,-17); sp.scale.set(9,2.8,1);
-  scene.add(sp);
-})();
-
-// ─── ALTITUDE SCALE ────────────────────────────────────────────────────────
-(function(){
-  for(var km=0;km<=TROP_H;km+=2){
-    scene.add(new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-19,km,0),new THREE.Vector3(-18.1,km,0)
-      ]),
-      new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.32})
-    ));
-    var cv=document.createElement('canvas'); cv.width=128; cv.height=52;
-    var ctx=cv.getContext('2d');
-    ctx.fillStyle='rgba(170,205,255,.68)'; ctx.font='500 26px "IBM Plex Mono"';
-    ctx.textAlign='right'; ctx.fillText(km+'km',116,36);
-    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
-    sp.position.set(-20.6,km,0); sp.scale.set(3.5,1.3,1);
-    scene.add(sp);
-  }
-  scene.add(new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-18.5,0,0),new THREE.Vector3(-18.5,TROP_H,0)
-    ]),
-    new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.25})
-  ));
-})();
-
-// ─── CLOUDS ────────────────────────────────────────────────────────────────
-function makeCloud(x,y,z,sc,hasAnvil){
-  var g=new THREE.Group();
-  var geo=new THREE.SphereGeometry(1,8,6);
-  var puffs=[
-    [0,0,0,2.2],[-2.3,-0.5,0.2,1.6],[2.1,-0.4,-0.4,1.8],
-    [-1.0,1.3,0.3,1.4],[1.6,1.0,0.4,1.5],[0.3,2.3,0,1.3],
-    [-0.9,3.0,0.5,1.0],[0.7,3.6,-0.3,1.1]
-  ];
-  if(hasAnvil){
-    [[-4,2.8,0,0.9],[4,2.8,0,0.9],[-6,2.5,0,0.7],
-     [6,2.5,0,0.7],[-7.5,2.2,0,0.55],[7.5,2.2,0,0.55]
-    ].forEach(function(p){puffs.push(p);});
-  }
-  puffs.forEach(function(p){
-    var m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({
-      color:0xf4f4f8,transparent:true,opacity:0.9
-    }));
-    m.position.set(p[0]*sc*0.8,p[1]*sc*0.8,p[2]*sc*0.8);
-    m.scale.setScalar(p[3]*sc);
-    g.add(m);
-  });
-  g.position.set(x,y,z);
-  scene.add(g);
-  return g;
-}
-
-var cloudDefs=[
-  {x:-5,  y:LCL_H,     z:-2, sc:1.2, anvil:false, minS:3},
-  {x: 4,  y:LCL_H+1,   z: 3, sc:1.0, anvil:false, minS:3},
-  {x:-9,  y:LCL_H+0.5, z: 5, sc:0.85,anvil:false, minS:4},
-  {x: 1,  y:LCL_H+2,   z:-6, sc:0.9, anvil:false, minS:4},
-  {x:-2,  y:LCL_H+3.5, z: 2, sc:1.3, anvil:false, minS:5},
-  {x: 5,  y:LCL_H+5,   z:-3, sc:1.1, anvil:false, minS:6},
-  {x:-1,  y:LCL_H+4,   z: 4, sc:1.5, anvil:true,  minS:7}
-];
-var cloudMeshes=cloudDefs.map(function(d){return makeCloud(d.x,d.y,d.z,d.sc,d.anvil);});
-
-// ─── VORTICITY SYSTEM ──────────────────────────────────────────────────────
-var vortGroup=(function(){
-  var g=new THREE.Group();
-  var NUM=8;
-  for(var i=0;i<NUM;i++){
-    var ring=new THREE.Mesh(
-      new THREE.TorusGeometry(2+i*1.15,0.065,8,64),
-      new THREE.MeshBasicMaterial({
-        color:new THREE.Color().setHSL(0,0.9,0.55+i*0.02),
-        transparent:true,opacity:Math.max(0.08,0.85-i*0.1)
-      })
-    );
-    ring.rotation.x=Math.PI/2; ring.position.y=i*0.55;
-    g.add(ring);
-  }
-  // updraft column
-  var updraft=new THREE.Mesh(
-    new THREE.CylinderGeometry(0.1,0.35,11,8),
-    new THREE.MeshBasicMaterial({color:0xff8800,transparent:true,opacity:0.5})
+  p.createCanvas(
+    window.innerWidth,
+    window.innerHeight
   );
-  updraft.position.y=5.5; g.add(updraft);
 
-  // Low pressure sprite
-  var cv=document.createElement('canvas'); cv.width=128; cv.height=128;
-  var ctx=cv.getContext('2d');
-  ctx.fillStyle='rgba(210,30,30,1)';
-  ctx.beginPath(); ctx.arc(64,64,60,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='white'; ctx.font='bold 76px serif';
-  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('L',64,68);
-  var lSp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
-  lSp.scale.setScalar(3.5); lSp.position.y=-1;
-  g.add(lSp);
+  for(let i=0;i<240;i++){
 
-  // orbiting particles (cyclonic: anticlockwise in NH)
-  var pN=700;
-  var pPos=new Float32Array(pN*3), pAng=new Float32Array(pN), pRing=new Uint8Array(pN);
-  for(var j=0;j<pN;j++){
-    pRing[j]=Math.floor(Math.random()*NUM);
-    pAng[j]=Math.random()*Math.PI*2;
-    var r=2+pRing[j]*1.15+(Math.random()-0.5)*0.4;
-    pPos[j*3]=Math.cos(pAng[j])*r;
-    pPos[j*3+1]=pRing[j]*0.55+Math.random()*0.25;
-    pPos[j*3+2]=Math.sin(pAng[j])*r;
+    particles.push({
+
+      x:p.random(
+        p.width*0.08,
+        p.width*0.75
+      ),
+
+      y:p.random(
+        p.height*0.88,
+        p.height*0.96
+      ),
+
+      vx:p.random(-0.4,0.4),
+
+      vy:p.random(-1.2,-0.2),
+
+      r:p.random(2,4)
+    });
   }
-  var pGeo=new THREE.BufferGeometry();
-  pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
-  var vPts=new THREE.Points(pGeo,new THREE.PointsMaterial({
-    color:0xff6666,size:0.12,transparent:true,opacity:0.85
-  }));
-  g.add(vPts);
 
-  // upward spiraling vapour particles
-  var upN=200;
-  var upPos=new Float32Array(upN*3), upAng=new Float32Array(upN), upH=new Float32Array(upN);
-  for(var k=0;k<upN;k++){
-    upAng[k]=Math.random()*Math.PI*2;
-    upH[k]=Math.random()*10;
-    var r2=(0.5+Math.random()*0.5);
-    upPos[k*3]=Math.cos(upAng[k])*r2;
-    upPos[k*3+1]=upH[k];
-    upPos[k*3+2]=Math.sin(upAng[k])*r2;
-  }
-  var upGeo=new THREE.BufferGeometry();
-  upGeo.setAttribute('position',new THREE.BufferAttribute(upPos,3));
-  var upPts=new THREE.Points(upGeo,new THREE.PointsMaterial({
-    color:0xffcc44,size:0.1,transparent:true,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false
-  }));
-  g.add(upPts);
+  /* Scroll to bottom immediately (no flash) */
 
-  g.userData={pPos:pPos,pAng:pAng,pRing:pRing,pGeo:pGeo,pN:pN,
-              upPos:upPos,upAng:upAng,upH:upH,upGeo:upGeo,upN:upN,NUM:NUM};
-  g.position.set(0,2,0);
-  g.visible=false;
-  scene.add(g);
-  return g;
-})();
+  window.scrollTo(0, document.body.scrollHeight);
 
-// ─── RAIN SYSTEM ───────────────────────────────────────────────────────────
-var rainSys=(function(){
-  var N=6000;
-  var pos=new Float32Array(N*6), spd=new Float32Array(N);
-  function resetDrop(i){
-    var x=(Math.random()-0.5)*36;
-    var y=LCL_H+0.5+Math.random()*2;
-    var z=(Math.random()-0.5)*26;
-    pos[i*6]=x; pos[i*6+1]=y; pos[i*6+2]=z;
-    pos[i*6+3]=x+0.07; pos[i*6+4]=y-0.32; pos[i*6+5]=z;
-    spd[i]=0.14+Math.random()*0.1;
+};
+
+p.draw = function(){
+
+  const maxScroll =
+    document.documentElement.scrollHeight
+    - window.innerHeight;
+
+  scroll = maxScroll > 0
+    ? p.constrain(window.scrollY / maxScroll, 0, 1)
+    : 1;
+
+  drawSky();
+  drawShortwave();
+
+  drawGround();
+
+  drawScale();
+
+  drawParticles();
+
+  drawClouds();
+
+  drawVorticity();
+
+  drawRain();
+};
+/* HEIGHT TO SCREEN POSITION */
+/* ATMOSPHERIC HEIGHT TO SCREEN */
+
+/* ATMOSPHERIC HEIGHT TO SCREEN */
+
+function kmToY(km){
+
+  /* groundY - km * PX_PER_KM (scroll-independent; camera is fixed) */
+
+  return p.height * 0.95 - km * PX_PER_KM;
+}
+/* SKY */
+
+function drawSky(){
+
+  for(let y=0;y<p.height;y++){
+
+    const darkness =
+      p.map(scroll,1,0,0,1);
+
+    const r =
+      p.lerp(120,5,darkness);
+
+    const g =
+      p.lerp(180,10,darkness);
+
+    const b =
+      p.lerp(255,25,darkness);
+
+    p.stroke(r,g,b);
+
+    p.line(0,y,p.width,y);
   }
-  for(var i=0;i<N;i++){
-    resetDrop(i);
-    pos[i*6+1]=Math.random()*(LCL_H+2);
-    pos[i*6+4]=pos[i*6+1]-0.32;
+}
+
+/* SHORTWAVE RADIATION */
+
+function drawShortwave(){
+
+  /* ONLY EARLY STAGE */
+
+  if(scroll < 0.95) return;
+
+  const alpha =
+    p.map(
+      scroll,
+      1,
+      0.82,
+      220,
+      0
+    );
+
+  p.strokeWeight(2.5);
+
+  for(let i=0;i<8;i++){
+
+    const x1 =
+  -100 + i*120;
+
+    const y1 =
+      p.height*0.45;
+
+    const x2 =
+      140 + i*120;
+
+    const y2 =
+      p.height*0.90;
+
+    p.stroke(
+      255,
+      220,
+      90,
+      alpha
+    );
+
+    p.line(
+      x1,
+      y1,
+      x2,
+      y2
+    );
+
+    /* ARROW HEAD */
+
+    p.line(
+      x2,
+      y2,
+      x2 - 10,
+      y2 - 4
+    );
+
+    p.line(
+      x2,
+      y2,
+      x2 - 2,
+      y2 - 9
+    );
   }
-  var geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  var mesh=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({
-    color:0x99ccff,transparent:true,opacity:0.42
-  }));
-  mesh.visible=false; scene.add(mesh);
-  return {
-    update:function(active,intensity){
-      mesh.visible=active; if(!active)return;
-      for(var i=0;i<N;i++){
-        var f=spd[i]*(intensity||1);
-        pos[i*6+1]-=f; pos[i*6+4]-=f;
-        if(pos[i*6+1]<0) resetDrop(i);
+
+  /* LABEL */
+
+  p.noStroke();
+
+  p.fill(
+    255,
+    230,
+    120,
+    alpha
+  );
+
+  p.textSize(15);
+
+  p.textFont('IBM Plex Mono');
+
+  p.textAlign(
+    p.LEFT,
+    p.CENTER
+  );
+
+  p.text(
+    'Incoming Shortwave Radiation',
+    p.width*0.15,
+    p.height*0.40
+  );
+}
+
+/* GROUND */
+
+function drawGround(){
+
+  const horizon =
+    p.height * 0.95;
+
+  const offset =
+    p.map(
+      scroll,
+      1,
+      0,
+      0,
+      p.height * 0.35
+    );
+
+  const groundY =
+    horizon + offset;
+
+  /* GROUND BASE */
+
+  p.noStroke();
+
+  p.fill(110,95,70);
+
+  p.beginShape();
+
+  p.vertex(0, groundY);
+
+  /* UNEVEN LAND */
+
+  for(let x=0; x<=p.width; x+=40){
+
+    const noiseY =
+      p.noise(x*0.003) * 35;
+
+    p.vertex(
+      x,
+      groundY - noiseY
+    );
+  }
+
+  p.vertex(p.width,p.height);
+
+  p.vertex(0,p.height);
+
+  p.endShape(p.CLOSE);
+
+  /* MAIN MOUNTAIN - height exactly 1.0 km on scale (60px) */
+
+  const mountainHeightPx = MOUNTAIN_HEIGHT * PX_PER_KM;
+
+  p.fill(145,135,115);
+
+  p.beginShape();
+
+  p.vertex(0,groundY);
+
+  p.vertex(
+    p.width*0.06,
+    groundY - mountainHeightPx*0.25
+  );
+
+  p.vertex(
+    p.width*0.11,
+    groundY - mountainHeightPx*0.65
+  );
+
+  p.vertex(
+    p.width*0.16,
+    groundY - mountainHeightPx
+  );
+
+  p.vertex(
+    p.width*0.20,
+    groundY - mountainHeightPx*0.72
+  );
+
+  p.vertex(
+    p.width*0.25,
+    groundY - mountainHeightPx*0.42
+  );
+
+  p.vertex(
+    p.width*0.30,
+    groundY
+  );
+
+  p.endShape(p.CLOSE);
+
+  /* MOUNTAIN 1 KM LABEL (visible near scroll start) */
+
+  if(scroll > 0.84){
+
+    const labelAlpha =
+      p.map(scroll, 0.84, 1.0, 0, 200);
+
+    const peakX = p.width * 0.16;
+
+    const peakY = groundY - mountainHeightPx;
+
+    /* Bracket line */
+
+    p.stroke(255,255,255, labelAlpha * 0.55);
+
+    p.strokeWeight(1);
+
+    p.line(peakX - 18, groundY, peakX - 18, peakY);
+
+    p.line(peakX - 22, groundY,   peakX - 14, groundY);
+
+    p.line(peakX - 22, peakY,     peakX - 14, peakY);
+
+    /* Label */
+
+    p.noStroke();
+
+    p.fill(255,255,255, labelAlpha);
+
+    p.textFont('IBM Plex Mono');
+
+    p.textSize(10);
+
+    p.textAlign(p.RIGHT, p.CENTER);
+
+    p.text(
+      '1 km',
+      peakX - 24,
+      (groundY + peakY) / 2
+    );
+  }
+
+  /* SMALL HILLS */
+
+  p.fill(125,115,95);
+
+  for(let i=0;i<6;i++){
+
+    const hx =
+      i * p.width*0.22;
+
+    const hw =
+      p.width*0.22;
+
+    const hh =
+      35 + 15*Math.sin(i*1.7);
+
+    p.arc(
+      hx,
+      groundY,
+      hw,
+      hh,
+      p.PI,
+      0
+    );
+  }
+
+  /* TREES — 0.02 m height
+     At 60 px/km this is 0.0012 px — sub-pixel at atmospheric scale.
+     Drawn as 3 px stubs for minimum visibility. */
+
+  for(let i=0;i<18;i++){
+
+    const tx =
+    i * (p.width/18)
+    + 15*Math.sin(i*3.2);
+
+    const ty =
+      groundY
+      - p.noise(i*0.3)*12;
+
+    /* Tiny trunk */
+
+    p.fill(70,45,30);
+
+    p.rect(tx, ty - 2, 2, 2);
+
+    /* Tiny canopy */
+
+    p.fill(40,110,55);
+
+    p.triangle(
+      tx - 2, ty - 1,
+      tx + 2, ty - 1,
+      tx,     ty - 4
+    );
+  }
+
+  /* TREE SCALE LABEL (visible near scroll start) */
+
+  if(scroll > 0.88){
+
+    const tAlpha = p.map(scroll, 0.88, 1.0, 0, 160);
+
+    p.noStroke();
+
+    p.fill(180, 220, 180, tAlpha);
+
+    p.textFont('IBM Plex Mono');
+
+    p.textSize(9);
+
+    p.textAlign(p.LEFT, p.CENTER);
+
+    p.text(
+      'trees ≈ 0.02 m',
+      p.width * 0.55,
+      groundY - 10
+    );
+  }
+}
+
+/* FIXED RHS ALTITUDE RULER */
+
+function drawScale(){
+
+  const currentHeight =
+    (1 - scroll) * MAX_KM;
+
+  /* Scale uses the SAME coordinate system as kmToY:
+     groundY = p.height * 0.95, 1 km = PX_PER_KM px */
+
+  const gY = p.height * 0.95;
+
+  function sY(km){
+    return gY - km * PX_PER_KM;
+  }
+
+  const scaleX = p.width - 62;
+
+  const y0  = sY(0);
+  const y4  = sY(4);
+  const y8  = sY(8);
+  const y11 = sY(11);
+
+  /* ── VERTICAL BAR ─────────────────────── */
+
+  /* Solid section: 0–4 km */
+
+  p.stroke(255,255,255,90);
+  p.strokeWeight(1.5);
+  p.drawingContext.setLineDash([]);
+  p.line(scaleX, y0, scaleX, y4);
+
+  /* Dotted break: 4–8 km (conceptual skip) */
+
+  p.stroke(255,255,255,35);
+  p.drawingContext.setLineDash([3,6]);
+  p.line(scaleX, y4, scaleX, y8);
+  p.drawingContext.setLineDash([]);
+
+  /* Solid section: 8–11 km */
+
+  p.stroke(255,255,255,90);
+  p.line(scaleX, y8, scaleX, y11);
+
+  /* Break ellipsis label */
+
+  p.noStroke();
+  p.fill(255,255,255,60);
+  p.textFont('IBM Plex Mono');
+  p.textSize(10);
+  p.textAlign(p.LEFT, p.CENTER);
+  p.text('· · ·', scaleX + 10, (y4+y8)/2);
+
+  /* ── TICK MARKS & LABELS ──────────────── */
+
+  /* Show all marks 0–4 and 8–11; skip 5,6,7 */
+
+  const marks = [0,1,2,3,4,8,9,10,11];
+
+  for(const km of marks){
+
+    const y = sY(km);
+
+    if(y < 0 || y > p.height) continue;
+
+    /* Tick */
+
+    p.stroke(255,255,255, km===0 ? 160 : 120);
+    p.strokeWeight(km===0 ? 1.5 : 1);
+    p.line(scaleX-6, y, scaleX, y);
+
+    /* Label */
+
+    p.noStroke();
+    p.fill(255,255,255, km===0 ? 180 : 130);
+    p.textFont('IBM Plex Mono');
+    p.textSize(9);
+    p.textAlign(p.LEFT, p.CENTER);
+    p.text(km + ' km', scaleX+8, y);
+  }
+
+  /* ── CURRENT HEIGHT INDICATOR ─────────── */
+
+  const indicatorY = sY(
+    p.constrain(currentHeight, 0, MAX_KM)
+  );
+
+  /* Horizontal dashed line across canvas */
+
+  p.stroke(91,200,245,80);
+  p.strokeWeight(1);
+  p.drawingContext.setLineDash([5,6]);
+  p.line(0, indicatorY, scaleX-8, indicatorY);
+  p.drawingContext.setLineDash([]);
+
+  /* Triangle pointer on ruler */
+
+  p.noStroke();
+  p.fill(91,200,245,235);
+  p.triangle(
+    scaleX-3, indicatorY,
+    scaleX-13, indicatorY-5,
+    scaleX-13, indicatorY+5
+  );
+
+  /* Height readout (above the indicator line) */
+
+  p.fill(91,200,245,255);
+  p.textFont('IBM Plex Mono');
+  p.textSize(13);
+  p.textAlign(p.RIGHT, p.CENTER);
+  p.text(
+    currentHeight.toFixed(1) + ' km',
+    scaleX - 15,
+    indicatorY - 15
+  );
+
+  /* ── 4–8 KM GAP OVERLAY ───────────────── */
+
+  if(currentHeight > 4.2 && currentHeight < 7.8){
+
+    let a;
+
+    if(currentHeight < 5.0){
+      a = p.map(currentHeight, 4.2, 5.0, 0, 170);
+    } else if(currentHeight > 7.0){
+      a = p.map(currentHeight, 7.0, 7.8, 170, 0);
+    } else {
+      a = 170;
+    }
+
+    p.noStroke();
+    p.fill(91,200,245, a);
+    p.textFont('IBM Plex Mono');
+    p.textSize(13);
+    p.textAlign(p.CENTER, p.CENTER);
+    p.text(
+      '4 – 8 km  ·  Upper Tropospheric Dynamics',
+      p.width * 0.42,
+      p.height * 0.47
+    );
+
+    p.fill(200,225,255, a * 0.65);
+    p.textSize(11);
+    p.text(
+      'Transition zone — cloud development continues',
+      p.width * 0.42,
+      p.height * 0.47 + 22
+    );
+  }
+}
+
+
+/* PARTICLES */
+
+function drawParticles(){
+
+  p.noStroke();
+
+  for(let pt of particles){
+
+    let lift = -0.3;
+
+    if(pt.x < p.width*0.28){
+
+      lift = -2.2;
+    }
+
+    pt.y += pt.vy + lift*0.12;
+
+    pt.x += pt.vx;
+
+    /* CLOUD BASE HEIGHT */
+
+const cloudBase =
+  p.height * 0.30;
+
+/* RESET AFTER REACHING CLOUDS */
+
+  if(pt.y < cloudBase){
+
+    pt.y = p.random(
+      p.height*0.88,
+      p.height*0.96
+    );
+
+    pt.x = p.random(
+      p.width*0.08,
+      p.width*0.75
+    );
+  }
+
+    p.fill(255,255,255,120);
+
+    p.circle(
+      pt.x,
+      pt.y,
+      pt.r
+    );
+  }
+}
+
+/* CYCLONIC VORTICITY COLUMN */
+
+function drawVorticity(){
+
+  const currentHeight =
+  (1 - scroll) * MAX_KM;
+
+  if(
+    currentHeight < 7.5 ||
+    currentHeight > 9.2
+  ) return;
+
+  const cx = p.width * 0.52;
+
+  const cy = p.height * 0.58;
+
+  /* LOW PRESSURE CENTER */
+
+  p.noStroke();
+
+  p.fill(
+    220,
+    40,
+    40,
+    230
+  );
+
+  p.circle(
+    cx,
+    cy,
+    70
+  );
+
+  p.fill(255);
+
+  p.textAlign(p.CENTER,p.CENTER);
+
+  p.textFont('IBM Plex Mono');
+
+  p.textSize(34);
+
+  p.text(
+    'L',
+    cx,
+    cy+2
+  );
+
+  /* CYCLONIC SPIRAL */
+
+  p.noFill();
+
+  for(let i=0;i<7;i++){
+
+    const y =
+      cy - 30 - i*34;
+
+    const w =
+      70 + i*28;
+
+    const h =
+      18 + i*6;
+
+    p.stroke(
+      255,
+      70,
+      70,
+      230 - i*18
+    );
+
+    p.strokeWeight(4);
+
+    p.arc(
+
+      cx,
+
+      y,
+
+      w,
+
+      h,
+
+      p.PI*0.15,
+
+      p.PI*1.85
+    );
+
+    /* ARROW HEAD */
+
+    const ax =
+      cx + w/2 - 8;
+
+    const ay =
+      y;
+
+    p.line(
+      ax,
+      ay,
+      ax-12,
+      ay-7
+    );
+
+    p.line(
+      ax,
+      ay,
+      ax-12,
+      ay+7
+    );
+  }
+
+  /* UPWARD MOTION */
+
+  p.stroke(
+    255,
+    180,
+    60,
+    220
+  );
+
+  p.strokeWeight(5);
+
+  p.line(
+    cx + 95,
+    cy + 40,
+    cx + 170,
+    cy - 150
+  );
+
+  /* ARROW HEAD */
+
+  p.line(
+    cx + 170,
+    cy - 150,
+    cx + 152,
+    cy - 136
+  );
+
+  p.line(
+    cx + 170,
+    cy - 150,
+    cx + 174,
+    cy - 126
+  );
+
+  /* LABEL */
+
+  p.noStroke();
+
+  p.fill(
+    255,
+    120,
+    120,
+    230
+  );
+
+  p.textSize(18);
+
+  p.text(
+    'Cyclonic Vorticity',
+    cx,
+    cy - 310
+  );
+
+  p.fill(
+    255,
+    190,
+    80,
+    220
+  );
+
+  p.textSize(16);
+
+  p.text(
+    'Rising Air',
+    cx + 185,
+    cy - 170 
+  );
+}
+function drawSingleCloud(x, y, s){
+
+    p.noStroke();
+
+    /* FLAT BASE */
+
+    p.fill(220);
+
+    p.ellipse(
+      x,
+      y + 45*s,
+      360*s,
+      55*s
+    );
+
+    /* LOWER CLOUD */
+
+    p.fill(245);
+
+    p.circle(x - 120*s, y + 10*s, 90*s);
+
+    p.circle(x - 60*s, y, 120*s);
+
+    p.circle(x + 20*s, y - 10*s, 140*s);
+
+    p.circle(x + 110*s, y + 5*s, 100*s);
+
+    /* MID TOWERS */
+
+    p.fill(255);
+
+    p.circle(x - 70*s, y - 70*s, 120*s);
+
+    p.circle(x + 20*s, y - 90*s, 150*s);
+
+    p.circle(x + 100*s, y - 60*s, 110*s);
+
+    /* TOPS */
+
+    p.circle(x - 10*s, y - 150*s, 120*s);
+
+    p.circle(x + 80*s, y - 140*s, 100*s);
+
+    /* SIDE PUFFS */
+
+    p.fill(240);
+
+    p.circle(x - 170*s, y + 20*s, 70*s);
+
+    p.circle(x + 170*s, y + 25*s, 75*s);
+  }
+
+function drawClouds(){
+
+  const currentHeight =
+    (1 - scroll) * MAX_KM;
+
+  /* CLOUDS FORM AT 2 KM */
+
+  if(currentHeight < 1.8) return;
+
+  /* CLOUD BASE */
+
+  const cloudHeight =
+  p.map(
+    currentHeight,
+    2,
+    8,
+    2,
+    8,
+    true
+  );
+
+  const baseY =
+    kmToY(cloudHeight);
+
+  /* CLOUD GROWTH ONLY TILL 8 KM */
+
+  const cappedHeight =
+    p.constrain(
+      currentHeight,
+      2,
+      8
+    );
+
+  const t =
+    (cappedHeight - 2) / 6;
+
+  /* CLOUD GROWTH — cap so top stays ≥ 40px from screen top */
+
+  const rawGrowth =
+    0.22 +
+    Math.pow(t,1.8) * 0.42;
+
+  /* main cloud top = cloudBaseY - 187.5*growth → must be > 40 */
+
+  const maxScreenGrowth =
+    (baseY - 40) / 187.5;
+
+  const growth =
+    p.min(rawGrowth, p.max(0.22, maxScreenGrowth));
+
+  /* CLOUD BASE LOCKED TO SCALE */
+
+  const cloudY =
+    baseY - growth*28;
+
+  /* LEFT CLOUD */
+
+  drawSingleCloud(
+    p.width * 0.18,
+    cloudY,
+    growth * 0.75
+  );
+
+  /* MAIN CLOUD */
+
+  drawSingleCloud(
+    p.width * 0.50,
+    cloudY,
+    growth*1.25
+  );
+
+  /* RIGHT CLOUD */
+
+  drawSingleCloud(
+    p.width * 0.82,
+    cloudY,
+    growth * 1.25
+  );
+}
+  function drawRainShaft(
+    cloudX,
+    cloudY,
+    width,
+    count
+  ){
+
+    for(let i=0;i<count;i++){
+
+      /* HORIZONTAL SPREAD */
+
+      const spread =
+        (i/count - 0.5) * width;
+
+      /* TURBULENT DRIFT */
+
+      const drift =
+        Math.sin(
+          i*12.7 +
+          p.frameCount*0.03
+        ) * 18;
+
+      /* DIFFERENT FALL SPEEDS */
+
+      const speed =
+        8 + (i % 7);
+
+      /* FALLING MOTION */
+
+      const y =
+        (
+          p.frameCount*speed +
+          i*37
+        ) % p.height;
+
+      /* ONLY BELOW CLOUD */
+
+      if(y > cloudY){
+
+        const x =
+          cloudX +
+          spread +
+          drift;
+
+        /* VARIABLE OPACITY */
+
+        const alpha =
+          70 +
+          (i % 50);
+
+        /* VARIABLE LENGTH */
+
+        const len =
+          10 +
+          (i % 12);
+
+        p.stroke(
+          170,
+          220,
+          255,
+          alpha
+        );
+
+        p.line(
+          x,
+          y,
+          x + 3,
+          y + len
+        );
       }
-      geo.attributes.position.needsUpdate=true;
     }
-  };
-})();
-
-// ─── STAGE DEFINITIONS ─────────────────────────────────────────────────────
-var STAGES=[
-  {sr:[0.875,1.0], cam:{p:[0,6,36],t:[0,4,0]},  name:'Overview',
-   eq:'Full atmospheric column — all layers visible',
-   params:{T:30,P:1013,RH:60,om:0,B:0,CAPE:0},
-   maxH:0.5, rad:false, rain:false, vort:false, storm:0},
-  {sr:[0.75,0.875],cam:{p:[-6,3,28],t:[0,2,0]}, name:'Surface Heating',
-   eq:'dp/dz = −ρg  |  Γenv = −dT/dz ≈ 6.5 K km⁻¹',
-   params:{T:30,P:1013,RH:62,om:0,B:0.5,CAPE:80},
-   maxH:2, rad:true, rain:false, vort:false, storm:0.02},
-  {sr:[0.625,0.75],cam:{p:[9,5,26],t:[0,5,0]},  name:'Buoyant Ascent',
-   eq:'B ∝ (Tp−Te)/Te  |  ω < 0  |  DALR = 9.8 K km⁻¹',
-   params:{T:26,P:978,RH:68,om:-0.15,B:1.2,CAPE:250},
-   maxH:4, rad:true, rain:false, vort:false, storm:0.08},
-  {sr:[0.5,0.625], cam:{p:[-7,8,24],t:[0,7,0]}, name:'Condensation & LCL',
-   eq:'c = −ω(dqs/dp)  |  RH=100%  |  MALR ≈ 6.0 K km⁻¹',
-   params:{T:20,P:850,RH:100,om:-0.3,B:2.0,CAPE:600},
-   maxH:6, rad:false, rain:false, vort:false, storm:0.18},
-  {sr:[0.375,0.5], cam:{p:[10,6,22],t:[0,5,0]}, name:'Thermal Forcing',
-   eq:'ωBF < 0  |  ωT < 0  (convergence + warm advection)',
-   params:{T:14,P:780,RH:100,om:-0.5,B:2.8,CAPE:1100},
-   maxH:8, rad:false, rain:false, vort:false, storm:0.32},
-  {sr:[0.25,0.375],cam:{p:[0,11,20],t:[0,8,0]}, name:'Cyclonic Vorticity',
-   eq:'ωτ < 0  |  PVA from upper-level trough',
-   params:{T:8,P:660,RH:100,om:-0.8,B:3.5,CAPE:1800},
-   maxH:11, rad:false, rain:false, vort:true, storm:0.52},
-  {sr:[0.125,0.25],cam:{p:[-9,13,17],t:[0,10,0]},name:'Latent Heat Feedback',
-   eq:'ωQ < 0  |  Lv·(dqs/dt) warms parcel above MALR',
-   params:{T:2,P:520,RH:100,om:-1.2,B:4.5,CAPE:2800},
-   maxH:13, rad:false, rain:false, vort:true, storm:0.78},
-  {sr:[0,0.125],   cam:{p:[6,10,24],t:[0,8,0]}, name:'Deep Convection & Rain',
-   eq:'CAPE = g∫(Tp−Te)/Te dz  |  LFC exceeded  |  updraft ~15 m/s',
-   params:{T:-6,P:380,RH:100,om:-2.0,B:6.0,CAPE:4200},
-   maxH:16, rad:false, rain:true, vort:true, storm:1.0}
-];
-
-function getStage(sc){
-  for(var i=0;i<STAGES.length;i++){
-    var s=STAGES[i];
-    if(sc>=s.sr[0]&&sc<=s.sr[1]) return {idx:i,s:s};
   }
-  return {idx:0,s:STAGES[0]};
-}
+  /* RAIN */
 
-// ─── HUD UPDATE ────────────────────────────────────────────────────────────
-function updateHUD(sc){
-  var r=getStage(sc); var s=r.s; var p=s.params;
-  document.getElementById('hud-sname').textContent='Stage '+r.idx+' \u00b7 '+s.name;
-  document.getElementById('hud-eq').textContent=s.eq;
-  document.getElementById('pT').textContent=(p.T>=0?'+':'')+p.T+'\u00b0C';
-  document.getElementById('pP').textContent=p.P+' hPa';
-  document.getElementById('pRH').textContent=p.RH+'%';
-  document.getElementById('pOm').textContent=p.om.toFixed(2)+' Pa/s';
-  document.getElementById('pB').textContent=p.B.toFixed(1)+' m/s\u00b2';
-  document.getElementById('pCAPE').textContent=p.CAPE+' J/kg';
-  document.getElementById('hud-bar').style.width=((1-sc)*100).toFixed(1)+'%';
-}
+function drawRain(){
 
-// ─── CAMERA ORBIT ──────────────────────────────────────────────────────────
-var angle=0, dragging=false, lastX=0;
-var tPos=new THREE.Vector3(0,6,36);
-var tLook=new THREE.Vector3(0,4,0);
-var cLook=new THREE.Vector3(0,4,0);
+    const currentHeight =
+    (1 - scroll) * MAX_KM;
 
-function dragStart(x){dragging=true;lastX=x;}
-function dragEnd(){dragging=false;}
-function dragMove(x){if(!dragging)return;angle+=(x-lastX)*0.008;lastX=x;}
+    if(currentHeight < 5) return;
 
-document.addEventListener('mousedown',function(e){dragStart(e.clientX);});
-document.addEventListener('mouseup',dragEnd);
-document.addEventListener('mousemove',function(e){dragMove(e.clientX);});
-document.addEventListener('touchstart',function(e){dragStart(e.touches[0].clientX);},{passive:true});
-document.addEventListener('touchend',dragEnd);
-document.addEventListener('touchmove',function(e){dragMove(e.touches[0].clientX);},{passive:true});
+    drawRainShaft(
+      p.width*0.35,
+      p.height*0.42,
+      280,
+      70
+    );
 
-// ─── SCROLL ────────────────────────────────────────────────────────────────
-var scrollT=1.0;
-window.addEventListener('scroll',function(){
-  var max=document.documentElement.scrollHeight-window.innerHeight;
-  scrollT=max>0?window.scrollY/max:1;
-  updateHUD(scrollT);
-});
+    drawRainShaft(
+      p.width*0.62,
+      p.height*0.28,
+      220,
+      55
+    );
 
-// ─── ANIMATION LOOP ────────────────────────────────────────────────────────
-var frame=0;
-function animate(){
-  requestAnimationFrame(animate);
-  frame++;
-  var r=getStage(scrollT); var idx=r.idx; var s=r.s;
+    drawRainShaft(
+      p.width*0.78,
+      p.height*0.18,
+      180,
+      40
+    );
 
-  // Camera: stage position + mouse orbit offset
-  var orX=Math.sin(angle)*6, orZ=Math.cos(angle)*6;
-  tPos.set(s.cam.p[0]+orX, s.cam.p[1], s.cam.p[2]+orZ);
-  tLook.set(s.cam.t[0],s.cam.t[1],s.cam.t[2]);
-  camera.position.lerp(tPos,0.038);
-  cLook.lerp(tLook,0.038);
-  camera.lookAt(cLook);
-
-  // Sky storminess
-  var su=skyMat.uniforms.storm;
-  su.value+=(s.storm-su.value)*0.025;
-
-  // Particle systems
-  radSys.update(s.rad);
-  parcelSys.update(s.maxH);
-  rainSys.update(s.rain, s.storm*1.6+0.55);
-
-  // Vorticity
-  vortGroup.visible=s.vort;
-  if(s.vort){
-    var ud=vortGroup.userData;
-    // cyclonic (anticlockwise) particle orbit
-    for(var i=0;i<ud.pN;i++){
-      ud.pAng[i]+=0.013;
-      var r2=2+ud.pRing[i]*1.15+Math.sin(ud.pAng[i]*0.3)*0.32;
-      ud.pPos[i*3]=Math.cos(ud.pAng[i])*r2;
-      ud.pPos[i*3+2]=Math.sin(ud.pAng[i])*r2;
-    }
-    ud.pGeo.attributes.position.needsUpdate=true;
-    // rising updraft vapour
-    for(var j=0;j<ud.upN;j++){
-      ud.upAng[j]+=0.025;
-      ud.upH[j]+=0.04;
-      if(ud.upH[j]>11) ud.upH[j]=0;
-      var rr=0.3+ud.upH[j]*0.06;
-      ud.upPos[j*3]=Math.cos(ud.upAng[j])*rr;
-      ud.upPos[j*3+1]=ud.upH[j];
-      ud.upPos[j*3+2]=Math.sin(ud.upAng[j])*rr;
-    }
-    ud.upGeo.attributes.position.needsUpdate=true;
+    drawRainShaft(
+      p.width*0.15,
+      p.height*0.22,
+      200,
+      45
+    );
   }
 
-  // Clouds: show based on stage, gentle bob
-  cloudDefs.forEach(function(d,i){
-    cloudMeshes[i].visible=(idx>=d.minS);
-    if(cloudMeshes[i].visible)
-      cloudMeshes[i].position.y=d.y+Math.sin(frame*0.008+i*1.4)*0.04;
-  });
 
-  // Sun visible only in early stages
-  sunGroup.visible=(scrollT>0.45);
 
-  renderer.render(scene,camera);
-}
-
-// ─── RESIZE ────────────────────────────────────────────────────────────────
-window.addEventListener('resize',function(){
-  camera.aspect=window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
 });
 
-// ─── INIT ──────────────────────────────────────────────────────────────────
-animate();
-setTimeout(function(){
-  window.scrollTo(0,document.body.scrollHeight);
-  updateHUD(1.0);
-},120);
 </script>
+
 </body>
 </html>
