@@ -34,7 +34,7 @@ async function startServer() {
   console.log(data);
 
   app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../client/pages/index.html'));
+    res.sendFile(path.join(__dirname, '../client/pages/index copy.html'));
   });
 
   app.listen(port, () => {

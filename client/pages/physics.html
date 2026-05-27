@@ -3,1499 +3,884 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Atmospheric Rainfall Physics</title>
-
+<title>Atmospheric Rainfall Physics | Monsoon Atlas</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
-
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 
-:root{
-  --accent:#5bc8f5;
-  --mono:'IBM Plex Mono', monospace;
-  --sans:'IBM Plex Sans', sans-serif;
+:root {
+  --accent:   #5bc8f5;
+  --gold:     #c4a25a;
+  --navy:     #162b55;
+  --ink-15:   rgba(255,255,255,0.12);
+  --mono:     'DM Mono', 'IBM Plex Mono', monospace;
+  --sans:     'DM Sans', system-ui, sans-serif;
+  --serif:    'Playfair Display', Georgia, serif;
 }
 
-html,body{
-  margin:0;
-  padding:0;
-  overflow-x:hidden;
-  background:black;
-  font-family:var(--sans);
-  scroll-behavior:smooth;
+html, body {
+  margin: 0; padding: 0;
+  overflow-x: hidden;
+  background: black;
+  font-family: var(--sans);
+  scroll-behavior: smooth;
 }
 
-canvas{
-  position:fixed;
-  inset:0;
-  z-index:0;
+canvas {
+  position: fixed;
+  inset: 0; z-index: 0;
 }
 
-#scroll-space{
-  position:relative;
-  height:8000vh;
-  z-index:10;
+#scroll-space {
+  position: relative;
+  height: 8000vh;
+  z-index: 10;
 }
 
-.info-card{
-
-  position:absolute;
-
-  width:min(430px,88vw);
-
-  background:rgba(0,0,0,.72);
-
-  backdrop-filter:blur(18px);
-
-  border:1px solid rgba(91,200,245,.15);
-
-  padding:1.6rem;
-
-  box-shadow:0 10px 60px rgba(0,0,0,.55);
-
-  color:white;
-
-  z-index:100;
+/* ── INFO CARDS ───────────────────────── */
+.info-card {
+  position: absolute;
+  width: min(420px, 86vw);
+  background: rgba(5,10,20,0.78);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(91,200,245,0.18);
+  border-top: 2px solid var(--accent);
+  padding: 1.5rem 1.6rem;
+  box-shadow: 0 12px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(91,200,245,0.04);
+  color: white;
+  z-index: 100;
 }
 
-.label{
-  font-family:var(--mono);
-  color:var(--accent);
-  font-size:.7rem;
-  letter-spacing:.18em;
-  text-transform:uppercase;
-  margin-bottom:.8rem;
+.card-eyebrow {
+  font-family: var(--mono);
+  color: var(--accent);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-eyebrow::before {
+  content: '';
+  width: 16px; height: 1px;
+  background: var(--accent); flex-shrink: 0;
 }
 
-.title{
-  font-size:1.7rem;
-  line-height:1.2;
-  margin-bottom:1rem;
+.card-title {
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.9rem;
+  color: #fff;
+}
+.card-title em { font-style: italic; color: var(--gold); }
+
+.card-body {
+  font-family: var(--sans);
+  font-weight: 300;
+  line-height: 1.85;
+  color: rgba(210,228,255,0.80);
+  font-size: 0.88rem;
+  margin-bottom: 0.6rem;
 }
 
-.body{
-  line-height:1.8;
-  color:rgba(220,235,255,.82);
-  font-size:.92rem;
+.eq {
+  display: block;
+  margin: 0.85rem 0;
+  font-family: var(--mono);
+  background: rgba(91,200,245,0.07);
+  border-left: 2px solid var(--accent);
+  color: var(--accent);
+  padding: 0.7rem 0.9rem;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
 }
 
-.eq{
-  display:block;
-  margin:1rem 0;
-  font-family:var(--mono);
-  background:rgba(91,200,245,.08);
-  border-left:2px solid var(--accent);
-  color:var(--accent);
-  padding:.8rem;
-  font-size:.82rem;
+/* ── GLASSMORPHISM NAV ─────────────────── */
+#page-nav {
+  position: fixed;
+  top: 14px; left: 50%; transform: translateX(-50%);
+  z-index: 9000;
+  background: rgba(8,8,9,0.82);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 999px;
+  padding: 6px 24px;
+  display: flex; align-items: center; gap: 20px;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.5);
+}
+#page-nav a {
+  font-family: var(--sans); font-size: 12px;
+  color: rgba(255,255,255,0.65); text-decoration: none;
+  transition: color 0.2s;
+}
+#page-nav a:hover { color: #fff; }
+#page-nav img {
+  height: 36px; border-radius: 8px;
+  object-fit: contain; filter: brightness(0.9);
 }
 
-#scroll-banner{
-
-  position:fixed;
-
-  bottom:2vh;
-
-  width:100%;
-
-  text-align:center;
-
-  z-index:9999;
-
-  font-family:var(--mono);
-
-  letter-spacing:.22em;
-
-  text-transform:uppercase;
-
-  font-size:.72rem;
-
-  color:rgba(255,255,255,.72);
-
-  animation:pulse 2s infinite;
-
-  pointer-events:none;
+/* ── PROGRESS PANEL (right side) ─────────── */
+#progress-panel {
+  position: fixed;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  pointer-events: none;
 }
 
-@keyframes pulse{
+#progress-track {
+  position: absolute;
+  right: 7px;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: rgba(91,200,245,0.12);
+}
 
-  0%,100%{
-    opacity:.25;
-  }
+#progress-fill {
+  position: absolute;
+  right: 7px;
+  top: 0;
+  width: 1px;
+  height: 0%;
+  background: linear-gradient(to bottom, var(--accent), rgba(91,200,245,0.3));
+  transition: height 0.15s ease;
+}
 
-  50%{
-    opacity:1;
-  }
+.stage-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  justify-content: flex-end;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.stage-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(91,200,245,0.3);
+  background: transparent;
+  flex-shrink: 0;
+  transition: all 0.3s;
+  z-index: 1;
+}
+
+.stage-item.active .stage-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 8px rgba(91,200,245,0.7);
+}
+
+.stage-item.done .stage-dot {
+  background: rgba(91,200,245,0.45);
+  border-color: rgba(91,200,245,0.45);
+}
+
+.stage-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(91,200,245,0.35);
+  white-space: nowrap;
+  transition: color 0.3s, opacity 0.3s;
+  text-align: right;
+}
+
+.stage-item.active .stage-label {
+  color: var(--accent);
+}
+.stage-item.done .stage-label {
+  color: rgba(91,200,245,0.5);
+}
+
+/* ── ALTITUDE RULER (left side) ──────────── */
+/* drawn by p5, but we overlay a label strip */
+
+/* ── CURRENT STAGE BANNER (top-left) ─────── */
+#stage-banner {
+  position: fixed;
+  top: 80px;
+  left: 32px;
+  z-index: 9000;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+#stage-banner-eyebrow {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(91,200,245,0.5);
+  margin-bottom: 5px;
+}
+
+#stage-banner-title {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #fff;
+  line-height: 1.15;
+  max-width: 240px;
+  transition: opacity 0.4s;
+}
+
+#stage-banner-num {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: rgba(255,255,255,0.2);
+  margin-top: 5px;
+}
+
+/* ── PROGRESS BAR (top strip) ─────────────── */
+#top-progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  z-index: 9999;
+  background: rgba(255,255,255,0.06);
+}
+#top-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--navy), var(--accent));
+  transition: width 0.1s ease;
+}
+
+/* ── SCROLL CUE ───────────────────────────── */
+#scroll-cue {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+#scroll-cue-text {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+}
+#scroll-cue-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.scroll-dash {
+  width: 1px;
+  background: rgba(91,200,245,0.5);
+  animation: dashPulse 1.6s ease-in-out infinite;
+}
+.scroll-dash:nth-child(1) { height: 12px; animation-delay: 0s; }
+.scroll-dash:nth-child(2) { height: 8px;  animation-delay: 0.15s; opacity: 0.7; }
+.scroll-dash:nth-child(3) { height: 5px;  animation-delay: 0.3s;  opacity: 0.4; }
+
+@keyframes dashPulse {
+  0%, 100% { opacity: 0.2; }
+  50%       { opacity: 1;   }
 }
 
 </style>
 </head>
-
 <body>
 
-<div id="scroll-banner">
-SCROLL UP ↑
+<!-- TOP PROGRESS BAR -->
+<div id="top-progress"><div id="top-progress-fill"></div></div>
+
+
+
+<!-- CURRENT STAGE BANNER -->
+<div id="stage-banner">
+  <div id="stage-banner-eyebrow">Current Stage</div>
+  <div id="stage-banner-title">Surface Heating</div>
+  <div id="stage-banner-num">01 / 07</div>
 </div>
 
+<!-- PROGRESS PANEL (right side vertical steps) -->
+<div id="progress-panel">
+  <div id="progress-track"></div>
+  <div id="progress-fill"></div>
+
+  <div class="stage-item active" data-stage="0">
+    <div class="stage-label">Surface Heating</div>
+    <div class="stage-dot"></div>
+  </div>
+  <div class="stage-item" data-stage="1">
+    <div class="stage-label">Buoyant Ascent</div>
+    <div class="stage-dot"></div>
+  </div>
+  <div class="stage-item" data-stage="2">
+    <div class="stage-label">Condensation &amp; LCL</div>
+    <div class="stage-dot"></div>
+  </div>
+  <div class="stage-item" data-stage="3">
+    <div class="stage-label">Boundary Forcing</div>
+    <div class="stage-dot"></div>
+  </div>
+  <div class="stage-item" data-stage="4">
+    <div class="stage-label">Dynamical Forcing</div>
+    <div class="stage-dot"></div>
+  </div>
+  <div class="stage-item" data-stage="5">
+    <div class="stage-label">Latent Heat Feedback</div>
+    <div class="stage-dot"></div>
+  </div>
+  <div class="stage-item" data-stage="6">
+    <div class="stage-label">Deep Convection</div>
+    <div class="stage-dot"></div>
+  </div>
+</div>
+
+<!-- SCROLL CUE -->
+<div id="scroll-cue">
+  <div id="scroll-cue-text">Scroll to ascend</div>
+  <div id="scroll-cue-arrow">
+    <div class="scroll-dash"></div>
+    <div class="scroll-dash"></div>
+    <div class="scroll-dash"></div>
+  </div>
+</div>
+
+<!-- SCROLL SPACE -->
 <div id="scroll-space">
 
-<!-- CARD 1 -->
-
-<div
-class="info-card"
-style="
-  right:7vw;
-  bottom:20vh;
-"
->
-
-<div class="label">
-Surface Heating
-</div>
-
-<div class="title">
-Radiation & Boundary Layer
-</div>
-
-<div class="body">
-
-The Sun emits energy mainly as shortwave radiation which reaches the surface. Hence the atmosphere is heated from below.
-
-</div>
-
-<div class="body">
-
-As we move upward, there is less air above us, so atmospheric pressure decreases with height:
-
-</div>
-<code class="eq">
-dp/dz = -ρg; p=pressure, ρ= density, z=vertical height  
-</code>
-
-<div class="body">
-The Troposhpere is mainly heated through surface hence temprature also decreases with heigh. The rate at which temperature decreases with height is called the environmental lapse rate:
-
-</div>
-<code class="eq">
-Γenv = -dT/dz; T= temprature, Γenv= enviornmental lapse rate
-</code>
-
-
-
-</div>
-
-<!-- CARD 2 -->
-
-<div
-class="info-card"
-style="
-  left:5vw;
-  bottom:550vh;
-"
->
-
-<div class="label">
-Buoyant Ascent
-</div>
-
-<div class="title">
-Surface Heating & Upward Motion
-</div>
-
-<div class="body">
-
-Surface heating warms the air near the ground, making it lighter than the surrounding air:
-
-</div>
-
-<code class="eq">
-B ∝ Tparcel - Tenv; B= Buoyancy, Tparcel= Temprature of a single fluid parcel
-</code>
-
-<div class="body">
-
-The warm air starts rising upward.
-
-As the air rises higher, pressure decreases, so the air expands and becomes cooler.
-
-Upward motion is represented by:
-
-</div>
-
-<code class="eq">
-ω = dp/dt , ω &lt; 0
-</code>
-
-<div class="body">
-
-Negative ω means rising air.
-
-</div>
-
-</div>
-
-<!-- CARD 3 -->
-
-<div
-class="info-card"
-style="
-  right:7vw;
-  bottom:1490vh;
-"
->
-
-<div class="label">
-Condensation & LCL
-</div>
-
-<div class="title">
-Adiabatic Cooling & Saturation
-</div>
-
-<div class="body">
-
-As the rising air cools, it can hold less moisture. Relative humidity increases until the air becomes fully saturated at the Lifting Condensation Level (LCL).
-
-Cloud droplets begin to form and latent heat is released.
-
-</div>
-
-<code class="eq">
-c = -ω (dqₛ/dp)
-</code>
-
-<div class="body">
-
-This equation shows that condensation depends on: 
-1. upward motion (ω < 0)
-2. how rapidly saturation humidity changes with height (dqₛ/dp).
-
-As air rises and cools, the maximum moisture the air can hold decreases. Excess water vapour then condenses into cloud droplets.
-
-Total upward motion comes from different processes acting together given by:
-
-</div>
-
-<code class="eq">
-ω = ωBF + ωT + ωτ + ωQ
-</code>
-
-</div>
-
-<!-- CARD 4 -->
-
-<div
-class="info-card"
-style="
-  left:5vw;
-  bottom:2920vh;
-"
->
-
-<div class="label">
-  Boundary & Thermal Forcing
-</div>
-
-<div class="title">
-Surface Heating & Warm Advection
-</div>
-
-<div class="body">
-
-Surface heating is not the same everywhere. Some regions become warmer than others.
-
-Warm air near the surface becomes lighter and starts rising upward. Nearby air flows inward to replace the rising air, creating low-level convergence and convective updrafts:
-
-</div>
-
-<code class="eq">
-ωBF &lt; 0; ω due to boundry forcing
-</code>
-
-<div class="body">
-
-At the same time, winds can transport warm moist air from one region to another. This is called warm air advection.
-
-When warm air moves into a region, the atmospheric column expands vertically and helps generate large-scale upward motion This strengthens regional ascent, cloud growth, and moisture transport:
-
-</div>
-
-<code class="eq">
-ωT &lt; 0; ω due to Temprature advection
-</code>
-
-</div>
-
-<!-- CARD 5 -->
-
-<div
-class="info-card"
-style="
-  right:7vw;
-  bottom:5800vh;
-"
->
-
-<div class="label">
-Dynamical Forcing
-</div>
-
-<div class="title">
-Cyclonic Vorticity & Deep Clouds
-</div>
-
-<div class="body">
-
-Large-scale winds in the atmosphere create Rossby waves, troughs, jet streams, and cyclonic circulation.
-
-These systems spin the air cyclonically and transport higher vorticity into a region. This process is called positive vorticity advection (PVA).
-
-PVA disturbs the atmospheric balance and helps force air to rise upward:
-
-</div>
-
-<code class="eq">
-ωτ &lt; 0; ω due to Vorticity advection
-</code>
-
-<div class="body">
-
-As the air continues to rise, it cools further and more water vapour condenses into cloud droplets.
-
-Condensation becomes stronger, latent heat release increases, and cumulus clouds grow vertically into deeper convective clouds.
-
-</div>
-
-</div>
-
-<!-- CARD 6 -->
-
-<div
-class="info-card"
-style="
-  left:5vw;
-  bottom:6510vh;
-"
->
-
-<div class="label">
-Latent Heat Feedback
-</div>
-
-<div class="title">
-Conditional Instability
-</div>
-
-<div class="body">
-
-As more condensation occurs, latent heat is released into the rising air parcel.
-
-This warms the parcel, making it lighter and less dense than the surrounding environment.
-
-The parcel now rises even faster:
-</div>
-
-<code class="eq">
-ωQ &lt; 0; ω due to diabatic heating
-</code>
-
-<div class="body">
-
-This additional upward motion strengthens condensation and cloud growth even more.
-
-This is called a positive convective feedback, where rising motion and condensation continuously reinforce each other.
-
-</div>
-
-</div>
-
-<!-- CARD 7 -->
-
-<div
-class="info-card"
-style="
-  right:7vw;
-  bottom:7230vh;
-"
->
-
-<div class="label">
-Deep Convection & Rainfall
-</div>
-
-<div class="title">
-LFC, Buoyancy & Precipitation
-</div>
-
-<div class="body">
-
-After clouds begin to form at the LCL, condensation releases latent heat into the rising air parcel.
-
-This added heat slows down the cooling of the parcel, so it stays warmer than the surrounding atmosphere.
-
-</div>
-
-<code class="eq">
-B ∝ Tparcel − Tenv &gt; 0
-</code>
-
-<div class="body">
-
-Since the parcel is now warmer and lighter than the surrounding air, buoyancy becomes positive again and the air rises more rapidly.
-
-Above the Level of Free Convection (LFC), the parcel can continue rising on its own without extra lifting.
-
-This leads to deep cloud growth, strong convection, and eventually rainfall formation.
-
-</div>
-
-</div>
-
-</div>
+  <!-- CARD 1 — Surface Heating -->
+  <div class="info-card" style="right:7vw; bottom:20vh;">
+    <div class="card-eyebrow">Stage 01 · Surface Heating</div>
+    <div class="card-title">Radiation &amp; <em>Boundary Layer</em></div>
+    <div class="card-body">
+      The Sun emits energy mainly as shortwave radiation which reaches the surface. Hence the atmosphere is heated from below.
+    </div>
+    <div class="card-body">
+      As we move upward, there is less air above us, so atmospheric pressure decreases with height:
+    </div>
+    <code class="eq">dp/dz = −ρg<br>p = pressure, ρ = density, z = vertical height</code>
+    <div class="card-body">
+      The Troposphere is mainly heated through the surface hence temperature also decreases with height. The rate at which temperature decreases is called the environmental lapse rate:
+    </div>
+    <code class="eq">Γenv = −dT/dz<br>T = temperature, Γenv = environmental lapse rate</code>
+  </div>
+
+  <!-- CARD 2 — Buoyant Ascent -->
+  <div class="info-card" style="left:5vw; bottom:550vh;">
+    <div class="card-eyebrow">Stage 02 · Buoyant Ascent</div>
+    <div class="card-title">Surface Heating &amp; <em>Upward Motion</em></div>
+    <div class="card-body">
+      Surface heating warms the air near the ground, making it lighter than the surrounding air:
+    </div>
+    <code class="eq">B ∝ T<sub>parcel</sub> − T<sub>env</sub><br>B = Buoyancy, T<sub>parcel</sub> = temperature of a fluid parcel</code>
+    <div class="card-body">
+      The warm air starts rising. As it rises higher, pressure decreases, so the air expands and cools. Upward motion is represented by:
+    </div>
+    <code class="eq">ω = dp/dt,  ω &lt; 0</code>
+    <div class="card-body">Negative ω means rising air.</div>
+  </div>
+
+  <!-- CARD 3 — Condensation -->
+  <div class="info-card" style="right:7vw; bottom:1490vh;">
+    <div class="card-eyebrow">Stage 03 · Condensation &amp; LCL</div>
+    <div class="card-title">Adiabatic Cooling &amp; <em>Saturation</em></div>
+    <div class="card-body">
+      As the rising air cools, it can hold less moisture. Relative humidity increases until the air becomes fully saturated at the Lifting Condensation Level (LCL). Cloud droplets begin to form and latent heat is released.
+    </div>
+    <code class="eq">c = −ω (dq<sub>s</sub>/dp)</code>
+    <div class="card-body">
+      Condensation depends on: (1) upward motion (ω &lt; 0) and (2) how rapidly saturation humidity changes with height. Total upward motion comes from different processes:
+    </div>
+    <code class="eq">ω = ω<sub>BF</sub> + ω<sub>T</sub> + ω<sub>τ</sub> + ω<sub>Q</sub></code>
+  </div>
+
+  <!-- CARD 4 — Boundary Forcing -->
+  <div class="info-card" style="left:5vw; bottom:2920vh;">
+    <div class="card-eyebrow">Stage 04 · Boundary &amp; Thermal Forcing</div>
+    <div class="card-title">Surface Heating &amp; <em>Warm Advection</em></div>
+    <div class="card-body">
+      Surface heating is not uniform. Some regions become warmer, creating low-level convergence and convective updrafts:
+    </div>
+    <code class="eq">ω<sub>BF</sub> &lt; 0 · ω due to boundary forcing</code>
+    <div class="card-body">
+      Winds also transport warm moist air between regions — warm air advection. When warm air enters a region, the atmospheric column expands vertically, generating large-scale upward motion:
+    </div>
+    <code class="eq">ω<sub>T</sub> &lt; 0 · ω due to temperature advection</code>
+  </div>
+
+  <!-- CARD 5 — Dynamical Forcing -->
+  <div class="info-card" style="right:7vw; bottom:5800vh;">
+    <div class="card-eyebrow">Stage 05 · Dynamical Forcing</div>
+    <div class="card-title">Cyclonic Vorticity &amp; <em>Deep Clouds</em></div>
+    <div class="card-body">
+      Large-scale winds create Rossby waves, troughs, jet streams, and cyclonic circulation. These systems advect higher vorticity into a region — positive vorticity advection (PVA) — disturbing atmospheric balance and forcing air to rise:
+    </div>
+    <code class="eq">ω<sub>τ</sub> &lt; 0 · ω due to vorticity advection</code>
+    <div class="card-body">
+      As air continues rising, it cools further and more vapour condenses. Latent heat release increases and cumulus clouds grow into deeper convective clouds.
+    </div>
+  </div>
+
+  <!-- CARD 6 — Latent Heat -->
+  <div class="info-card" style="left:5vw; bottom:6510vh;">
+    <div class="card-eyebrow">Stage 06 · Latent Heat Feedback</div>
+    <div class="card-title">Conditional <em>Instability</em></div>
+    <div class="card-body">
+      As condensation occurs, latent heat is released into the rising parcel. This warms the parcel, making it lighter and less dense than the surrounding environment. The parcel now rises even faster:
+    </div>
+    <code class="eq">ω<sub>Q</sub> &lt; 0 · ω due to diabatic heating</code>
+    <div class="card-body">
+      This additional upward motion strengthens condensation and cloud growth — a positive convective feedback where rising motion and condensation continuously reinforce each other.
+    </div>
+  </div>
+
+  <!-- CARD 7 — Deep Convection -->
+  <div class="info-card" style="right:7vw; bottom:7230vh;">
+    <div class="card-eyebrow">Stage 07 · Deep Convection &amp; Rainfall</div>
+    <div class="card-title">LFC, Buoyancy &amp; <em>Precipitation</em></div>
+    <div class="card-body">
+      After clouds form at the LCL, latent heat release slows the cooling of the parcel — it stays warmer than the surrounding atmosphere:
+    </div>
+    <code class="eq">B ∝ T<sub>parcel</sub> − T<sub>env</sub> &gt; 0</code>
+    <div class="card-body">
+      Since the parcel is warmer and lighter, buoyancy becomes positive and air rises more rapidly. Above the Level of Free Convection (LFC), the parcel rises freely without extra lifting — leading to deep cloud growth, strong convection, and rainfall formation.
+    </div>
+  </div>
+
+</div><!-- /scroll-space -->
 
 <script>
+// ── PROGRESS SYSTEM ────────────────────────────────────────
+// scroll = 1 at bottom (start), 0 at top (end)
+// Card positions (scroll value when card is centred on screen):
+const STAGES = [
+  { label: 'Surface Heating',       scroll: 1.00 },
+  { label: 'Buoyant Ascent',        scroll: 0.93 },
+  { label: 'Condensation & LCL',    scroll: 0.81 },
+  { label: 'Boundary Forcing',      scroll: 0.64 },
+  { label: 'Dynamical Forcing',     scroll: 0.28 },
+  { label: 'Latent Heat Feedback',  scroll: 0.19 },
+  { label: 'Deep Convection',       scroll: 0.10 },
+];
 
+const stageItems   = document.querySelectorAll('.stage-item');
+const progressFill = document.getElementById('progress-fill');
+const topFill      = document.getElementById('top-progress-fill');
+const bannerTitle  = document.getElementById('stage-banner-title');
+const bannerNum    = document.getElementById('stage-banner-num');
+const scrollCue    = document.getElementById('scroll-cue');
+
+function getCurrentScroll() {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  return maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 1;
+}
+
+function getCurrentStageIndex(scroll) {
+  // Find which stage bracket we're in
+  for (let i = 0; i < STAGES.length - 1; i++) {
+    const curr = STAGES[i].scroll;
+    const next = STAGES[i + 1].scroll;
+    if (scroll <= curr && scroll >= next) return i;
+  }
+  if (scroll < STAGES[STAGES.length - 1].scroll) return STAGES.length - 1;
+  return 0;
+}
+
+function updateProgress() {
+  const scroll     = getCurrentScroll();
+  const progress   = 1 - scroll;   // 0 at bottom, 1 at top
+  const stageIdx   = getCurrentStageIndex(scroll);
+
+  // Top bar
+  topFill.style.width = (progress * 100).toFixed(1) + '%';
+
+  // Vertical fill
+  progressFill.style.height = (progress * 100).toFixed(1) + '%';
+
+  // Stage dots
+  stageItems.forEach((el, i) => {
+    el.classList.remove('active', 'done');
+    if (i === stageIdx) el.classList.add('active');
+    else if (i < stageIdx) el.classList.add('done');
+  });
+
+  // Banner
+  const s = STAGES[stageIdx];
+  bannerTitle.textContent = s.label;
+  bannerNum.textContent   = String(stageIdx + 1).padStart(2, '0') + ' / 07';
+
+  // Scroll cue — hide once significantly scrolled
+  scrollCue.style.opacity = scroll > 0.96 ? '1' : '0';
+}
+
+window.addEventListener('scroll', updateProgress, { passive: true });
+updateProgress();
+</script>
+
+<script>
+// ── P5.JS VISUALISATION ──────────────────────────────────────
 new p5(function(p){
 
 let scroll = 1;
-
-const ATM_HEIGHT = 13;
-
+const ATM_HEIGHT    = 13;
 const ATM_VISUAL_HEIGHT = 1.8;
-
-const MOUNTAIN_HEIGHT = 1.0;
-
-const PX_PER_KM = 60;
-
-const MAX_KM = 11;
-
+const MOUNTAIN_HEIGHT   = 1.0;
+const PX_PER_KM     = 60;
+const MAX_KM        = 11;
 let particles = [];
 
 p.setup = function(){
-
-  p.createCanvas(
-    window.innerWidth,
-    window.innerHeight
-  );
-
-  for(let i=0;i<240;i++){
-
+  p.createCanvas(window.innerWidth, window.innerHeight);
+  for(let i = 0; i < 240; i++){
     particles.push({
-
-      x:p.random(
-        p.width*0.08,
-        p.width*0.75
-      ),
-
-      y:p.random(
-        p.height*0.88,
-        p.height*0.96
-      ),
-
-      vx:p.random(-0.4,0.4),
-
-      vy:p.random(-1.2,-0.2),
-
-      r:p.random(2,4)
+      x:  p.random(p.width * 0.08, p.width * 0.75),
+      y:  p.random(p.height * 0.88, p.height * 0.96),
+      vx: p.random(-0.4, 0.4),
+      vy: p.random(-1.2, -0.2),
+      r:  p.random(2, 4)
     });
   }
-
-  /* Scroll to bottom immediately (no flash) */
-
   window.scrollTo(0, document.body.scrollHeight);
-
 };
 
 p.draw = function(){
-
-  const maxScroll =
-    document.documentElement.scrollHeight
-    - window.innerHeight;
-
-  scroll = maxScroll > 0
-    ? p.constrain(window.scrollY / maxScroll, 0, 1)
-    : 1;
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  scroll = maxScroll > 0 ? p.constrain(window.scrollY / maxScroll, 0, 1) : 1;
 
   drawSky();
   drawShortwave();
-
   drawGround();
-
   drawScale();
-
   drawParticles();
-
   drawClouds();
-
   drawVorticity();
-
   drawRain();
 };
-/* HEIGHT TO SCREEN POSITION */
-/* ATMOSPHERIC HEIGHT TO SCREEN */
-
-/* ATMOSPHERIC HEIGHT TO SCREEN */
 
 function kmToY(km){
-
-  /* groundY - km * PX_PER_KM (scroll-independent; camera is fixed) */
-
   return p.height * 0.95 - km * PX_PER_KM;
 }
-/* SKY */
 
 function drawSky(){
-
-  for(let y=0;y<p.height;y++){
-
-    const darkness =
-      p.map(scroll,1,0,0,1);
-
-    const r =
-      p.lerp(120,5,darkness);
-
-    const g =
-      p.lerp(180,10,darkness);
-
-    const b =
-      p.lerp(255,25,darkness);
-
-    p.stroke(r,g,b);
-
-    p.line(0,y,p.width,y);
+  for(let y = 0; y < p.height; y++){
+    const darkness = p.map(scroll, 1, 0, 0, 1);
+    const r = p.lerp(120, 5,  darkness);
+    const g = p.lerp(180, 10, darkness);
+    const b = p.lerp(255, 25, darkness);
+    p.stroke(r, g, b);
+    p.line(0, y, p.width, y);
   }
 }
-
-/* SHORTWAVE RADIATION */
 
 function drawShortwave(){
-
-  /* ONLY EARLY STAGE */
-
   if(scroll < 0.95) return;
-
-  const alpha =
-    p.map(
-      scroll,
-      1,
-      0.82,
-      220,
-      0
-    );
-
+  const alpha = p.map(scroll, 1, 0.82, 220, 0);
   p.strokeWeight(2.5);
-
-  for(let i=0;i<8;i++){
-
-    const x1 =
-  -100 + i*120;
-
-    const y1 =
-      p.height*0.45;
-
-    const x2 =
-      140 + i*120;
-
-    const y2 =
-      p.height*0.90;
-
-    p.stroke(
-      255,
-      220,
-      90,
-      alpha
-    );
-
-    p.line(
-      x1,
-      y1,
-      x2,
-      y2
-    );
-
-    /* ARROW HEAD */
-
-    p.line(
-      x2,
-      y2,
-      x2 - 10,
-      y2 - 4
-    );
-
-    p.line(
-      x2,
-      y2,
-      x2 - 2,
-      y2 - 9
-    );
+  for(let i = 0; i < 8; i++){
+    const x1 = -100 + i * 120;
+    const y1 = p.height * 0.45;
+    const x2 = 140 + i * 120;
+    const y2 = p.height * 0.90;
+    p.stroke(255, 220, 90, alpha);
+    p.line(x1, y1, x2, y2);
+    p.line(x2, y2, x2 - 10, y2 - 4);
+    p.line(x2, y2, x2 - 2,  y2 - 9);
   }
-
-  /* LABEL */
-
   p.noStroke();
-
-  p.fill(
-    255,
-    230,
-    120,
-    alpha
-  );
-
+  p.fill(255, 230, 120, alpha);
   p.textSize(15);
-
-  p.textFont('IBM Plex Mono');
-
-  p.textAlign(
-    p.LEFT,
-    p.CENTER
-  );
-
-  p.text(
-    'Incoming Shortwave Radiation',
-    p.width*0.15,
-    p.height*0.40
-  );
+  p.textFont('DM Mono');
+  p.textAlign(p.LEFT, p.CENTER);
+  p.text('Incoming Shortwave Radiation', p.width * 0.15, p.height * 0.40);
 }
-
-/* GROUND */
 
 function drawGround(){
-
-  const horizon =
-    p.height * 0.95;
-
-  const offset =
-    p.map(
-      scroll,
-      1,
-      0,
-      0,
-      p.height * 0.35
-    );
-
-  const groundY =
-    horizon + offset;
-
-  /* GROUND BASE */
+  const horizon = p.height * 0.95;
+  const offset  = p.map(scroll, 1, 0, 0, p.height * 0.35);
+  const groundY = horizon + offset;
 
   p.noStroke();
-
-  p.fill(110,95,70);
-
+  p.fill(110, 95, 70);
   p.beginShape();
-
   p.vertex(0, groundY);
-
-  /* UNEVEN LAND */
-
-  for(let x=0; x<=p.width; x+=40){
-
-    const noiseY =
-      p.noise(x*0.003) * 35;
-
-    p.vertex(
-      x,
-      groundY - noiseY
-    );
+  for(let x = 0; x <= p.width; x += 40){
+    const noiseY = p.noise(x * 0.003) * 35;
+    p.vertex(x, groundY - noiseY);
   }
-
-  p.vertex(p.width,p.height);
-
-  p.vertex(0,p.height);
-
+  p.vertex(p.width, p.height);
+  p.vertex(0, p.height);
   p.endShape(p.CLOSE);
-
-  /* MAIN MOUNTAIN - height exactly 1.0 km on scale (60px) */
 
   const mountainHeightPx = MOUNTAIN_HEIGHT * PX_PER_KM;
-
-  p.fill(145,135,115);
-
+  p.fill(145, 135, 115);
   p.beginShape();
-
-  p.vertex(0,groundY);
-
-  p.vertex(
-    p.width*0.06,
-    groundY - mountainHeightPx*0.25
-  );
-
-  p.vertex(
-    p.width*0.11,
-    groundY - mountainHeightPx*0.65
-  );
-
-  p.vertex(
-    p.width*0.16,
-    groundY - mountainHeightPx
-  );
-
-  p.vertex(
-    p.width*0.20,
-    groundY - mountainHeightPx*0.72
-  );
-
-  p.vertex(
-    p.width*0.25,
-    groundY - mountainHeightPx*0.42
-  );
-
-  p.vertex(
-    p.width*0.30,
-    groundY
-  );
-
+  p.vertex(0, groundY);
+  p.vertex(p.width*0.06,  groundY - mountainHeightPx*0.25);
+  p.vertex(p.width*0.11,  groundY - mountainHeightPx*0.65);
+  p.vertex(p.width*0.16,  groundY - mountainHeightPx);
+  p.vertex(p.width*0.20,  groundY - mountainHeightPx*0.72);
+  p.vertex(p.width*0.25,  groundY - mountainHeightPx*0.42);
+  p.vertex(p.width*0.30,  groundY);
   p.endShape(p.CLOSE);
 
-  /* MOUNTAIN 1 KM LABEL (visible near scroll start) */
-
   if(scroll > 0.84){
-
-    const labelAlpha =
-      p.map(scroll, 0.84, 1.0, 0, 200);
-
+    const labelAlpha = p.map(scroll, 0.84, 1.0, 0, 200);
     const peakX = p.width * 0.16;
-
     const peakY = groundY - mountainHeightPx;
-
-    /* Bracket line */
-
-    p.stroke(255,255,255, labelAlpha * 0.55);
-
+    p.stroke(255, 255, 255, labelAlpha * 0.55);
     p.strokeWeight(1);
-
     p.line(peakX - 18, groundY, peakX - 18, peakY);
-
-    p.line(peakX - 22, groundY,   peakX - 14, groundY);
-
-    p.line(peakX - 22, peakY,     peakX - 14, peakY);
-
-    /* Label */
-
+    p.line(peakX - 22, groundY, peakX - 14, groundY);
+    p.line(peakX - 22, peakY,   peakX - 14, peakY);
     p.noStroke();
-
-    p.fill(255,255,255, labelAlpha);
-
-    p.textFont('IBM Plex Mono');
-
+    p.fill(255, 255, 255, labelAlpha);
+    p.textFont('DM Mono');
     p.textSize(10);
-
     p.textAlign(p.RIGHT, p.CENTER);
-
-    p.text(
-      '1 km',
-      peakX - 24,
-      (groundY + peakY) / 2
-    );
+    p.text('1 km', peakX - 24, (groundY + peakY) / 2);
   }
 
-  /* SMALL HILLS */
-
-  p.fill(125,115,95);
-
-  for(let i=0;i<6;i++){
-
-    const hx =
-      i * p.width*0.22;
-
-    const hw =
-      p.width*0.22;
-
-    const hh =
-      35 + 15*Math.sin(i*1.7);
-
-    p.arc(
-      hx,
-      groundY,
-      hw,
-      hh,
-      p.PI,
-      0
-    );
+  p.fill(125, 115, 95);
+  for(let i = 0; i < 6; i++){
+    const hx = i * p.width * 0.22;
+    const hw = p.width * 0.22;
+    const hh = 35 + 15 * Math.sin(i * 1.7);
+    p.arc(hx, groundY, hw, hh, p.PI, 0);
   }
 
-  /* TREES — 0.02 m height
-     At 60 px/km this is 0.0012 px — sub-pixel at atmospheric scale.
-     Drawn as 3 px stubs for minimum visibility. */
-
-  for(let i=0;i<18;i++){
-
-    const tx =
-    i * (p.width/18)
-    + 15*Math.sin(i*3.2);
-
-    const ty =
-      groundY
-      - p.noise(i*0.3)*12;
-
-    /* Tiny trunk */
-
-    p.fill(70,45,30);
-
+  for(let i = 0; i < 18; i++){
+    const tx = i * (p.width / 18) + 15 * Math.sin(i * 3.2);
+    const ty = groundY - p.noise(i * 0.3) * 12;
+    p.fill(70, 45, 30);
     p.rect(tx, ty - 2, 2, 2);
-
-    /* Tiny canopy */
-
-    p.fill(40,110,55);
-
-    p.triangle(
-      tx - 2, ty - 1,
-      tx + 2, ty - 1,
-      tx,     ty - 4
-    );
+    p.fill(40, 110, 55);
+    p.triangle(tx - 2, ty - 1, tx + 2, ty - 1, tx, ty - 4);
   }
-
-  /* TREE SCALE LABEL (visible near scroll start) */
 
   if(scroll > 0.88){
-
     const tAlpha = p.map(scroll, 0.88, 1.0, 0, 160);
-
     p.noStroke();
-
     p.fill(180, 220, 180, tAlpha);
-
-    p.textFont('IBM Plex Mono');
-
+    p.textFont('DM Mono');
     p.textSize(9);
-
     p.textAlign(p.LEFT, p.CENTER);
-
-    p.text(
-      'trees ≈ 0.02 m',
-      p.width * 0.55,
-      groundY - 10
-    );
+    p.text('trees ≈ 0.02 m', p.width * 0.55, groundY - 10);
   }
 }
-
-/* FIXED RHS ALTITUDE RULER */
 
 function drawScale(){
-
-  const currentHeight =
-    (1 - scroll) * MAX_KM;
-
-  /* Scale uses the SAME coordinate system as kmToY:
-     groundY = p.height * 0.95, 1 km = PX_PER_KM px */
-
-  const gY = p.height * 0.95;
-
-  function sY(km){
-    return gY - km * PX_PER_KM;
-  }
-
+  const currentHeight = (1 - scroll) * MAX_KM;
+  const gY   = p.height * 0.95;
+  const sY   = km => gY - km * PX_PER_KM;
   const scaleX = p.width - 62;
 
-  const y0  = sY(0);
-  const y4  = sY(4);
-  const y8  = sY(8);
-  const y11 = sY(11);
-
-  /* ── VERTICAL BAR ─────────────────────── */
-
-  /* Solid section: 0–4 km */
-
-  p.stroke(255,255,255,90);
+  /* Vertical bar */
+  p.stroke(255, 255, 255, 90);
   p.strokeWeight(1.5);
   p.drawingContext.setLineDash([]);
-  p.line(scaleX, y0, scaleX, y4);
+  p.line(scaleX, sY(0), scaleX, sY(4));
 
-  /* Dotted break: 4–8 km (conceptual skip) */
-
-  p.stroke(255,255,255,35);
-  p.drawingContext.setLineDash([3,6]);
-  p.line(scaleX, y4, scaleX, y8);
+  p.stroke(255, 255, 255, 35);
+  p.drawingContext.setLineDash([3, 6]);
+  p.line(scaleX, sY(4), scaleX, sY(8));
   p.drawingContext.setLineDash([]);
 
-  /* Solid section: 8–11 km */
-
-  p.stroke(255,255,255,90);
-  p.line(scaleX, y8, scaleX, y11);
-
-  /* Break ellipsis label */
+  p.stroke(255, 255, 255, 90);
+  p.line(scaleX, sY(8), scaleX, sY(11));
 
   p.noStroke();
-  p.fill(255,255,255,60);
-  p.textFont('IBM Plex Mono');
+  p.fill(255, 255, 255, 60);
+  p.textFont('DM Mono');
   p.textSize(10);
   p.textAlign(p.LEFT, p.CENTER);
-  p.text('· · ·', scaleX + 10, (y4+y8)/2);
+  p.text('· · ·', scaleX + 10, (sY(4) + sY(8)) / 2);
 
-  /* ── TICK MARKS & LABELS ──────────────── */
-
-  /* Show all marks 0–4 and 8–11; skip 5,6,7 */
-
-  const marks = [0,1,2,3,4,8,9,10,11];
-
+  const marks = [0, 1, 2, 3, 4, 8, 9, 10, 11];
   for(const km of marks){
-
     const y = sY(km);
-
     if(y < 0 || y > p.height) continue;
-
-    /* Tick */
-
-    p.stroke(255,255,255, km===0 ? 160 : 120);
-    p.strokeWeight(km===0 ? 1.5 : 1);
-    p.line(scaleX-6, y, scaleX, y);
-
-    /* Label */
-
+    p.stroke(255, 255, 255, km === 0 ? 160 : 120);
+    p.strokeWeight(km === 0 ? 1.5 : 1);
+    p.line(scaleX - 6, y, scaleX, y);
     p.noStroke();
-    p.fill(255,255,255, km===0 ? 180 : 130);
-    p.textFont('IBM Plex Mono');
+    p.fill(255, 255, 255, km === 0 ? 180 : 130);
+    p.textFont('DM Mono');
     p.textSize(9);
     p.textAlign(p.LEFT, p.CENTER);
-    p.text(km + ' km', scaleX+8, y);
+    p.text(km + ' km', scaleX + 8, y);
   }
 
-  /* ── CURRENT HEIGHT INDICATOR ─────────── */
-
-  const indicatorY = sY(
-    p.constrain(currentHeight, 0, MAX_KM)
-  );
-
-  /* Horizontal dashed line across canvas */
-
-  p.stroke(91,200,245,80);
+  /* Current height indicator */
+  const indicatorY = sY(p.constrain(currentHeight, 0, MAX_KM));
+  p.stroke(91, 200, 245, 80);
   p.strokeWeight(1);
-  p.drawingContext.setLineDash([5,6]);
-  p.line(0, indicatorY, scaleX-8, indicatorY);
+  p.drawingContext.setLineDash([5, 6]);
+  p.line(0, indicatorY, scaleX - 8, indicatorY);
   p.drawingContext.setLineDash([]);
 
-  /* Triangle pointer on ruler */
-
   p.noStroke();
-  p.fill(91,200,245,235);
-  p.triangle(
-    scaleX-3, indicatorY,
-    scaleX-13, indicatorY-5,
-    scaleX-13, indicatorY+5
-  );
+  p.fill(91, 200, 245, 235);
+  p.triangle(scaleX - 3, indicatorY, scaleX - 13, indicatorY - 5, scaleX - 13, indicatorY + 5);
 
-  /* Height readout (above the indicator line) */
-
-  p.fill(91,200,245,255);
-  p.textFont('IBM Plex Mono');
+  p.fill(91, 200, 245, 255);
+  p.textFont('DM Mono');
   p.textSize(13);
   p.textAlign(p.RIGHT, p.CENTER);
-  p.text(
-    currentHeight.toFixed(1) + ' km',
-    scaleX - 15,
-    indicatorY - 15
-  );
-
-  /* ── 4–8 KM GAP OVERLAY ───────────────── */
+  p.text(currentHeight.toFixed(1) + ' km', scaleX - 15, indicatorY - 15);
 
   if(currentHeight > 4.2 && currentHeight < 7.8){
-
     let a;
-
-    if(currentHeight < 5.0){
-      a = p.map(currentHeight, 4.2, 5.0, 0, 170);
-    } else if(currentHeight > 7.0){
-      a = p.map(currentHeight, 7.0, 7.8, 170, 0);
-    } else {
-      a = 170;
-    }
-
+    if(currentHeight < 5.0)      a = p.map(currentHeight, 4.2, 5.0, 0, 170);
+    else if(currentHeight > 7.0) a = p.map(currentHeight, 7.0, 7.8, 170, 0);
+    else                         a = 170;
     p.noStroke();
-    p.fill(91,200,245, a);
-    p.textFont('IBM Plex Mono');
+    p.fill(91, 200, 245, a);
+    p.textFont('DM Mono');
     p.textSize(13);
     p.textAlign(p.CENTER, p.CENTER);
-    p.text(
-      '4 – 8 km  ·  Upper Tropospheric Dynamics',
-      p.width * 0.42,
-      p.height * 0.47
-    );
-
-    p.fill(200,225,255, a * 0.65);
+    p.text('4 – 8 km  ·  Upper Tropospheric Dynamics', p.width * 0.42, p.height * 0.47);
+    p.fill(200, 225, 255, a * 0.65);
     p.textSize(11);
-    p.text(
-      'Transition zone — cloud development continues',
-      p.width * 0.42,
-      p.height * 0.47 + 22
-    );
+    p.text('Transition zone — cloud development continues', p.width * 0.42, p.height * 0.47 + 22);
   }
 }
-
-
-/* PARTICLES */
 
 function drawParticles(){
-
   p.noStroke();
-
   for(let pt of particles){
-
     let lift = -0.3;
-
-    if(pt.x < p.width*0.28){
-
-      lift = -2.2;
-    }
-
-    pt.y += pt.vy + lift*0.12;
-
+    if(pt.x < p.width * 0.28) lift = -2.2;
+    pt.y += pt.vy + lift * 0.12;
     pt.x += pt.vx;
-
-    /* CLOUD BASE HEIGHT */
-
-const cloudBase =
-  p.height * 0.30;
-
-/* RESET AFTER REACHING CLOUDS */
-
-  if(pt.y < cloudBase){
-
-    pt.y = p.random(
-      p.height*0.88,
-      p.height*0.96
-    );
-
-    pt.x = p.random(
-      p.width*0.08,
-      p.width*0.75
-    );
-  }
-
-    p.fill(255,255,255,120);
-
-    p.circle(
-      pt.x,
-      pt.y,
-      pt.r
-    );
+    const cloudBase = p.height * 0.30;
+    if(pt.y < cloudBase){
+      pt.y = p.random(p.height * 0.88, p.height * 0.96);
+      pt.x = p.random(p.width * 0.08, p.width * 0.75);
+    }
+    p.fill(255, 255, 255, 120);
+    p.circle(pt.x, pt.y, pt.r);
   }
 }
-
-/* CYCLONIC VORTICITY COLUMN */
 
 function drawVorticity(){
-
-  const currentHeight =
-  (1 - scroll) * MAX_KM;
-
-  if(
-    currentHeight < 7.5 ||
-    currentHeight > 9.2
-  ) return;
-
+  const currentHeight = (1 - scroll) * MAX_KM;
+  if(currentHeight < 7.5 || currentHeight > 9.2) return;
   const cx = p.width * 0.52;
-
   const cy = p.height * 0.58;
-
-  /* LOW PRESSURE CENTER */
-
   p.noStroke();
-
-  p.fill(
-    220,
-    40,
-    40,
-    230
-  );
-
-  p.circle(
-    cx,
-    cy,
-    70
-  );
-
+  p.fill(220, 40, 40, 230);
+  p.circle(cx, cy, 70);
   p.fill(255);
-
-  p.textAlign(p.CENTER,p.CENTER);
-
-  p.textFont('IBM Plex Mono');
-
+  p.textAlign(p.CENTER, p.CENTER);
+  p.textFont('DM Mono');
   p.textSize(34);
-
-  p.text(
-    'L',
-    cx,
-    cy+2
-  );
-
-  /* CYCLONIC SPIRAL */
-
+  p.text('L', cx, cy + 2);
   p.noFill();
-
-  for(let i=0;i<7;i++){
-
-    const y =
-      cy - 30 - i*34;
-
-    const w =
-      70 + i*28;
-
-    const h =
-      18 + i*6;
-
-    p.stroke(
-      255,
-      70,
-      70,
-      230 - i*18
-    );
-
+  for(let i = 0; i < 7; i++){
+    const y = cy - 30 - i * 34;
+    const w = 70 + i * 28;
+    const h = 18 + i * 6;
+    p.stroke(255, 70, 70, 230 - i * 18);
     p.strokeWeight(4);
-
-    p.arc(
-
-      cx,
-
-      y,
-
-      w,
-
-      h,
-
-      p.PI*0.15,
-
-      p.PI*1.85
-    );
-
-    /* ARROW HEAD */
-
-    const ax =
-      cx + w/2 - 8;
-
-    const ay =
-      y;
-
-    p.line(
-      ax,
-      ay,
-      ax-12,
-      ay-7
-    );
-
-    p.line(
-      ax,
-      ay,
-      ax-12,
-      ay+7
-    );
+    p.arc(cx, y, w, h, p.PI * 0.15, p.PI * 1.85);
+    const ax = cx + w / 2 - 8;
+    const ay = y;
+    p.line(ax, ay, ax - 12, ay - 7);
+    p.line(ax, ay, ax - 12, ay + 7);
   }
-
-  /* UPWARD MOTION */
-
-  p.stroke(
-    255,
-    180,
-    60,
-    220
-  );
-
+  p.stroke(255, 180, 60, 220);
   p.strokeWeight(5);
-
-  p.line(
-    cx + 95,
-    cy + 40,
-    cx + 170,
-    cy - 150
-  );
-
-  /* ARROW HEAD */
-
-  p.line(
-    cx + 170,
-    cy - 150,
-    cx + 152,
-    cy - 136
-  );
-
-  p.line(
-    cx + 170,
-    cy - 150,
-    cx + 174,
-    cy - 126
-  );
-
-  /* LABEL */
-
+  p.line(cx + 95, cy + 40, cx + 170, cy - 150);
+  p.line(cx + 170, cy - 150, cx + 152, cy - 136);
+  p.line(cx + 170, cy - 150, cx + 174, cy - 126);
   p.noStroke();
-
-  p.fill(
-    255,
-    120,
-    120,
-    230
-  );
-
+  p.fill(255, 120, 120, 230);
   p.textSize(18);
-
-  p.text(
-    'Cyclonic Vorticity',
-    cx,
-    cy - 310
-  );
-
-  p.fill(
-    255,
-    190,
-    80,
-    220
-  );
-
+  p.text('Cyclonic Vorticity', cx, cy - 310);
+  p.fill(255, 190, 80, 220);
   p.textSize(16);
-
-  p.text(
-    'Rising Air',
-    cx + 185,
-    cy - 170 
-  );
+  p.text('Rising Air', cx + 185, cy - 170);
 }
+
 function drawSingleCloud(x, y, s){
-
-    p.noStroke();
-
-    /* FLAT BASE */
-
-    p.fill(220);
-
-    p.ellipse(
-      x,
-      y + 45*s,
-      360*s,
-      55*s
-    );
-
-    /* LOWER CLOUD */
-
-    p.fill(245);
-
-    p.circle(x - 120*s, y + 10*s, 90*s);
-
-    p.circle(x - 60*s, y, 120*s);
-
-    p.circle(x + 20*s, y - 10*s, 140*s);
-
-    p.circle(x + 110*s, y + 5*s, 100*s);
-
-    /* MID TOWERS */
-
-    p.fill(255);
-
-    p.circle(x - 70*s, y - 70*s, 120*s);
-
-    p.circle(x + 20*s, y - 90*s, 150*s);
-
-    p.circle(x + 100*s, y - 60*s, 110*s);
-
-    /* TOPS */
-
-    p.circle(x - 10*s, y - 150*s, 120*s);
-
-    p.circle(x + 80*s, y - 140*s, 100*s);
-
-    /* SIDE PUFFS */
-
-    p.fill(240);
-
-    p.circle(x - 170*s, y + 20*s, 70*s);
-
-    p.circle(x + 170*s, y + 25*s, 75*s);
-  }
+  p.noStroke();
+  p.fill(220);
+  p.ellipse(x, y + 45*s, 360*s, 55*s);
+  p.fill(245);
+  p.circle(x - 120*s, y + 10*s, 90*s);
+  p.circle(x - 60*s,  y,        120*s);
+  p.circle(x + 20*s,  y - 10*s, 140*s);
+  p.circle(x + 110*s, y + 5*s,  100*s);
+  p.fill(255);
+  p.circle(x - 70*s, y - 70*s,  120*s);
+  p.circle(x + 20*s, y - 90*s,  150*s);
+  p.circle(x + 100*s, y - 60*s, 110*s);
+  p.circle(x - 10*s, y - 150*s, 120*s);
+  p.circle(x + 80*s, y - 140*s, 100*s);
+  p.fill(240);
+  p.circle(x - 170*s, y + 20*s, 70*s);
+  p.circle(x + 170*s, y + 25*s, 75*s);
+}
 
 function drawClouds(){
-
-  const currentHeight =
-    (1 - scroll) * MAX_KM;
-
-  /* CLOUDS FORM AT 2 KM */
-
+  const currentHeight = (1 - scroll) * MAX_KM;
   if(currentHeight < 1.8) return;
-
-  /* CLOUD BASE */
-
-  const cloudHeight =
-  p.map(
-    currentHeight,
-    2,
-    8,
-    2,
-    8,
-    true
-  );
-
-  const baseY =
-    kmToY(cloudHeight);
-
-  /* CLOUD GROWTH ONLY TILL 8 KM */
-
-  const cappedHeight =
-    p.constrain(
-      currentHeight,
-      2,
-      8
-    );
-
-  const t =
-    (cappedHeight - 2) / 6;
-
-  /* CLOUD GROWTH — cap so top stays ≥ 40px from screen top */
-
-  const rawGrowth =
-    0.22 +
-    Math.pow(t,1.8) * 0.42;
-
-  /* main cloud top = cloudBaseY - 187.5*growth → must be > 40 */
-
-  const maxScreenGrowth =
-    (baseY - 40) / 187.5;
-
-  const growth =
-    p.min(rawGrowth, p.max(0.22, maxScreenGrowth));
-
-  /* CLOUD BASE LOCKED TO SCALE */
-
-  const cloudY =
-    baseY - growth*28;
-
-  /* LEFT CLOUD */
-
-  drawSingleCloud(
-    p.width * 0.18,
-    cloudY,
-    growth * 0.75
-  );
-
-  /* MAIN CLOUD */
-
-  drawSingleCloud(
-    p.width * 0.50,
-    cloudY,
-    growth*1.25
-  );
-
-  /* RIGHT CLOUD */
-
-  drawSingleCloud(
-    p.width * 0.82,
-    cloudY,
-    growth * 1.25
-  );
+  const cloudHeight = p.map(currentHeight, 2, 8, 2, 8, true);
+  const baseY = kmToY(cloudHeight);
+  const cappedHeight = p.constrain(currentHeight, 2, 8);
+  const t = (cappedHeight - 2) / 6;
+  const rawGrowth = 0.22 + Math.pow(t, 1.8) * 0.42;
+  const maxScreenGrowth = (baseY - 40) / 187.5;
+  const growth = p.min(rawGrowth, p.max(0.22, maxScreenGrowth));
+  const cloudY = baseY - growth * 28;
+  drawSingleCloud(p.width * 0.18, cloudY, growth * 0.75);
+  drawSingleCloud(p.width * 0.50, cloudY, growth * 1.25);
+  drawSingleCloud(p.width * 0.82, cloudY, growth * 1.25);
 }
-  function drawRainShaft(
-    cloudX,
-    cloudY,
-    width,
-    count
-  ){
 
-    for(let i=0;i<count;i++){
-
-      /* HORIZONTAL SPREAD */
-
-      const spread =
-        (i/count - 0.5) * width;
-
-      /* TURBULENT DRIFT */
-
-      const drift =
-        Math.sin(
-          i*12.7 +
-          p.frameCount*0.03
-        ) * 18;
-
-      /* DIFFERENT FALL SPEEDS */
-
-      const speed =
-        8 + (i % 7);
-
-      /* FALLING MOTION */
-
-      const y =
-        (
-          p.frameCount*speed +
-          i*37
-        ) % p.height;
-
-      /* ONLY BELOW CLOUD */
-
-      if(y > cloudY){
-
-        const x =
-          cloudX +
-          spread +
-          drift;
-
-        /* VARIABLE OPACITY */
-
-        const alpha =
-          70 +
-          (i % 50);
-
-        /* VARIABLE LENGTH */
-
-        const len =
-          10 +
-          (i % 12);
-
-        p.stroke(
-          170,
-          220,
-          255,
-          alpha
-        );
-
-        p.line(
-          x,
-          y,
-          x + 3,
-          y + len
-        );
-      }
+function drawRainShaft(cloudX, cloudY, width, count){
+  for(let i = 0; i < count; i++){
+    const spread = (i / count - 0.5) * width;
+    const drift  = Math.sin(i * 12.7 + p.frameCount * 0.03) * 18;
+    const speed  = 8 + (i % 7);
+    const y = (p.frameCount * speed + i * 37) % p.height;
+    if(y > cloudY){
+      const x     = cloudX + spread + drift;
+      const alpha = 70 + (i % 50);
+      const len   = 10 + (i % 12);
+      p.stroke(170, 220, 255, alpha);
+      p.line(x, y, x + 3, y + len);
     }
   }
-  /* RAIN */
+}
 
 function drawRain(){
-
-    const currentHeight =
-    (1 - scroll) * MAX_KM;
-
-    if(currentHeight < 5) return;
-
-    drawRainShaft(
-      p.width*0.35,
-      p.height*0.42,
-      280,
-      70
-    );
-
-    drawRainShaft(
-      p.width*0.62,
-      p.height*0.28,
-      220,
-      55
-    );
-
-    drawRainShaft(
-      p.width*0.78,
-      p.height*0.18,
-      180,
-      40
-    );
-
-    drawRainShaft(
-      p.width*0.15,
-      p.height*0.22,
-      200,
-      45
-    );
-  }
-
-
+  const currentHeight = (1 - scroll) * MAX_KM;
+  if(currentHeight < 5) return;
+  drawRainShaft(p.width * 0.35, p.height * 0.42, 280, 70);
+  drawRainShaft(p.width * 0.62, p.height * 0.28, 220, 55);
+  drawRainShaft(p.width * 0.78, p.height * 0.18, 180, 40);
+  drawRainShaft(p.width * 0.15, p.height * 0.22, 200, 45);
+}
 
 });
-
 </script>
-
 </body>
 </html>

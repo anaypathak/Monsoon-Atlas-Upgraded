@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monsoon Atlas | Climate Analytics</title>
+
+    <link rel="stylesheet" href="../src/output.css" />
+    <link rel="icon" type="image/x-icon" href="../public/images/MA_LOGO.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+
+    <style>
+      /* ══ RESET ════════════════════════════════════════ */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --white:      #ffffff;
+        --cream:      #f8f6f1;
+        --warm-gray:  #f0ede6;
+        --light:      #e8e4db;
+        --ink:        #0f0d0a;
+        --ink-70:     #4a4740;
+        --ink-40:     #8c897f;
+        --ink-15:     rgba(15,13,10,0.12);
+        --ink-06:     rgba(15,13,10,0.06);
+        --navy:       #162b55;
+        --blue:       #1a56c4;
+        --blue-light: #e8eef8;
+        --gold:       #b07d2a;
+        --gold-light: #f5edda;
+        --teal:       #0a6b5e;
+        --teal-light: #e0f0ed;
+        --font-d:     'Playfair Display', Georgia, serif;
+        --font-ds:    'DM Serif Display', Georgia, serif;
+        --font-b:     'DM Sans', system-ui, sans-serif;
+      }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        font-family: var(--font-b);
+        background: var(--white);
+        color: var(--ink);
+        overflow-x: hidden;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ══ CONSTRUCTION BANNER ══════════════════════════ */
+      .construction-banner {
+        background: var(--cream);
+        border-bottom: 1px solid var(--ink-15);
+        color: var(--ink-40);
+        padding: 10px 20px;
+        text-align: center;
+        font-family: var(--font-b);
+        font-size: 11px;
+        font-weight: 400;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        position: relative;
+        z-index: 1000;
+      }
+
+      /* ══ NAVBAR GLASS ══════════════════════════════════ */
+      .glass {
+        background: rgba(8,8,9,0.82);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255,255,255,0.1);
+        box-shadow: 0 4px 40px rgba(0,0,0,0.18);
+      }
+
+      /* ══ HERO ══════════════════════════════════════════ */
+      .hero {
+        background: var(--cream);
+        min-height: 100svh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        position: relative;
+        overflow: hidden;
+        border-bottom: 1px solid var(--ink-15);
+      }
+
+      /* Left: text */
+      .hero-left {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 160px 72px 80px 96px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .hero-eyebrow {
+        font-family: var(--font-b);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--blue);
+        margin-bottom: 32px;
+        opacity: 0;
+        animation: fadeUp 0.9s ease 0.2s forwards;
+      }
+
+      .hero-title {
+        font-family: var(--font-d);
+        font-size: clamp(3.5rem, 5.5vw, 6.5rem);
+        font-weight: 700;
+        line-height: 0.96;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+
+      .hero-title .tline {
+        display: block;
+        overflow: hidden;
+      }
+      .hero-title .tline > span {
+        display: block;
+        clip-path: inset(0 0 100% 0);
+        animation: slideUp 1s cubic-bezier(0.22,1,0.36,1) forwards;
+      }
+      .hero-title .tl1 > span { animation-delay: 0.08s; }
+      .hero-title .tl2 > span { animation-delay: 0.22s; font-style: italic; color: var(--gold); }
+      .hero-title .tl3 > span { animation-delay: 0.36s; }
+
+      .hero-divider {
+        width: 48px;
+        height: 1px;
+        background: var(--ink-40);
+        margin: 36px 0;
+        opacity: 0;
+        animation: fadeIn 0.8s ease 0.7s forwards;
+      }
+
+      .hero-sub {
+        font-family: var(--font-b);
+        font-size: 1rem;
+        font-weight: 300;
+        color: var(--ink-70);
+        line-height: 1.85;
+        max-width: 420px;
+        opacity: 0;
+        animation: fadeUp 0.9s ease 0.75s forwards;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 44px;
+        opacity: 0;
+        animation: fadeUp 0.9s ease 0.95s forwards;
+      }
+
+      .btn-dark {
+        padding: 13px 32px;
+        background: var(--ink);
+        color: var(--white);
+        font-family: var(--font-b);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s;
+        border: 1px solid var(--ink);
+      }
+      .btn-dark:hover { background: var(--navy); border-color: var(--navy); transform: translateY(-1px); box-shadow: 0 12px 32px rgba(15,13,10,0.18); }
+
+      .btn-outline {
+        padding: 13px 32px;
+        background: transparent;
+        color: var(--ink);
+        font-family: var(--font-b);
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: 0.07em;
+        text-decoration: none;
+        display: inline-block;
+        border: 1px solid var(--ink-15);
+        transition: all 0.3s;
+      }
+      .btn-outline:hover { border-color: var(--ink-40); background: var(--white); }
+
+      /* Right: image/video panel */
+      .hero-right {
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 1.6s ease;
+        filter: brightness(0.78) saturate(0.75);
+      }
+      .hero-video.active { opacity: 1; }
+      .hero-right-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          270deg,
+          transparent 40%,
+          var(--cream) 100%
+        );
+        z-index: 1;
+      }
+      /* Small label bottom-left of image panel */
+      .hero-caption {
+        position: absolute;
+        z-index: 2;
+        bottom: 32px;
+        right: 32px;
+        font-family: var(--font-b);
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.5);
+        opacity: 0;
+        animation: fadeIn 1s ease 1.2s forwards;
+      }
+
+      /* Scroll cue */
+      .scroll-cue {
+        position: absolute;
+        bottom: 40px;
+        left: 96px;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        opacity: 0;
+        animation: fadeIn 1s ease 1.4s forwards;
+      }
+      .scroll-cue-line {
+        width: 40px;
+        height: 1px;
+        background: var(--ink-40);
+        animation: scrollSlide 2s ease-in-out infinite;
+      }
+      .scroll-cue span {
+        font-family: var(--font-b);
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ink-40);
+      }
+
+      /* ══ REVEAL ═══════════════════════════════════════ */
+      .reveal {
+        opacity: 0;
+        transform: translateY(32px);
+        transition:
+          opacity 0.85s cubic-bezier(0.22,1,0.36,1),
+          transform 0.85s cubic-bezier(0.22,1,0.36,1);
+      }
+      .reveal.show { opacity: 1; transform: none; }
+      .reveal.d1 { transition-delay: 0.12s; }
+      .reveal.d2 { transition-delay: 0.24s; }
+      .reveal.d3 { transition-delay: 0.38s; }
+
+      /* ══ STATS BAND (dark contrast) ════════════════════ */
+      .stats-band {
+        background: var(--navy);
+        padding: 64px 96px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+      }
+      .stats-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .stat-cell {
+        padding: 0 48px;
+        border-right: 1px solid rgba(255,255,255,0.1);
+        text-align: center;
+      }
+      .stat-cell:first-child { padding-left: 0; }
+      .stat-cell:last-child { border-right: none; padding-right: 0; }
+      .stat-num {
+        font-family: var(--font-d);
+        font-size: clamp(3rem, 5vw, 5rem);
+        font-style: italic;
+        font-weight: 500;
+        color: #fff;
+        line-height: 1;
+      }
+      .stat-suffix {
+        font-family: var(--font-b);
+        font-size: 1.1rem;
+        color: rgba(255,255,255,0.4);
+        font-weight: 300;
+        margin-left: 4px;
+      }
+      .stat-lbl {
+        font-family: var(--font-b);
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.35);
+        margin-top: 10px;
+        font-weight: 400;
+      }
+
+      /* ══ SHARED SECTION PARTS ════════════════════════ */
+      .section-tag {
+        font-family: var(--font-b);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--blue);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .section-tag::before {
+        content: '';
+        display: inline-block;
+        width: 24px;
+        height: 1px;
+        background: var(--blue);
+        flex-shrink: 0;
+      }
+
+      .section-headline {
+        font-family: var(--font-d);
+        font-size: clamp(2.8rem, 4.5vw, 5rem);
+        font-weight: 700;
+        line-height: 1.0;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+      .section-headline em { font-style: italic; color: var(--gold); }
+
+      .section-body {
+        font-family: var(--font-b);
+        font-size: 1.05rem;
+        font-weight: 300;
+        color: var(--ink-70);
+        line-height: 1.9;
+        margin-top: 24px;
+        max-width: 480px;
+      }
+
+      .section-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 48px;
+        font-family: var(--font-b);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--ink);
+        text-decoration: none;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--ink-15);
+        transition: all 0.3s;
+        width: fit-content;
+      }
+      .section-cta::after { content: '→'; transition: transform 0.3s; }
+      .section-cta:hover { color: var(--blue); border-color: var(--blue); }
+      .section-cta:hover::after { transform: translateX(6px); }
+
+      /* ══ RAINFALL SECTION ════════════════════════════ */
+      .rainfall-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 90vh;
+        background: var(--white);
+        border-bottom: 1px solid var(--ink-15);
+      }
+      .rainfall-left {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 96px 72px 96px 96px;
+      }
+      .rainfall-right {
+        position: relative;
+        overflow: hidden;
+        background: var(--warm-gray);
+      }
+      .rainfall-right img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 9s ease;
+        filter: brightness(0.88) saturate(0.85);
+      }
+      .rainfall-right:hover img { transform: scale(1.05); }
+      /* Subtle decorative number */
+      .section-number {
+        font-family: var(--font-d);
+        font-size: 11rem;
+        font-weight: 700;
+        color: var(--ink-06);
+        line-height: 1;
+        position: absolute;
+        top: -24px;
+        right: -16px;
+        pointer-events: none;
+        user-select: none;
+        z-index: 0;
+      }
+
+      /* ══ CLIMATE SECTION ══════════════════════════════ */
+      .climate-section {
+        background: var(--cream);
+        border-bottom: 1px solid var(--ink-15);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 90vh;
+      }
+      .climate-visual {
+        position: relative;
+        overflow: hidden;
+        background: var(--warm-gray);
+      }
+      .climate-visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.82) saturate(0.8);
+        transition: transform 9s ease;
+      }
+      .climate-visual:hover img { transform: scale(1.05); }
+      /* wave canvas overlay */
+      #wave-canvas {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        mix-blend-mode: multiply;
+        opacity: 0.45;
+      }
+      .climate-right {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 96px 96px 96px 72px;
+        position: relative;
+      }
+
+      /* ══ EDITORIAL FEATURE ════════════════════════════ */
+      .editorial-section {
+        background: var(--navy);
+        padding: 120px 96px;
+        position: relative;
+        overflow: hidden;
+        border-top: 1px solid rgba(255,255,255,0.05);
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+      }
+      .editorial-section::before {
+        content: '"';
+        font-family: var(--font-d);
+        font-size: 36rem;
+        color: rgba(255,255,255,0.025);
+        position: absolute;
+        top: -14rem;
+        left: -4rem;
+        line-height: 1;
+        pointer-events: none;
+        user-select: none;
+      }
+      .editorial-inner {
+        max-width: 900px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+      }
+      .editorial-overline {
+        font-family: var(--font-b);
+        font-size: 10px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.35);
+        margin-bottom: 40px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .editorial-overline::before {
+        content: '';
+        width: 28px;
+        height: 1px;
+        background: rgba(255,255,255,0.25);
+        flex-shrink: 0;
+      }
+      .editorial-quote {
+        font-family: var(--font-d);
+        font-size: clamp(2rem, 3.8vw, 3.8rem);
+        font-weight: 400;
+        font-style: italic;
+        color: rgba(255,255,255,0.92);
+        line-height: 1.38;
+      }
+      .editorial-quote strong {
+        font-style: normal;
+        font-weight: 700;
+        color: #fff;
+      }
+      .editorial-rule {
+        width: 40px;
+        height: 1px;
+        background: rgba(255,255,255,0.2);
+        margin: 40px 0 28px;
+      }
+      .editorial-credit {
+        font-family: var(--font-b);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.3);
+      }
+
+      /* ══ APPLIED SCIENCE ══════════════════════════════ */
+      .applied-section {
+        background: var(--white);
+        border-bottom: 1px solid var(--ink-15);
+      }
+      .applied-header {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 96px 96px 64px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .applied-headline {
+        font-family: var(--font-d);
+        font-size: clamp(2.8rem, 4.5vw, 5rem);
+        font-weight: 700;
+        line-height: 1.0;
+        letter-spacing: -0.025em;
+      }
+      .applied-headline em { font-style: italic; color: var(--gold); }
+      .applied-note {
+        font-size: 0.9rem;
+        color: var(--ink-70);
+        max-width: 340px;
+        line-height: 1.75;
+        text-align: right;
+        font-weight: 300;
+      }
+
+      .cards-grid {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 96px 96px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      .card-item {
+        border: 1px solid var(--ink-15);
+        background: var(--white);
+        overflow: hidden;
+        transition: box-shadow 0.4s, transform 0.4s;
+      }
+      .card-item:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 24px 64px rgba(15,13,10,0.1);
+      }
+      .card-img {
+        width: 100%;
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        background: var(--warm-gray);
+      }
+      .card-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.88) saturate(0.8);
+        transition: transform 0.8s cubic-bezier(0.22,1,0.36,1);
+      }
+      .card-item:hover .card-img img { transform: scale(1.06); }
+      .card-body {
+        padding: 36px 36px 40px;
+        position: relative;
+      }
+      .card-tag {
+        font-family: var(--font-b);
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--teal);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card-tag::before {
+        content: '';
+        width: 16px;
+        height: 1px;
+        background: var(--teal);
+        flex-shrink: 0;
+      }
+      .card-title {
+        font-family: var(--font-d);
+        font-size: 1.9rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--ink);
+        margin-bottom: 16px;
+      }
+      .card-desc {
+        font-family: var(--font-b);
+        font-size: 0.95rem;
+        font-weight: 300;
+        color: var(--ink-70);
+        line-height: 1.8;
+      }
+      .card-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 28px;
+        font-family: var(--font-b);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink);
+        text-decoration: none;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--ink-15);
+        transition: color 0.3s, border-color 0.3s;
+      }
+      .card-link::after { content: '→'; transition: transform 0.3s; }
+      .card-link:hover { color: var(--blue); border-color: var(--blue); }
+      .card-link:hover::after { transform: translateX(5px); }
+
+      /* ══ TICKER STRIP ═════════════════════════════════ */
+      .ticker-strip {
+        background: var(--cream);
+        border-top: 1px solid var(--ink-15);
+        border-bottom: 1px solid var(--ink-15);
+        padding: 13px 0;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .ticker-track {
+        display: inline-block;
+        animation: ticker 80s linear infinite;
+      }
+      .ticker-item {
+        display: inline-block;
+        font-family: var(--font-b);
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--ink-40);
+        padding: 0 44px;
+      }
+      .ticker-item b { color: var(--ink); font-weight: 500; margin-right: 4px; }
+      .ticker-sep { color: var(--ink-15); margin: 0 16px; }
+
+      /* ══ FOOTER ═══════════════════════════════════════ */
+      .footer {
+        background: var(--cream);
+        border-top: 1px solid var(--ink-15);
+        padding: 72px 96px 44px;
+      }
+      .footer-top {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 2.4fr 1fr 1fr 1.8fr;
+        gap: 60px;
+        padding-bottom: 56px;
+        border-bottom: 1px solid var(--ink-15);
+      }
+      .footer-brand img {
+        height: 48px;
+        object-fit: contain;
+        filter: brightness(0) invert(0.25);
+        transition: filter 0.3s;
+      }
+      .footer-brand img:hover { filter: brightness(0) invert(0.05); }
+      .footer-desc {
+        font-family: var(--font-b);
+        font-size: 0.83rem;
+        color: var(--ink-40);
+        margin-top: 20px;
+        line-height: 1.8;
+        font-weight: 300;
+        max-width: 280px;
+      }
+      .footer-col h4 {
+        font-family: var(--font-b);
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink-40);
+        margin-bottom: 18px;
+        font-weight: 500;
+      }
+      .footer-col a, .footer-col p {
+        display: block;
+        font-family: var(--font-b);
+        font-size: 0.88rem;
+        color: var(--ink-70);
+        text-decoration: none;
+        line-height: 2.5;
+        font-weight: 300;
+        transition: color 0.2s;
+      }
+      .footer-col a:hover { color: var(--ink); }
+      .footer-partners { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+      .footer-partners a img {
+        height: 36px;
+        object-fit: contain;
+        filter: brightness(0) invert(0.55);
+        transition: filter 0.3s;
+      }
+      .footer-partners a:hover img { filter: brightness(0) invert(0.1); }
+      .footer-bottom {
+        max-width: 1280px;
+        margin: 28px auto 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .footer-copy, .footer-iitb {
+        font-family: var(--font-b);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        color: var(--ink-40);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .footer-iitb:hover { color: var(--ink); }
+
+      /* ══ KEYFRAMES ════════════════════════════════════ */
+      @keyframes slideUp {
+        from { clip-path: inset(0 0 100% 0); }
+        to   { clip-path: inset(0 0 0% 0); }
+      }
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+      }
+      @keyframes scrollSlide {
+        0%,100% { transform: scaleX(1); opacity: 0.5; }
+        50%      { transform: scaleX(1.25); opacity: 1; }
+      }
+      @keyframes ticker {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+      }
+
+      /* ══ RESPONSIVE ═══════════════════════════════════ */
+      @media (max-width: 1024px) {
+        .hero { grid-template-columns: 1fr; }
+        .hero-right { min-height: 56vw; order: -1; }
+        .hero-left { padding: 64px 40px 56px; }
+        .scroll-cue { left: 40px; bottom: 24px; }
+        .rainfall-section,
+        .climate-section { grid-template-columns: 1fr; }
+        .rainfall-right { min-height: 56vw; order: -1; }
+        .climate-visual { min-height: 56vw; }
+        .rainfall-left { padding: 60px 40px; }
+        .climate-right { padding: 60px 40px; }
+        .applied-header { padding: 80px 40px 56px; flex-direction: column; align-items: flex-start; gap: 20px; }
+        .applied-note { text-align: left; }
+        .cards-grid { padding: 0 40px 80px; }
+        .editorial-section { padding: 96px 40px; }
+        .stats-band { padding: 56px 40px; }
+        .footer { padding: 56px 40px 36px; }
+        .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+      }
+      @media (max-width: 680px) {
+        .stats-inner { grid-template-columns: 1fr 1fr; }
+        .stat-cell:nth-child(2) { border-right: none; }
+        .cards-grid { grid-template-columns: 1fr; padding: 0 24px 64px; }
+        .footer-top { grid-template-columns: 1fr; }
+        .applied-header { padding: 60px 24px 44px; }
+        .editorial-section { padding: 80px 24px; }
+        .stats-band { padding: 48px 24px; }
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- CONSTRUCTION BANNER -->
+    <div class="construction-banner">
+      Website under construction &nbsp;—&nbsp; information incomplete
+    </div>
+
+    <!-- ══ NAVBAR (unchanged) ═══════════════════════════ -->
+    <nav class="fixed top-5 inset-x-0 mx-auto text-white z-50 w-[95%] max-w-5xl glass rounded-full px-8 py-1">
+      <div class="flex justify-between items-center gap-12">
+        <a href="/" class="flex items-end gap-3">
+          <img src="/public/images/MA_LOGO.png" alt="Monsoon Atlas logo" class="h-14 rounded-2xl p-1 object-contain" />
+        </a>
+        <div class="hidden md:flex gap-8 text-sm text-white">
+          <a href="/" class="hover:text-blue-400">Home</a>
+          <a href="/pages/precipitation" class="hover:text-blue-400">Rainfall</a>
+          <a href="/pages/climate_model" class="hover:text-blue-400">Climate Models</a>
+          <a href="/pages/physics" class="hover:text-blue-400">Physics</a>
+          <a href="/pages/energy_sector" class="hover:text-blue-400">Energy Sector</a>
+          <a href="/pages/understanding_terms" class="hover:text-blue-400">Understand Terms</a>
+          <a href="/pages/people" class="hover:text-blue-400">People</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="flex-grow">
+
+      <!-- ══ HERO ═════════════════════════════════════ -->
+      <section class="hero">
+
+        <!-- Left: typography -->
+        <div class="hero-left">
+          <p class="hero-eyebrow">IIT Bombay &nbsp;·&nbsp; Centre for Climate Studies</p>
+
+          <h1 class="hero-title">
+            <span class="tline tl1"><span>The Indian</span></span>
+            <span class="tline tl2"><span>Summer</span></span>
+            <span class="tline tl3"><span>Monsoon</span></span>
+          </h1>
+
+          <div class="hero-divider"></div>
+
+          <p class="hero-sub">
+            Observational datasets, physics-based diagnostics, and CMIP6 climate 
+            model simulations — examining spatial patterns, variability, and extreme 
+            precipitation across the June–September monsoon season.
+          </p>
+
+          <div class="hero-actions">
+            <a href="/pages/precipitation" class="btn-dark">Explore Rainfall Data</a>
+            <a href="/pages/climate_model" class="btn-outline">Climate Models</a>
+          </div>
+        </div>
+
+        <!-- Right: video panel -->
+        <div class="hero-right">
+          <video id="v1" autoplay muted playsinline class="hero-video active">
+            <source src="../public/images/forestrain.mp4" type="video/mp4" />
+          </video>
+          <video id="v2" muted playsinline class="hero-video">
+            <source src="../public/images/water.mp4" type="video/mp4" />
+          </video>
+          <video id="v3" muted playsinline class="hero-video">
+            <source src="../public/images/earth.mp4" type="video/mp4" />
+          </video>
+          <div class="hero-right-overlay"></div>
+          <p class="hero-caption">JJAS Monsoon Season</p>
+        </div>
+
+        <!-- Scroll cue -->
+        <div class="scroll-cue">
+          <div class="scroll-cue-line"></div>
+          <span>Scroll</span>
+        </div>
+      </section>
+
+      <!-- ══ TICKER ═════════════════════════════════════ -->
+      <div class="ticker-strip">
+        <div class="ticker-track">
+          <span class="ticker-item"><b>Rainfall</b> varies nearly 5× across India</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Monsoon</b> 75% of annual rainfall in June–September</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Meghalaya</b> shows one of India’s strongest increasing trends</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Ladakh</b> rainfall declined by nearly 43%</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Extreme rain</b> events rising across central India</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Western Ghats</b> receive the heaviest monsoon rainfall</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Tamil Nadu</b> depends more on Northeast monsoon than JJAS</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Northeast India</b> includes some of the wettest climates</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Variability</b> directly impacts crops and agriculture</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Orography</b> shapes India’s rainfall patterns</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Trends</b> most states show weak long-term declines</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Monsoon winds</b> driven by land–ocean heating and the ITCZ</span>
+          <span class="ticker-sep">·</span>
+          <!-- duplicate -->
+          <span class="ticker-item"><b>Rainfall</b> varies nearly 5× across India</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Monsoon</b> 75% of annual rainfall in June–September</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Meghalaya</b> shows one of India’s strongest increasing trends</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Ladakh</b> rainfall declined by nearly 43%</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Extreme rain</b> events rising across central India</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Western Ghats</b> receive the heaviest monsoon rainfall</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Tamil Nadu</b> depends more on Northeast monsoon than JJAS</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Northeast India</b> includes some of the wettest climates</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Variability</b> directly impacts crops and agriculture</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Orography</b> shapes India’s rainfall patterns</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Trends</b> most states show weak long-term declines</span>
+          <span class="ticker-sep">·</span>
+          <span class="ticker-item"><b>Monsoon winds</b> driven by land–ocean heating and the ITCZ</span>
+          <span class="ticker-sep">·</span>
+        </div>
+      </div>
+
+      <!-- ══ STATS BAND ══════════════════════════════════ -->
+      <div class="stats-band">
+        <div class="stats-inner">
+          <div class="stat-cell reveal">
+            <div class="stat-num"><span class="counter" data-target="1200">0</span><span class="stat-suffix">mm</span></div>
+            <p class="stat-lbl">Avg. Seasonal Rainfall</p>
+          </div>
+          <div class="stat-cell reveal d1">
+            <div class="stat-num"><span class="counter" data-target="70">0</span><span class="stat-suffix">%</span></div>
+            <p class="stat-lbl">India's Annual Precipitation</p>
+          </div>
+          <div class="stat-cell reveal d2">
+            <div class="stat-num"><span class="counter" data-target="4">0</span><span class="stat-suffix">mo</span></div>
+            <p class="stat-lbl">Monsoon Season Duration</p>
+          </div>
+          <div class="stat-cell reveal d3">
+            <div class="stat-num"><span class="counter" data-target="36">0</span><span class="stat-suffix">+</span></div>
+            <p class="stat-lbl">CMIP6 Models Analyzed</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ RAINFALL ═══════════════════════════════════ -->
+      <section class="rainfall-section">
+        <div class="rainfall-left">
+          <p class="section-tag reveal">Rainfall Analysis</p>
+          <h2 class="section-headline reveal d1">
+            Regional<br /><em>Statistics</em>
+          </h2>
+          <div class="section-number">01</div>
+          <p class="section-body reveal d2">
+            Monsoon rainfall varies dramatically across the subcontinent. Intense 
+            moisture transfer from the Arabian Sea and Bay of Bengal drives extraordinary 
+            precipitation in the Western Ghats and northeastern Himalayas, while southeast 
+            and northwest India remain comparatively arid throughout the season.
+          </p>
+          <a href="/pages/precipitation" class="section-cta reveal d2">
+            Open Rainfall Data
+          </a>
+        </div>
+        <div class="rainfall-right reveal">
+          <img
+            src="../public/images/pexels-muhammad-rafi-zidane-3882057-5770001.jpg"
+            alt="Heavy monsoon rainfall over India"
+          />
+        </div>
+      </section>
+
+      <!-- ══ CLIMATE MODELS ══════════════════════════════ -->
+      <section class="climate-section">
+        <div class="climate-visual reveal">
+          <img src="../public/images/climate model.png" alt="CMIP6 visualization" />
+          <canvas id="wave-canvas"></canvas>
+        </div>
+        <div class="climate-right">
+          <p class="section-tag reveal">Future Projections</p>
+          <h2 class="section-headline reveal d1">
+            Climate<br /><em>Models</em>
+          </h2>
+          <div class="section-number">02</div>
+          <p class="section-body reveal d2">
+            CMIP6 coupled models simulate atmosphere–ocean–land interactions across 
+            multiple emissions pathways, quantifying how greenhouse gases and aerosol 
+            forcing shape monsoon precipitation trends from historical baselines to 
+            mid-century projections.
+          </p>
+          <a href="/pages/climate_model" class="section-cta reveal d2">
+            View CMIP6 Analysis
+          </a>
+        </div>
+      </section>
+
+      <!-- ══ EDITORIAL FEATURE ═══════════════════════════ -->
+      <section class="editorial-section">
+        <div class="editorial-inner reveal">
+          <p class="editorial-overline">Centre for Climate Studies · IIT Bombay</p>
+          <blockquote class="editorial-quote">
+            "Understanding the monsoon is understanding <strong>India</strong> — 
+            its water, its food, its energy, its future."
+          </blockquote>
+          <div class="editorial-rule"></div>
+          <p class="editorial-credit">Indian Summer Monsoon Intelligence Platform</p>
+        </div>
+      </section>
+
+      <!-- ══ APPLIED SCIENCE ═════════════════════════════ -->
+      <section class="applied-section">
+        <div class="applied-header">
+          <div class="reveal">
+            <p class="section-tag">Applied Science</p>
+            <h2 class="applied-headline">Physics &amp;<br /><em>Energy</em></h2>
+          </div>
+          <p class="applied-note reveal d1">
+            From moisture dynamics and vertical atmospheric motion to 
+            solar and wind energy variability across India.
+          </p>
+        </div>
+
+        <div class="cards-grid">
+          <div class="card-item reveal">
+            <div class="card-img">
+              <img src="../public/images/physcis based model.png" alt="Atmospheric Physics" />
+            </div>
+            <div class="card-body">
+              <p class="card-tag">Atmospheric Physics</p>
+              <h3 class="card-title">Vertical Motion<br />&amp; Moisture</h3>
+              <p class="card-desc">
+                Rising air cools and condenses, driving precipitation patterns modulated 
+                by large-scale circulation and ocean–atmosphere coupling over the 
+                Indian subcontinent.
+              </p>
+              <a href="/pages/physics" class="card-link">Explore Physics</a>
+            </div>
+          </div>
+
+          <div class="card-item reveal d1">
+            <div class="card-img">
+              <img src="../public/images/silhouette-windmills-field-sunset.jpg" alt="Energy Sector" />
+            </div>
+            <div class="card-body">
+              <p class="card-tag">Energy Sector</p>
+              <h3 class="card-title">Solar &amp;<br />Wind Variability</h3>
+              <p class="card-desc">
+                Cloud cover and solar radiation fluctuations tied to monsoon dynamics 
+                directly modulate renewable energy generation across India — revealing 
+                spatial and temporal patterns in energy availability.
+              </p>
+              <a href="/pages/energy_sector" class="card-link">Explore Energy</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ══ FOOTER ════════════════════════════════════════ -->
+       <!-- FOOTER -->
+    <footer class="bg-black text-gray-200 py-16 px-6">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row gap-12 md:gap-24 justify-between">
+          <div>
+            <a href="/" class="flex items-center gap-3">
+              <img
+                src="../public/images/ma_logo.png"
+                class="h-20 rounded-full p-2"
+              />
+            </a>
+            <p class="text-gray-400 mt-4 text-sm">Indian Summer Monsoon Intelligence Platform.</p>
+          </div>
+
+          <div>
+            <h4 class="font-semibold mb-4 text-white">Explore</h4>
+            <div class="space-y-2 text-gray-400 text-sm">
+              <a href="/" class="block hover:text-white">Home</a>
+              <a href="/pages/precipitation" class="block hover:text-white">Rainfall</a>
+              <a href="/pages/climate-model" class="block hover:text-white">Climate Models</a>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-semibold mb-4 text-white">Research</h4>
+            <div class="space-y-2 text-gray-400 text-sm">
+              <p>Physics</p>
+              <p>Energy</p>
+              <p>Glossary</p>
+            </div>
+          </div>
+
+          <div>
+            <!-- <h4 class="font-semibold  text-white">Partners</h4> -->
+            <div class="flex items-center">
+              <a href="https://www.akshayanikumbh.in/" target="_blank">
+                <img src="../public/images/lab logo.png" class="h-24 rounded-xl p-2" />
+              </a>
+
+              <a href="https://www.climate.iitb.ac.in/" target="_blank">
+                <img src="../public/images/ccs_logo.png" class="h-24 rounded-xl p-2" />
+              </a>
+
+              <a href="https://gesh.iitb.ac.in/" target="_blank">
+                <img src="../public/images/logo.svg" class="h-24 rounded-xl p-2" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="border-t border-white/10 mt-12 pt-8 text-sm text-gray-500 flex flex-col md:flex-row justify-between gap-4"
+        >
+          <p>© 2026 Indian Institute of Technology Bombay. All Rights Reserved.</p>
+          <a href="https://www.iitb.ac.in/" target="_blank" class="hover:text-white"
+            >www.iitb.ac.in</a
+          >
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="../assets/js/index.js"></script>
+
+    <script>
+      /* ── VIDEO ROTATION ──────────────────────────── */
+      const vids = [...document.querySelectorAll('.hero-video')];
+      let cur = 0;
+      setInterval(() => {
+        vids[cur].classList.remove('active');
+        cur = (cur + 1) % vids.length;
+        vids[cur].classList.add('active');
+        vids[cur].play().catch(() => {});
+      }, 7000);
+
+      /* ── WAVE CANVAS (climate section) ──────────── */
+      const wc = document.getElementById('wave-canvas');
+      if (wc) {
+        const wx = wc.getContext('2d');
+        let ws = [], wt = 0;
+
+        function resizeWave() {
+          wc.width  = wc.parentElement.offsetWidth;
+          wc.height = wc.parentElement.offsetHeight;
+        }
+        function initWaves() {
+          ws = Array.from({ length: 9 }, (_, i) => ({
+            y:     (wc.height / 10) * (i + 1),
+            amp:   14 + Math.random() * 22,
+            wl:    200 + Math.random() * 300,
+            spd:   0.0005 + Math.random() * 0.001,
+            phase: Math.random() * Math.PI * 2,
+            a:     0.04 + (i / 9) * 0.1,
+            blue:  i < 5,
+          }));
+        }
+        function drawWaves() {
+          wx.clearRect(0, 0, wc.width, wc.height);
+          ws.forEach(w => {
+            wx.beginPath();
+            for (let x = 0; x <= wc.width; x += 3) {
+              const y = w.y + Math.sin((x / w.wl) * Math.PI * 2 + wt * w.spd * 1000 + w.phase) * w.amp;
+              x === 0 ? wx.moveTo(x, y) : wx.lineTo(x, y);
+            }
+            const c = w.blue ? `22,86,196` : `10,107,94`;
+            wx.strokeStyle = `rgba(${c},${w.a})`;
+            wx.lineWidth = 1.2;
+            wx.stroke();
+          });
+          wt += 0.016;
+          requestAnimationFrame(drawWaves);
+        }
+        setTimeout(() => { resizeWave(); initWaves(); drawWaves(); }, 200);
+        window.addEventListener('resize', () => { resizeWave(); initWaves(); });
+      }
+
+      /* ── SCROLL REVEAL ────────────────────────────── */
+      const obs = new IntersectionObserver(
+        es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); }),
+        { threshold: 0.1 }
+      );
+      document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+      /* ── COUNTER ANIMATION ────────────────────────── */
+      const cObs = new IntersectionObserver(es => {
+        es.forEach(e => {
+          if (!e.isIntersecting) return;
+          const el = e.target, target = +el.dataset.target;
+          const t0 = performance.now(), dur = 1600;
+          (function tick(now) {
+            const p = Math.min((now - t0) / dur, 1);
+            const ease = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(ease * target);
+            if (p < 1) requestAnimationFrame(tick);
+          })(t0);
+          cObs.unobserve(el);
+        });
+      }, { threshold: 0.5 });
+      document.querySelectorAll('.counter').forEach(el => cObs.observe(el));
+
+      /* ── PAGE CONTEXT ─────────────────────────────── */
+      window.getMonsoonPageContext = () => ({
+        page: 'home', section: 'landing', title: document.title,
+      });
+    </script>
+  </body>
+</html>
