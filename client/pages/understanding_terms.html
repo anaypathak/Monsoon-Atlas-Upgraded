@@ -3,359 +3,510 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Atmospheric Parcel Journey</title>
-
+<title>The Parcel's Journey — Atmospheric Science</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
-
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden;background:#030810;scroll-behavior:smooth}
+canvas{position:fixed!important;inset:0;z-index:0}
+#scroll-space{height:650vh}
 
-html,body{
-  margin:0;
-  padding:0;
-  overflow-x:hidden;
-  background:black;
-  font-family:Arial,sans-serif;
+/* ── PROGRESS BAR ── */
+#pbar{position:fixed;top:0;left:0;right:0;height:2px;background:rgba(255,255,255,0.06);z-index:300}
+#pfill{height:100%;background:linear-gradient(90deg,#d4a84a,#6ec9be);width:0;transition:width .12s}
+
+/* ── CHAPTER DOTS ── */
+#dots{
+  position:fixed;top:18px;left:50%;transform:translateX(-50%);
+  display:flex;gap:16px;z-index:300;align-items:center
+}
+.dot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(255,255,255,0.15);
+  transition:all .45s ease;cursor:default
+}
+.dot.active{background:#d4a84a;box-shadow:0 0 8px rgba(212,168,74,.6);transform:scale(1.55)}
+.dot.done{background:rgba(212,168,74,.32)}
+
+/* ── STORY PANEL ── */
+#story{
+  position:fixed;left:38px;top:50%;transform:translateY(-50%);
+  width:310px;z-index:200;pointer-events:none
+}
+.s-ch{
+  font-family:'Space Mono',monospace;font-size:9.5px;font-weight:400;
+  color:#d4a84a;letter-spacing:4px;text-transform:uppercase;margin-bottom:18px;
+  opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s
+}
+.s-title{
+  font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;font-weight:600;
+  color:#f3ede3;line-height:1.08;margin-bottom:18px;
+  opacity:0;transform:translateY(10px);transition:opacity .5s .09s,transform .5s .09s
+}
+.s-body{
+  font-family:'Cormorant Garamond',Georgia,serif;font-size:16.5px;font-style:italic;
+  color:rgba(243,237,227,.70);line-height:1.78;margin-bottom:24px;
+  opacity:0;transform:translateY(10px);transition:opacity .5s .18s,transform .5s .18s
+}
+.s-box{
+  background:rgba(3,10,28,.82);border-left:2px solid rgba(110,201,190,.5);
+  padding:12px 15px;font-family:'Space Mono',monospace;font-size:10px;
+  line-height:1.72;color:#6ec9be;border-radius:0 5px 5px 0;
+  opacity:0;transform:translateY(10px);transition:opacity .5s .27s,transform .5s .27s
+}
+#story.show .s-ch,#story.show .s-title,
+#story.show .s-body,#story.show .s-box{opacity:1;transform:translateY(0)}
+
+/* ── INSTRUMENTS ── */
+#inst{
+  position:fixed;bottom:30px;left:38px;z-index:200;
+  display:flex;flex-direction:column;gap:10px
+}
+.gauge{display:flex;align-items:center;gap:11px}
+.gl{
+  font-family:'Space Mono',monospace;font-size:9px;
+  color:rgba(243,237,227,.38);letter-spacing:2.5px;
+  text-transform:uppercase;width:68px
+}
+.gtrack{width:108px;height:3px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden}
+.gbar{height:100%;border-radius:2px;transition:width .28s ease}
+.gval{
+  font-family:'Space Mono',monospace;font-size:10px;
+  color:rgba(243,237,227,.62);width:58px;text-align:right
+}
+#gAlt{background:linear-gradient(90deg,#4bbcd4,#6ec9be)}
+#gTmp{background:linear-gradient(90deg,#d46a50,#d4a84a)}
+#gHum{background:linear-gradient(90deg,#5888d4,#6ec9be)}
+
+/* ── SCROLL HINT ── */
+#hint{
+  position:fixed;bottom:34px;right:36px;z-index:200;
+  font-family:'Space Mono',monospace;font-size:9px;
+  color:rgba(243,237,227,.33);letter-spacing:3px;
+  text-transform:uppercase;text-align:center;
+  transition:opacity .7s
+}
+#hline{
+  width:1px;height:26px;margin:8px auto 0;
+  background:linear-gradient(to bottom,rgba(243,237,227,.28),transparent);
+  animation:hpulse 1.7s ease-in-out infinite
+}
+@keyframes hpulse{
+  0%,100%{opacity:.28;transform:translateY(0)}
+  50%{opacity:.72;transform:translateY(5px)}
 }
 
-canvas{
-  position:fixed;
-  inset:0;
+/* ── CONCEPT TOOLTIP (hover on parcel zone) ── */
+#tooltip{
+  position:fixed;z-index:200;pointer-events:none;
+  background:rgba(3,10,28,.9);border:1px solid rgba(110,201,190,.3);
+  border-radius:8px;padding:10px 14px;
+  font-family:'Space Mono',monospace;font-size:9.5px;color:#6ec9be;
+  line-height:1.65;max-width:220px;
+  opacity:0;transition:opacity .25s;transform:translate(-50%,-130%)
 }
-
-#scroll-space{
-  height:500vh;
-}
-
 </style>
 </head>
-
 <body>
+
+<div id="pbar"><div id="pfill"></div></div>
+
+<div id="dots">
+  <div class="dot" id="d0"></div>
+  <div class="dot" id="d1"></div>
+  <div class="dot" id="d2"></div>
+  <div class="dot" id="d3"></div>
+  <div class="dot" id="d4"></div>
+  <div class="dot" id="d5"></div>
+</div>
+
+<div id="story">
+  <div class="s-ch"  id="sCh"></div>
+  <div class="s-title" id="sTitle"></div>
+  <div class="s-body"  id="sBody"></div>
+  <div class="s-box"   id="sBox"></div>
+</div>
+
+<div id="inst">
+  <div class="gauge">
+    <div class="gl">Altitude</div>
+    <div class="gtrack"><div class="gbar" id="gAlt" style="width:0%"></div></div>
+    <div class="gval"  id="vAlt">0 m</div>
+  </div>
+  <div class="gauge">
+    <div class="gl">Temp</div>
+    <div class="gtrack"><div class="gbar" id="gTmp" style="width:100%"></div></div>
+    <div class="gval"  id="vTmp">+30°C</div>
+  </div>
+  <div class="gauge">
+    <div class="gl">Humidity</div>
+    <div class="gtrack"><div class="gbar" id="gHum" style="width:18%"></div></div>
+    <div class="gval"  id="vHum">45%</div>
+  </div>
+</div>
+
+<div id="hint">Scroll<div id="hline"></div></div>
+<div id="tooltip"></div>
 
 <div id="scroll-space"></div>
 
 <script>
+/* ───────────────── STORY DATA ───────────────── */
+const STAGES = [
+  {
+    ch:"Chapter 01 — The Surface",title:"Meet the Parcel",
+    body:"Deep in the lower atmosphere, a small pocket of air rests quietly at the surface. Sun-warmed and restless, it holds more energy than the air around it — and it is about to begin its journey upward.",
+    box:"FLUID PARCEL\nA coherent mass of air that moves as a unit\nthrough the atmosphere, retaining its own\ntemperature and moisture as it travels."
+  },
+  {
+    ch:"Chapter 02 — The First Push",title:"Buoyancy",
+    body:"Warmer than its surroundings, the parcel is less dense. The atmosphere pushes it upward — an invisible hand. Like a bubble rising through water, it cannot resist the lift.",
+    box:"BUOYANCY\nUpward force on a parcel that is warmer (less\ndense) than surrounding air.\nΔρ < 0  →  net upward acceleration"
+  },
+  {
+    ch:"Chapter 03 — The Cooling",title:"The Lapse Rate",
+    body:"Every hundred metres gained brings cold. The parcel cools at the dry adiabatic lapse rate — 9.8°C per kilometre — while the environment around it cools more slowly.",
+    box:"DALR = 9.8°C / km  (Dry Adiabatic)\nELR  ≈ 6.5°C / km  (Environmental)\nWhile DALR > ELR, the parcel stays\nwarmer than surroundings — it keeps rising."
+  },
+  {
+    ch:"Chapter 04 — The Threshold",title:"Lifting Condensation Level",
+    body:"At a precise altitude, the parcel's temperature meets its dew point. Relative humidity reaches 100%. The invisible cannot stay invisible much longer.",
+    box:"LCL — Lifting Condensation Level\nThe altitude where RH = 100% and cloud\nformation begins. Visible as the flat,\nsharp base of cumulus clouds."
+  },
+  {
+    ch:"Chapter 05 — The Transformation",title:"Condensation",
+    body:"Water vapour becomes liquid. Tiny droplets form around microscopic dust particles. Individually invisible, collectively they become a cloud — the parcel has made itself seen.",
+    box:"CONDENSATION NUCLEI\nTiny sea-salt, dust, or smoke particles\naround which droplets form.\nWithout them, even saturated air\nmay remain clear — called a haze."
+  },
+  {
+    ch:"Chapter 06 — The Storm",title:"Latent Heat",
+    body:"Condensation releases the energy locked in water vapour since it evaporated at the surface. This latent heat warms the parcel further, making it more buoyant. It surges upward. The storm awakens.",
+    box:"LATENT HEAT ≈ 2,500 J / g\nEnergy released as vapour → liquid.\nThis is the atmosphere's fuel source —\nwhy moist storms are so powerful."
+  }
+];
 
+/* ───────────────── P5 SKETCH ───────────────── */
 new p5(function(p){
 
-let scroll = 0;
+  let sc = 0, lastSt = -1;
+  let mols = [], cDrops = [], rDrops = [];
+  let LCL_Y;
+  const P = {x:0, y:0, sz:46};
 
-const parcel = {
-
-  x:0,
-  y:0,
-  size:42
-};
-
-p.setup = function(){
-
-  p.createCanvas(
-    window.innerWidth,
-    window.innerHeight
-  );
-
-  parcel.x = p.width * 0.72;
-
-  parcel.y = p.height * 0.1;
-};
-
-p.draw = function(){
-
-  /* SCROLL VALUE */
-
-  const maxScroll =
-    document.documentElement.scrollHeight
-    - window.innerHeight;
-
-  scroll =
-    window.scrollY / maxScroll;
-
-  /* BACKGROUND */
-
-  drawSky();
-
-  /* PARCEL MOVEMENT */
-
-  const topY =
-    p.height * 0.10;
-
-  const bottomY =
-    p.height * 0.90;
-
-  parcel.y =
-    p.lerp(
-      topY,
-      bottomY,
-      scroll
-    );
-
-  /* STAGE LABELS */
-
-  drawStageLabels();
-
-  /* DRAW PARCEL */
-
-  drawParcel();
-};
-
-/* SKY BACKGROUND */
-
-function drawSky(){
-
-  for(let y=0;y<p.height;y++){
-
-    const t =
-      y / p.height;
-
-    const r =
-      p.lerp(5,90,t);
-
-    const g =
-      p.lerp(10,150,t);
-
-    const b =
-      p.lerp(20,255,t);
-
-    p.stroke(r,g,b);
-
-    p.line(
-      0,
-      y,
-      p.width,
-      y
-    );
-  }
-}
-
-/* PARCEL */
-
-function drawParcel(){
-
-  p.rectMode(p.CENTER);
-
-  /* BODY */
-
-  p.noStroke();
-
-  p.fill(255);
-
-  p.rect(
-    parcel.x,
-    parcel.y,
-    parcel.size,
-    parcel.size,
-    8
-  );
-
-  /* EYES */
-
-  p.fill(0);
-
-  p.circle(
-    parcel.x - 8,
-    parcel.y - 6,
-    5
-  );
-
-  p.circle(
-    parcel.x + 8,
-    parcel.y - 6,
-    5
-  );
-
-  /* SMILE */
-
-  p.noFill();
-
-  p.stroke(0);
-
-  p.strokeWeight(2);
-
-  p.arc(
-    parcel.x,
-    parcel.y + 3,
-    16,
-    12,
-    0,
-    p.PI
-  );
-}
-
-/* LABEL LOGIC */
-
-function drawStageLabels(){
-
-  if(scroll < 0.15){
-
-    drawInfoLabel(
-
-      "FLUID PARCEL",
-
-`Fluid parcel is a specific amount
-of fluid material moving in a
-fluid flow and usually the mass
-of the fluid element is fixed
-or constant.`
-
-    );
+  /* ── stage from scroll ── */
+  function stg(s){
+    if(s < 0.16) return 0;
+    if(s < 0.32) return 1;
+    if(s < 0.48) return 2;
+    if(s < 0.63) return 3;
+    if(s < 0.79) return 4;
+    return 5;
   }
 
-  else if(scroll < 0.30){
+  p.setup = function(){
+    p.createCanvas(innerWidth, innerHeight);
+    P.x = p.width * 0.62;
+    LCL_Y = p.height * 0.38;
 
-    drawInfoLabel(
+    /* air molecules */
+    for(let i=0;i<80;i++){
+      mols.push({
+        x:p.random(p.width), y:p.random(p.height),
+        vx:p.random(-.38,.38), vy:p.random(-.28,.22),
+        r:p.random(1.5,4.2), a:p.random(22,68), w:p.random(p.TWO_PI)
+      });
+    }
+    setStory(0);
+    setTimeout(()=>document.getElementById('story').classList.add('show'), 420);
+  };
 
-      "BUOYANCY",
+  p.draw = function(){
+    const mxSc = document.documentElement.scrollHeight - innerHeight;
+    sc = p.constrain(window.scrollY / mxSc, 0, 1);
+    const st = stg(sc);
 
-`Buoyancy is the upward force
-experienced by a parcel when it
-becomes warmer and less dense
-than the surrounding atmosphere.`
+    /* parcel rises: bottom → top */
+    P.y = p.lerp(p.height * 0.87, p.height * 0.11, sc);
 
-    );
+    drawSky();
+    drawGround();
+    drawLayerLines();
+    if(sc > 0.44) drawLCL();
+    drawMols();
+    if(sc > 0.62) drawCloud();
+    if(sc > 0.79) drawRain();
+    if(sc > 0.10 && sc < 0.70) drawArrows();
+    drawParcel(st);
+    hud(sc, st);
+
+    if(st !== lastSt){ setStory(st); lastSt = st; }
+    document.getElementById('hint').style.opacity = sc > 0.04 ? 0 : 1;
+  };
+
+  /* ── SKY ── */
+  function drawSky(){
+    for(let y=0; y<p.height; y++){
+      const t = Math.pow(y / p.height, 1.45); // 0=top, 1=bottom
+      const tR = 7, tG = 11, tB = 36;           // top: deep indigo
+      const bR0 = 168, bG0 = 84, bB0 = 38;     // bottom at sc=0: warm amber
+      const bR1 = 24,  bG1 = 40, bB1 = 62;     // bottom at sc=1: dark blue
+      const bR = p.lerp(bR0,bR1,sc), bG = p.lerp(bG0,bG1,sc), bB = p.lerp(bB0,bB1,sc);
+      p.stroke(p.lerp(tR,bR,t), p.lerp(tG,bG,t), p.lerp(tB,bB,t));
+      p.line(0,y,p.width,y);
+    }
   }
 
-  else if(scroll < 0.45){
-
-    drawInfoLabel(
-
-      "LAPSE RATE",
-
-`Lapse rate is the rate at which
-temperature decreases with height
-in the atmosphere.`
-
-    );
+  /* ── GROUND ── */
+  function drawGround(){
+    const a = p.map(sc, 0, 0.22, 240, 0, true);
+    if(a <= 0) return;
+    const gy = p.height * 0.89;
+    for(let y=gy; y<p.height; y++){
+      const t = (y-gy)/(p.height-gy);
+      p.stroke(p.lerp(70,38,t), p.lerp(54,24,t), p.lerp(28,10,t), a);
+      p.line(0,y,p.width,y);
+    }
+    /* heat shimmer */
+    if(sc < 0.12){
+      const ha = p.map(sc,0,.12,110,0,true);
+      for(let i=0;i<14;i++){
+        const sx = p.width*0.08 + i*(p.width*0.062);
+        const sy = gy - p.sin(p.frameCount*0.045+i*0.65)*7;
+        p.noStroke(); p.fill(255,155,55,ha);
+        p.ellipse(sx,sy,2.2,14);
+      }
+    }
   }
 
-  else if(scroll < 0.60){
-
-    drawInfoLabel(
-
-      "LIFTING CONDENSATION LEVEL",
-
-`The lifting condensation level
-(LCL) is the height where rising
-air first becomes saturated and
-condensation begins.`
-
-    );
+  /* ── ATMOSPHERIC LAYER LINES ── */
+  function drawLayerLines(){
+    const layers = [
+      {y:.87, name:"SURFACE LAYER",      alt:"~0 m"},
+      {y:.67, name:"BOUNDARY LAYER",     alt:"0–1.5 km"},
+      {y:.38, name:"LOWER TROPOSPHERE",  alt:"1.5–3 km"},
+      {y:.15, name:"FREE TROPOSPHERE",   alt:"3–8 km"},
+    ];
+    layers.forEach(L=>{
+      const ly = p.height*L.y;
+      p.stroke(255,255,255,9); p.strokeWeight(1);
+      p.line(p.width*0.52, ly, p.width-18, ly);
+      p.noStroke();
+      p.fill(255,255,255,26); p.textFont('Courier New'); p.textSize(8.5); p.textAlign(p.RIGHT);
+      p.text(L.name, p.width-20, ly-5);
+      p.fill(255,255,255,15); p.textSize(8);
+      p.text(L.alt, p.width-20, ly+9);
+    });
   }
 
-  else if(scroll < 0.75){
-
-    drawInfoLabel(
-
-      "CONDENSATION",
-
-`Condensation is the conversion
-of water vapour into liquid water
-when relative humidity reaches
-100 percent.`
-
-    );
+  /* ── LCL LINE ── */
+  function drawLCL(){
+    const a = p.constrain(p.map(sc,.44,.53,0,1),0,1);
+    /* pulse when parcel is near */
+    const nearPulse = sc > 0.58 && sc < 0.68
+      ? 0.7 + 0.3*p.sin(p.frameCount*0.12) : 1;
+    const alpha = 175*a*nearPulse;
+    p.stroke(110,201,190,alpha); p.strokeWeight(1.3);
+    p.drawingContext.setLineDash([7,5]);
+    p.line(p.width*0.10, LCL_Y, p.width*0.92, LCL_Y);
+    p.drawingContext.setLineDash([]);
+    p.noStroke(); p.fill(110,201,190,215*a);
+    p.textFont('Courier New'); p.textSize(9); p.textAlign(p.LEFT);
+    p.text("LCL — Lifting Condensation Level", p.width*0.11, LCL_Y-7);
+    /* triangle marker */
+    p.fill(110,201,190,180*a);
+    p.triangle(p.width*0.09,LCL_Y, p.width*0.105,LCL_Y-5.5, p.width*0.105,LCL_Y+5.5);
   }
 
-  else{
-
-    drawInfoLabel(
-
-      "LATENT HEAT",
-
-`Latent heat is the heat released
-during condensation which warms
-the parcel and strengthens ascent.`
-
-    );
+  /* ── AIR MOLECULES ── */
+  function drawMols(){
+    mols.forEach(m=>{
+      m.w += 0.016;
+      m.x += m.vx + p.sin(m.w)*0.14;
+      m.y += m.vy - sc*0.22;
+      if(m.x<0) m.x=p.width; if(m.x>p.width) m.x=0;
+      if(m.y<0) m.y=p.height; if(m.y>p.height) m.y=0;
+      if(p.dist(m.x,m.y,P.x,P.y) > P.sz*1.5){
+        p.noStroke(); p.fill(155,205,255, m.a*0.72);
+        p.circle(m.x,m.y,m.r);
+      }
+    });
   }
-}
 
-/* GENERIC LABEL */
+  /* ── CLOUD DROPLETS ── */
+  function drawCloud(){
+    const intensity = p.constrain(p.map(sc,.62,.84,0,1),0,1);
+    if(p.frameCount%2===0 && cDrops.length<140){
+      cDrops.push({
+        x:P.x+p.random(-68,68), y:P.y+p.random(-42,42),
+        vx:p.random(-.45,.45), vy:p.random(-.9,-.18),
+        r:p.random(2.2,7), a:p.random(50,145), life:1
+      });
+    }
+    cDrops = cDrops.filter(d=>d.life>0);
+    cDrops.forEach(d=>{
+      d.x+=d.vx; d.y+=d.vy*0.22; d.life-=0.007;
+      p.noStroke(); p.fill(195,220,242, d.a*d.life*intensity);
+      p.circle(d.x,d.y,d.r);
+    });
+  }
 
-function drawInfoLabel(title,body){
+  /* ── RAIN ── */
+  function drawRain(){
+    const intensity = p.constrain(p.map(sc,.79,.96,0,1),0,1);
+    if(rDrops.length<200){
+      rDrops.push({
+        x:P.x+p.random(-150,150), y:P.y+p.random(0,25),
+        vy:p.random(5,12), len:p.random(8,20), a:p.random(65,150)
+      });
+    }
+    rDrops = rDrops.filter(d=>d.y<p.height+20);
+    rDrops.forEach(d=>{
+      d.y+=d.vy;
+      p.stroke(138,188,228, d.a*intensity); p.strokeWeight(1);
+      p.line(d.x,d.y, d.x-1,d.y+d.len);
+    });
+  }
 
-  const startX =
-    p.width * 0.34;
+  /* ── BUOYANCY ARROWS ── */
+  function drawArrows(){
+    const a = p.constrain(p.map(sc,.10,.22,0,1),0,1)
+            * p.constrain(p.map(sc,.60,.70,1,0),0,1);
+    if(a<=0) return;
+    const pulse = p.sin(p.frameCount*0.07)*5;
+    [-72,72].forEach(ox=>{
+      const ax=P.x+ox, ay=P.y+pulse;
+      p.stroke(212,168,74,185*a); p.strokeWeight(1.6);
+      p.line(ax,ay+24, ax,ay-16);
+      p.fill(212,168,74,185*a); p.noStroke();
+      p.triangle(ax,ay-26, ax-5.5,ay-15, ax+5.5,ay-15);
+    });
+  }
 
-  const startY =
-    p.height * 0.32;
+  /* ── PARCEL ── */
+  function drawParcel(st){
+    p.push();
 
-  const elbowX =
-    p.width * 0.54;
+    /* colour transitions */
+    let pr,pg,pb;
+    if(st<=1){
+      const t = sc/0.32;
+      pr=255; pg=p.lerp(210,242,t); pb=p.lerp(85,185,t);
+    } else if(st<=3){
+      const t=(sc-0.32)/0.31;
+      pr=p.lerp(240,208,t); pg=p.lerp(238,232,t); pb=p.lerp(195,255,t);
+    } else if(st===4){
+      pr=198; pg=224; pb=248;
+    } else {
+      const pulse=p.sin(p.frameCount*0.10)*0.5+0.5;
+      pr=p.lerp(238,255,pulse); pg=p.lerp(172,200,pulse); pb=p.lerp(65,95,pulse);
+    }
 
-  const elbowY =
-    p.height * 0.32;
+    /* glow layers */
+    const gc = st===5 ? 7 : 3;
+    const gs = st===5 ? (0.68+0.32*p.sin(p.frameCount*0.10)) : 0.48;
+    for(let i=gc;i>=1;i--){
+      p.noStroke(); p.fill(pr,pg,pb, (28-i*3)*gs);
+      p.circle(P.x,P.y, P.sz+i*15);
+    }
 
-  const endX =
-    parcel.x - 28;
+    /* body */
+    p.rectMode(p.CENTER); p.noStroke(); p.fill(pr,pg,pb,238);
+    p.rect(P.x,P.y, P.sz,P.sz, 11);
 
-  const endY =
-    parcel.y + 8;
+    /* eyes */
+    p.fill(14,18,44,215);
+    p.circle(P.x-8.5,P.y-7,5); p.circle(P.x+8.5,P.y-7,5);
 
-  /* CONNECTING LINE */
+    /* expression */
+    p.noFill(); p.stroke(14,18,44,215); p.strokeWeight(2.2);
+    if(st<=1){
+      p.arc(P.x,P.y+3.5, 17,13, 0,p.PI);            // happy
+    } else if(st===2){
+      p.arc(P.x,P.y+3.5, 14,10, 0,p.PI);            // determined
+    } else if(st===3){
+      p.noStroke(); p.fill(14,18,44,215);              // amazed O
+      p.circle(P.x,P.y+5.5,8);
+    } else if(st===4){
+      p.beginShape(); p.noFill(); p.stroke(14,18,44,215);
+      for(let x=-8;x<=8;x++){
+        p.curveVertex(P.x+x, P.y+5+p.sin(x*0.7+p.frameCount*0.13)*2.6);
+      }
+      p.endShape();                                    // squiggly (transforming)
+    } else {
+      p.arc(P.x,P.y+2, 21,16, 0,p.PI);              // thrilled
+    }
 
-  p.stroke(255);
+    p.pop();
+  }
 
-  p.strokeWeight(2);
+  /* ── HUD UPDATE ── */
+  function hud(sc, st){
+    const alt = Math.round(sc*5200);
+    const tmp = Math.round(30 - sc*47);
+    const hum = Math.min(100, Math.round(44 + sc*97));
 
-  p.line(
-    startX,
-    startY,
-    elbowX,
-    elbowY
-  );
+    document.getElementById('gAlt').style.width = (sc*100)+'%';
+    document.getElementById('vAlt').textContent =
+      alt>=1000 ? (alt/1000).toFixed(1)+' km' : alt+' m';
 
-  p.line(
-    elbowX,
-    elbowY,
-    endX,
-    endY
-  );
+    const tp = p.map(tmp,-17,30,0,100,true);
+    document.getElementById('gTmp').style.width = tp+'%';
+    document.getElementById('vTmp').textContent = (tmp>=0?'+':'')+tmp+'°C';
 
-  /* TITLE */
+    document.getElementById('gHum').style.width = hum+'%';
+    document.getElementById('vHum').textContent = hum+'%';
 
-  p.noStroke();
+    document.getElementById('pfill').style.width = (sc*100)+'%';
+    for(let i=0;i<6;i++){
+      const d = document.getElementById('d'+i);
+      d.className='dot'+(i===st?' active':i<st?' done':'');
+    }
+  }
 
-  p.fill(255);
+  /* ── STORY PANEL ── */
+  function setStory(st){
+    const el = document.getElementById('story');
+    el.classList.remove('show');
+    setTimeout(()=>{
+      const S = STAGES[st];
+      document.getElementById('sCh').textContent    = S.ch;
+      document.getElementById('sTitle').textContent = S.title;
+      document.getElementById('sBody').textContent  = S.body;
+      document.getElementById('sBox').textContent   = S.box;
+      el.classList.add('show');
+    }, 190);
+  }
 
-  p.textAlign(p.LEFT);
+  /* ── TOOLTIP on parcel hover ── */
+  const TT_TEXT = [
+    "I am a fluid parcel.\nA pocket of air with my\nown temperature & moisture.",
+    "Feel that? Buoyancy is\npushing me upward — I'm\nwarmer than the air around me.",
+    "Getting colder up here.\nI cool at 9.8°C per km\nas I rise.",
+    "Approaching the LCL —\nmy dew point. At 100% RH,\nsomething is about to happen.",
+    "I'm condensing!\nMy water vapour is\nbecoming tiny droplets.",
+    "Releasing latent heat!\nI'm warmer, more buoyant.\nThis is how storms grow."
+  ];
 
-  p.textStyle(p.BOLD);
+  p.mouseMoved = function(){
+    const d = p.dist(p.mouseX,p.mouseY,P.x,P.y);
+    const tt = document.getElementById('tooltip');
+    if(d < P.sz*1.4){
+      tt.style.opacity = 1;
+      tt.style.left = P.x+'px';
+      tt.style.top  = (P.y-P.sz)+'px';
+      tt.textContent = TT_TEXT[stg(sc)];
+    } else {
+      tt.style.opacity = 0;
+    }
+  };
 
-  p.textSize(18);
-
-  p.text(
-    title,
-    startX,
-    startY - 18
-  );
-
-  /* BODY */
-
-  p.textStyle(p.NORMAL);
-
-  p.textSize(13);
-
-  p.text(
-    body,
-    startX,
-    startY + 28
-  );
-}
-
-p.windowResized = function(){
-
-  p.resizeCanvas(
-    window.innerWidth,
-    window.innerHeight
-  );
-
-  parcel.x =
-    p.width * 0.72;
-};
-
+  p.windowResized = function(){
+    p.resizeCanvas(innerWidth,innerHeight);
+    P.x = p.width*0.62;
+    LCL_Y = p.height*0.38;
+  };
 });
-
 </script>
-
 </body>
 </html>

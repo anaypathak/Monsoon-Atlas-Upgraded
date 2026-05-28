@@ -5,6 +5,9 @@ router.get('/precipitation', (req, res) => {
   res.sendFile('precipitation.html', { root: './client/pages' });
 });
 
+router.get('/energy_sector', (req, res) => {
+  res.sendFile('energy_sector.html', { root: './client/pages' });
+});
 router.get('/understanding_terms', (req, res) => {
   res.sendFile('understanding_terms.html', { root: './client/pages' });
 });
