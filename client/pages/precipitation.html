@@ -375,6 +375,18 @@
       background: var(--navy); color: #fff;
       border-color: var(--navy);
     }
+    .share-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-top: 14px; padding: 10px 18px;
+      background: var(--blue); color: #fff;
+      border: 1px solid transparent; border-radius: 999px;
+      font-family: var(--font-b); font-size: 0.82rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      cursor: pointer; transition: background 0.2s, transform 0.2s;
+    }
+    .share-btn:hover {
+      background: #1647b7; transform: translateY(-1px);
+    }
 
     /* Year range */
     .year-range-label {
@@ -748,6 +760,8 @@
                 <input type="number" id="yearEndInput" min="1950" max="2020" value="2020" />
               </div>
             </div>
+            <button id="shareLinkBtn" class="share-btn" type="button">Copy share link</button>
+            <button id="downloadDataBtn" class="share-btn" type="button" style="background: #166534; ">Download Data</button>
           </div>
         </div>
 
@@ -1030,6 +1044,7 @@
       if (savedB && data_statename.stateName.includes(savedB)) stateB.value = savedB;
       else if (data_statename.stateName.length > 1) stateB.value = data_statename.stateName[1];
       else if (data_statename.stateName.length > 0) stateB.value = data_statename.stateName[0];
+      restoreStateFromUrl();
       loadChartData();
     })();
 
@@ -1037,7 +1052,7 @@
       page: "rainfall", selectedStateA: "", selectedStateB: "",
       yearStart: null, yearEnd: null, metricMode: "Mean",
       yearAxis: [], chartDataA: [], chartDataB: [],
-      insightWhat: "", insightWhy: ""
+      insightWhat: "", insightWhy: "", endpoint: "mean_average_rainfalls"
     };
 
     let rainfallChart = null;
@@ -1249,6 +1264,178 @@
       return { startYear: s, endYear: e };
     }
 
+    function endpointForMetric(metric) {
+      if (metric === "Extreme") return "extreme_state_rainfalls";
+      if (metric === "Dry Days") return "dry_state_rainfalls";
+      return "mean_average_rainfalls";
+    }
+    function metricForEndpoint(endpointName) {
+      if (endpointName === "extreme_state_rainfalls") return "Extreme";
+      if (endpointName === "dry_state_rainfalls") return "Dry Days";
+      return "Mean";
+    }
+    function updateShareUrl(replaceState = true) {
+      const params = new URLSearchParams();
+      params.set('stateA', stateA.value || '');
+      params.set('stateB', stateB.value || '');
+      params.set('start', document.getElementById('yearStart').value || '1950');
+      params.set('end', document.getElementById('yearEnd').value || '2020');
+      params.set('metric', currentPageContext.metricMode || metricForEndpoint(endpoints));
+      const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+      if (replaceState && window.history && window.history.replaceState) {
+        window.history.replaceState({}, '', url);
+      }
+      return url;
+    }
+    function copyShareLink() {
+      const shareBtn = document.getElementById('shareLinkBtn');
+      const url = updateShareUrl(true);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(() => {
+            const original = shareBtn.innerText;
+            shareBtn.innerText = 'Link copied!';
+            setTimeout(() => { shareBtn.innerText = original; }, 1800);
+          })
+          .catch(() => window.prompt('Copy this link', url));
+      } else {
+        window.prompt('Copy this link', url);
+      }
+    }
+
+    function downloadRainfallData() {
+      const downloadBtn = document.getElementById('downloadDataBtn');
+      const original = downloadBtn.innerText;
+      downloadBtn.innerText = 'Preparing...';
+      downloadBtn.disabled = true;
+
+      try {
+        const { startYear, endYear } = getSelectedRange();
+        const stateAName = stateA.value || '';
+        const stateBName = stateB.value || '';
+        const metricMode = currentPageContext.metricMode || 'Mean';
+
+        // Collect state A statistics
+        const stateAStats = {
+          max: document.getElementById('metAMax')?.innerText || '—',
+          min: document.getElementById('metAMin')?.innerText || '—',
+          mean: document.getElementById('metAMean')?.innerText || '—',
+          trend: document.getElementById('metATrend')?.innerText || '—',
+          variability: document.getElementById('metAVar')?.innerText || '—'
+        };
+
+        // Collect state B statistics
+        const stateBStats = {
+          max: document.getElementById('metBMax')?.innerText || '—',
+          min: document.getElementById('metBMin')?.innerText || '—',
+          mean: document.getElementById('metBMean')?.innerText || '—',
+          trend: document.getElementById('metBTrend')?.innerText || '—',
+          variability: document.getElementById('metBVar')?.innerText || '—'
+        };
+
+        // Create comprehensive JSON object
+        const downloadData = {
+          metadata: {
+            generatedAt: new Date().toISOString(),
+            title: 'Monsoon Atlas - Rainfall Analysis Data',
+            dataType: metricMode
+          },
+          yearRange: {
+            start: startYear,
+            end: endYear,
+            totalYears: endYear - startYear + 1
+          },
+          stateA: {
+            name: stateAName,
+            yearlyData: currentPageContext.yearAxis || [],
+            rainfallValues: currentPageContext.chartDataA || [],
+            statistics: stateAStats
+          },
+          stateB: {
+            name: stateBName,
+            yearlyData: currentPageContext.yearAxis || [],
+            rainfallValues: currentPageContext.chartDataB || [],
+            statistics: stateBStats
+          },
+          comparisonMetric: metricMode
+        };
+
+        // Create and download JSON file
+        const jsonString = JSON.stringify(downloadData, null, 2);
+        const blob = new Blob([jsonString], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `rainfall_data_${stateAName}_${stateBName}_${startYear}-${endYear}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        // Reset button
+        downloadBtn.innerText = 'Downloaded!';
+        setTimeout(() => {
+          downloadBtn.innerText = original;
+          downloadBtn.disabled = false;
+        }, 1500);
+      } catch (err) {
+        console.error('Download error:', err);
+        downloadBtn.innerText = 'Download failed';
+        setTimeout(() => {
+          downloadBtn.innerText = original;
+          downloadBtn.disabled = false;
+        }, 1500);
+      }
+    }
+    function copyShareLink() {
+      const shareBtn = document.getElementById('shareLinkBtn');
+      const url = updateShareUrl(true);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(() => {
+            const original = shareBtn.innerText;
+            shareBtn.innerText = 'Link copied!';
+            setTimeout(() => { shareBtn.innerText = original; }, 1800);
+          })
+          .catch(() => window.prompt('Copy this link', url));
+      } else {
+        window.prompt('Copy this link', url);
+      }
+    }
+    function restoreStateFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const qA = params.get('stateA');
+      const qB = params.get('stateB');
+      const qStart = parseInt(params.get('start'), 10);
+      const qEnd = parseInt(params.get('end'), 10);
+      const qMetric = params.get('metric');
+      const validMetric = ['Mean', 'Extreme', 'Dry Days'];
+
+      if (qA && Array.from(stateA.options).some(o => o.value === qA)) {
+        stateA.value = qA;
+      }
+      if (qB && Array.from(stateB.options).some(o => o.value === qB)) {
+        stateB.value = qB;
+      }
+      if (Number.isFinite(qStart) && qStart >= 1950 && qStart <= 2020) {
+        document.getElementById('yearStart').value = qStart;
+        document.getElementById('yearStartInput').value = qStart;
+      }
+      if (Number.isFinite(qEnd) && qEnd >= 1950 && qEnd <= 2020) {
+        document.getElementById('yearEnd').value = qEnd;
+        document.getElementById('yearEndInput').value = qEnd;
+      }
+      if (validMetric.includes(qMetric)) {
+        const metricBtn = Array.from(document.querySelectorAll('.ext_dry')).find(b => b.textContent.trim() === qMetric);
+        if (metricBtn) {
+          Array.from(document.querySelectorAll('.ext_dry')).forEach(b => b.classList.remove('active'));
+          metricBtn.classList.add('active');
+          endpoints = endpointForMetric(qMetric);
+        }
+      }
+      getSelectedRange();
+    }
+
     async function generateInsightsFromStats(stateAData, stateAName, stateBData, stateBName, startYear, endYear, endpoint) {
       try {
         const metricLabel = endpoint === 'extreme_state_rainfalls' ? 'Extreme Events' : endpoint === 'dry_state_rainfalls' ? 'Dry Days' : 'Mean Rainfall';
@@ -1326,6 +1513,7 @@
           yearAxis: dataA.years || [], chartDataA: dataA.rainfall || [], chartDataB: dataB.rainfall || [],
           insightWhat: document.getElementById("insightWhat")?.innerText || "", endpoint: endpoints
         };
+        updateShareUrl(true);
       } catch (err) { console.error('Chart load error:', err); }
     }
 
@@ -1347,7 +1535,7 @@
         Array.from(buttons).forEach(b => b.classList.remove("active"));
         e.currentTarget.classList.add("active");
         const v = e.currentTarget.textContent.trim();
-        endpoints = v === "Extreme" ? "extreme_state_rainfalls" : v === "Dry Days" ? "dry_state_rainfalls" : "mean_average_rainfalls";
+        endpoints = endpointForMetric(v);
         debouncedLoad();
       });
     });
@@ -1363,6 +1551,8 @@
 
     stateA.addEventListener("change", () => { localStorage.setItem('precipitation_stateA', stateA.value); debouncedLoad(); });
     stateB.addEventListener("change", () => { localStorage.setItem('precipitation_stateB', stateB.value); debouncedLoad(); });
+    document.getElementById('shareLinkBtn')?.addEventListener('click', copyShareLink);
+    document.getElementById('downloadDataBtn')?.addEventListener('click', downloadRainfallData);
 
     /* Scroll reveal */
     const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); }), { threshold: 0.06 });

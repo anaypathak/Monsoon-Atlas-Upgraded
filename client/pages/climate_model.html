@@ -538,7 +538,8 @@
       <div class="chip" id="chip-f">No Forcing</div>
       <div class="chip" id="chip-m">No Models</div>
       <div class="chip" id="chip-s" style="display:none">SSP245</div>
-      <div style="margin-left:auto;">
+      <div style="margin-left:auto;display:flex;gap:12px;">
+        <button class="hbtn" onclick="downloadClimateJSON()">⬇ Download JSON</button>
         <button class="hbtn" onclick="exportChart()">↓ Export PNG</button>
       </div>
     </div>
@@ -571,7 +572,8 @@
         </div>
         <div class="pbar" id="pbar"></div>
       </div>
-      <div class="pipe-right">
+      <div class="pipe-right" style="display:flex;gap:8px;">
+        <button class="btn" onclick="downloadClimateJSON()">JSON</button>
         <button class="btn" onclick="exportChart()">↓ PNG</button>
       </div>
     </div>
@@ -1478,7 +1480,134 @@ async function callAI(ticked,forc,ss){
   }catch(err){ab.className='ai-body';ab.innerHTML=`<span style="font-size:0.75rem;color:var(--ink-40);font-weight:300;">Unable to reach AI insight service.</span>`;}
 }
 
-function exportChart(){const ids=['plotDiv','forcingDiv','projDiv'];Plotly.downloadImage(ids[curTab],{format:'png',width:1920,height:1080,filename:`CMIP6_Step${curTab+1}`,scale:3});}
+function downloadClimateJSON(){
+  const btnTop=document.querySelector('button[onclick="downloadClimateJSON()"]');
+  if(!btnTop)return;
+  const original=btnTop.innerText;
+  btnTop.innerText='Preparing...';btnTop.disabled=true;
+  
+  try{
+    let tabName='',selectedModels=[],selectedData={};
+    const timestamp=new Date().toISOString();
+    
+    if(curTab===0){
+      tabName='Taylor Diagram - Model Evaluation';
+      selectedModels=MODELS.filter(m=>m.ticked).map(m=>m.name);
+      selectedData={
+        metric:curMetric||'rmse',
+        sortMetric:tMetric||'rmse',
+        taylor_metrics:MODELS.filter(m=>m.ticked).map(m=>({
+          name:m.name,
+          correlation:m.corr,
+          mae:m.mae,
+          rmse:m.rmse,
+          bias:m.bias,
+          std:m.std,
+          rmsd:m.rmsd
+        }))
+      };
+    }else if(curTab===1){
+      tabName='Attribution - Forcing Analysis';
+      selectedModels=ATTR_MODELS.filter(m=>m.ticked).map(m=>m.name);
+      const forcData=FORC[curForc]||FORC.ghg;
+      selectedData={
+        forcing:curForc,
+        forcingLabel:forcData.full,
+        forcingDescription:forcData.desc,
+        metric:curMetric||'trend',
+        models:selectedModels.map(name=>({
+          name:name,
+          series:getModelSeries(name)
+        }))
+      };
+    }else if(curTab===2){
+      tabName='Projection - Future Scenarios';
+      selectedModels=getTickedProjModels();
+      const projYears=Array.from({length:86},(_,i)=>2015+i);
+      selectedData={
+        scenario:curSSP,
+        scenarioLabel:SSPP[curSSP]?.label||curSSP,
+        yearRange:[2015,2100],
+        projectionYears:projYears,
+        models:selectedModels.map(name=>({
+          name:name,
+          precipitation:getProjSeries(name,curSSP)||[],
+          trend:(projTrend(getProjSeries(name,curSSP)||[])||0).toFixed(3)
+        }))
+      };
+    }
+    
+    const exportData={
+      metadata:{
+        title:'Monsoon Atlas - CMIP6 Climate Model Analysis',
+        generatedAt:timestamp,
+        currentTab:tabName,
+        dataVersion:'1.0'
+      },
+      tabInfo:{
+        step:curTab+1,
+        name:tabName
+      },
+      selectedModels:selectedModels,
+      selectedData:selectedData,
+      climateContext:{
+        imdBaseline:getIMD(),
+        baselineYears:BASELINE_YEARS,
+        forcingDefinitions:FORC,
+        sspDefinitions:SSPP
+      }
+    };
+    
+    const jsonStr=JSON.stringify(exportData,null,2);
+    const blob=new Blob([jsonStr],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;
+    const tabLabel=curTab===0?'eval':curTab===1?'attr':'proj';
+    link.download=`climate_model_${tabLabel}_${Date.now()}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    btnTop.innerText='Downloaded!';
+    setTimeout(()=>{btnTop.innerText=original;btnTop.disabled=false;},1500);
+  }catch(err){
+    console.error('Download error:',err);
+    btnTop.innerText='Failed';
+    setTimeout(()=>{btnTop.innerText=original;btnTop.disabled=false;},1500);
+  }
+}
+
+function exportChart(){
+  const ids=['plotDiv','forcingDiv','projDiv'];
+  const chartId=ids[curTab];
+  
+  const layout=document.getElementById(chartId)?._fullLayout;
+  if(layout){
+    const original_paper_bgcolor=layout.paper_bgcolor;
+    const original_plot_bgcolor=layout.plot_bgcolor;
+    Plotly.relayout(chartId,{paper_bgcolor:'#ffffff',plot_bgcolor:'#ffffff'});
+    
+    setTimeout(()=>{
+      Plotly.downloadImage(chartId,{
+        format:'png',
+        width:1920,
+        height:1080,
+        filename:`CMIP6_Step${curTab+1}_${Date.now()}`,
+        scale:3
+      });
+      setTimeout(()=>{
+        Plotly.relayout(chartId,{
+          paper_bgcolor:original_paper_bgcolor,
+          plot_bgcolor:original_plot_bgcolor
+        });
+      },500);
+    },100);
+  }else{
+    Plotly.downloadImage(chartId,{format:'png',width:1920,height:1080,filename:`CMIP6_Step${curTab+1}`,scale:3});
+  }
+}
 
 window.addEventListener('load',function(){
   loadForcingConfig();loadTaylorModels();loadSSPModels();

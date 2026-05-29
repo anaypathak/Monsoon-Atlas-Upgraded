@@ -1,11 +1,1265 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Energy Sector | Monsoon Atlas</title>
+  <link rel="icon" type="image/x-icon" href="../public/images/ma_logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white:    #ffffff;
+      --cream:    #f8f6f1;
+      --warm:     #f0ede6;
+      --light:    #e8e4db;
+      --ink:      #0f0d0a;
+      --ink-70:   #4a4740;
+      --ink-40:   #8c897f;
+      --ink-15:   rgba(15,13,10,0.11);
+      --ink-06:   rgba(15,13,10,0.04);
+      --navy:     #162b55;
+      --blue:     #1a56c4;
+      --blue-lt:  #eaeffb;
+      --gold:     #b07d2a;
+      --gold-lt:  #f5edda;
+      --teal:     #0a6b5e;
+      --teal-lt:  #e0f0ed;
+      --amber:    #d97706;
+      --amber-lt: #fef3c7;
+      --red:      #b91c1c;
+      --green:    #166534;
+      --font-d:   'Playfair Display', Georgia, serif;
+      --font-b:   'DM Sans', system-ui, sans-serif;
+      --font-m:   'DM Mono', monospace;
+    }
+
+    html, body {
+      font-family: var(--font-b);
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--light); border-radius: 2px; }
+
+    /* ── NAV ── */
+    .glass {
+      background: rgba(8,8,9,0.84);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 4px 40px rgba(0,0,0,0.18);
+    }
+
+    /* ── CONSTRUCTION ── */
+    .construction-banner {
+      background: var(--cream); border-bottom: 1px solid var(--ink-15);
+      color: var(--ink-40); padding: 9px 20px; text-align: center;
+      font-size: 10px; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase;
+    }
+
+    /* ── HERO ── */
+    .page-hero {
+      display: grid; grid-template-columns: 1fr 1fr;
+      min-height: 52vh; background: var(--white);
+      border-bottom: 1px solid var(--ink-15);
+    }
+    .page-hero-left {
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 140px 64px 60px 96px;
+    }
+    .page-hero-right {
+      position: relative; overflow: hidden; background: var(--warm);
+    }
+    .page-hero-right img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: brightness(0.78) saturate(0.75);
+    }
+    .page-hero-right::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(270deg, transparent 40%, var(--white) 100%);
+      z-index: 1; pointer-events: none;
+    }
+    .hero-cap {
+      position: absolute; z-index: 2; bottom: 20px; right: 20px;
+      font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+    .page-tag {
+      font-size: 10px; font-weight: 500; letter-spacing: 0.24em;
+      text-transform: uppercase; color: var(--amber);
+      margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+    }
+    .page-tag::before {
+      content: ''; display: inline-block; width: 24px; height: 1px;
+      background: var(--amber); flex-shrink: 0;
+    }
+    .page-headline {
+      font-family: var(--font-d);
+      font-size: clamp(2.4rem, 4vw, 4.6rem);
+      font-weight: 700; line-height: 1.0; letter-spacing: -0.025em; color: var(--ink);
+    }
+    .page-headline em { font-style: italic; color: var(--gold); }
+    .page-sub {
+      font-size: 0.92rem; font-weight: 300; color: var(--ink-70);
+      line-height: 1.85; margin-top: 18px; max-width: 400px;
+    }
+
+    /* ── STAT BAND ── */
+    .stat-band {
+      background: var(--navy); border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: grid; grid-template-columns: repeat(4,1fr);
+    }
+    .stat-cell {
+      padding: 20px 28px; border-right: 1px solid rgba(255,255,255,0.07);
+      text-align: center;
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--font-d); font-size: clamp(2.4rem,4vw,3.5rem);
+      font-weight: 700; font-style: italic; color: #fff; line-height: 1;
+    }
+    .stat-num sup { font-size: 1rem; color: rgba(255,255,255,0.45); font-style: normal; vertical-align: super; }
+    .stat-lbl {
+      font-size: 9px; font-weight: 400; letter-spacing: 0.18em;
+      text-transform: uppercase; color: rgba(255,255,255,0.3); margin-top: 8px;
+    }
+
+    /* ── TICKER ── */
+    .ticker-wrap {
+      overflow: hidden; background: var(--white);
+      border-top: 1px solid var(--ink-15); border-bottom: 1px solid var(--ink-15);
+      padding: 12px 0; white-space: nowrap;
+    }
+    .ticker-inner { display: inline-block; animation: ticker 32s linear infinite; }
+    .ticker-item {
+      display: inline-block; font-size: 10px; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--ink-40); padding: 0 44px;
+    }
+    .ticker-item b { color: var(--amber); font-weight: 500; margin-right: 4px; }
+    .ticker-sep { color: var(--ink-15); margin: 0 16px; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ── SECTION SHELL ── */
+    .section-wrap { max-width: 1400px; margin: 0 auto; padding: 64px 96px; }
+    .section-label {
+      font-size: 10px; font-weight: 500; letter-spacing: 0.24em;
+      text-transform: uppercase; color: var(--amber);
+      margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+    }
+    .section-label::before {
+      content: ''; width: 20px; height: 1px; background: var(--amber); flex-shrink: 0;
+    }
+    .section-title {
+      font-family: var(--font-d); font-size: clamp(2rem,3.5vw,3rem);
+      font-weight: 700; letter-spacing: -0.02em; color: var(--ink); line-height: 1.05;
+      margin-bottom: 8px;
+    }
+    .section-title em { font-style: italic; color: var(--gold); }
+    .section-sub {
+      font-size: 0.92rem; font-weight: 300; color: var(--ink-70);
+      line-height: 1.8; max-width: 560px; margin-bottom: 36px;
+    }
+
+    /* ── PANEL CARD ── */
+    .panel {
+      background: var(--white); border: 1px solid var(--ink-15);
+    }
+    .panel-hdr {
+      padding: 20px 28px 16px; border-bottom: 1px solid var(--ink-15);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel-title {
+      font-family: var(--font-d); font-size: 1.15rem; font-weight: 700; color: var(--ink);
+    }
+    .panel-body { padding: 24px 28px; }
+
+    /* ── CONTROLS ── */
+    .ctrl-label {
+      font-size: 9px; font-weight: 500; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--ink-40); margin-bottom: 7px; display: block;
+    }
+    select, input[type=number] {
+      width: 100%; padding: 9px 30px 9px 12px;
+      border: 1px solid var(--ink-15); background: var(--cream); color: var(--ink);
+      font-family: var(--font-b); font-size: 0.82rem; font-weight: 300;
+      outline: none; cursor: pointer; transition: border-color 0.2s;
+      appearance: none; -webkit-appearance: none;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238c897f'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+    }
+    select:hover, input[type=number]:hover { border-color: var(--ink-40); }
+    select:focus, input[type=number]:focus { border-color: var(--navy); }
+    input[type=number] { padding-right: 12px; }
+
+    .toggle-group { display: flex; gap: 5px; flex-wrap: wrap; }
+    .tog {
+      font-size: 10px; font-weight: 400; padding: 7px 14px;
+      border: 1px solid var(--ink-15); background: var(--white); color: var(--ink-70);
+      cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em;
+    }
+    .tog:hover { border-color: var(--amber); color: var(--amber); }
+    .tog.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    input[type=range] {
+      -webkit-appearance: none; width: 100%; height: 3px;
+      background: var(--ink-15); border-radius: 2px; outline: none; cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--navy); border: 2px solid var(--white);
+      box-shadow: 0 1px 4px rgba(22,43,85,0.3); cursor: pointer;
+    }
+
+    /* ── INSIGHT CARD ── */
+    .insight-card {
+      background: var(--cream); border: 1px solid var(--ink-15); padding: 20px 24px;
+    }
+    .insight-eyebrow {
+      font-size: 9px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--teal); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+    }
+    .insight-eyebrow::before { content: ''; width: 14px; height: 1px; background: var(--teal); flex-shrink: 0; }
+    .insight-body { font-size: 0.9rem; font-weight: 300; color: var(--ink-70); line-height: 1.8; }
+
+    /* ── MAP PLACEHOLDER ── */
+    .india-map-wrap {
+      position: relative; background: var(--warm);
+      border: 1px solid var(--ink-15);
+      overflow: hidden; min-height: 480px;
+    }
+    #india-svg { width: 100%; height: 100%; }
+
+    /* ── LEGEND ── */
+    .legend-bar {
+      display: flex; gap: 0; border: 1px solid var(--ink-15); overflow: hidden;
+    }
+    .legend-seg {
+      flex: 1; height: 10px;
+    }
+    .legend-labels {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-m); font-size: 9px; color: var(--ink-40); margin-top: 4px;
+    }
+
+    /* ── METRIC CARDS ── */
+    .metric-mini {
+      background: var(--white); border: 1px solid var(--ink-15);
+      padding: 16px 18px;
+    }
+    .metric-mini-label {
+      font-size: 9px; font-weight: 500; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--ink-40); margin-bottom: 6px;
+    }
+    .metric-mini-value {
+      font-family: var(--font-d); font-size: 1.7rem; font-weight: 700;
+      font-style: italic; color: var(--ink); line-height: 1;
+    }
+    .metric-mini-sub { font-size: 0.75rem; color: var(--ink-40); font-weight: 300; margin-top: 3px; }
+
+    /* ── RANKING TABLE ── */
+    .rank-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--ink-15);
+    }
+    .rank-row:last-child { border-bottom: none; }
+    .rank-num {
+      font-family: var(--font-m); font-size: 10px; color: var(--ink-40);
+      width: 24px; text-align: right; flex-shrink: 0;
+    }
+    .rank-name { font-size: 0.82rem; flex: 1; color: var(--ink); font-weight: 400; }
+    .rank-val {
+      font-family: var(--font-m); font-size: 0.78rem; color: var(--ink-70);
+      flex-shrink: 0;
+    }
+    .rank-bar-wrap { flex: 1; height: 3px; background: var(--ink-15); max-width: 80px; }
+    .rank-bar { height: 100%; background: var(--amber); }
+
+    /* ── CALCULATOR ── */
+    .calc-result {
+      background: var(--navy); padding: 20px 24px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0;
+    }
+    .calc-result-item { padding: 0 20px; border-right: 1px solid rgba(255,255,255,0.08); text-align: center; }
+    .calc-result-item:first-child { padding-left: 0; }
+    .calc-result-item:last-child { border-right: none; padding-right: 0; }
+    .calc-result-label { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 6px; }
+    .calc-result-val { font-family: var(--font-d); font-size: 1.5rem; font-weight: 700; font-style: italic; color: #fff; line-height: 1; }
+    .calc-result-unit { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 3px; }
+
+    /* ── SECTION DIVIDER ── */
+    .section-divider { border-top: 1px solid var(--ink-15); }
+
+    /* ── REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s cubic-bezier(0.22,1,0.36,1), transform 0.8s cubic-bezier(0.22,1,0.36,1); }
+    .reveal.show { opacity: 1; transform: none; }
+    .reveal.d1 { transition-delay: 0.1s; }
+    .reveal.d2 { transition-delay: 0.22s; }
+
+    /* ── CHART CONTAINER ── */
+    .chart-wrap { position: relative; }
+
+    /* ── FOOTER ── */
+    .footer { background: var(--cream); border-top: 1px solid var(--ink-15); padding: 44px 96px; }
+    .footer-copy { font-size: 10px; letter-spacing: 0.08em; color: var(--ink-40); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      .section-wrap { padding: 48px 40px; }
+      .page-hero { grid-template-columns: 1fr; }
+      .page-hero-right { min-height: 42vw; order: -1; }
+      .page-hero-left { padding: 72px 40px 48px; }
+      .stat-band { grid-template-columns: 1fr 1fr; }
+      .stat-cell:nth-child(2) { border-right: none; }
+    }
+    @media (max-width: 680px) {
+      .section-wrap { padding: 36px 20px; }
+      .stat-band { grid-template-columns: 1fr 1fr; }
+      .calc-result { grid-template-columns: 1fr; gap: 16px; }
+    }
+  </style>
 </head>
 <body>
-    Energy Sector
+
+  <!-- BANNER -->
+  <div class="construction-banner">
+    Website under construction &nbsp;—&nbsp; data shown is illustrative
+  </div>
+
+  <!-- NAV -->
+  <nav class="glass fixed top-5 inset-x-0 mx-auto text-white z-50 w-[95%] max-w-5xl rounded-full px-8 py-1">
+    <div class="flex justify-between items-center gap-12">
+      <a href="/"><img src="/public/images/ma_logo.png" alt="Monsoon Atlas" class="h-16 rounded-2xl p-1 object-contain"></a>
+      <div class="hidden md:flex gap-8 text-sm text-white">
+        <a href="/" class="hover:text-blue-400">Home</a>
+        <a href="/pages/precipitation" class="hover:text-blue-400">Rainfall</a>
+        <a href="/pages/climate_model" class="hover:text-blue-400">Climate Models</a>
+        <a href="/pages/physics" class="hover:text-blue-400">Physics</a>
+        <a href="/pages/energy_sector" style="color:#f59e0b;">Energy Sector</a>
+        <a href="/pages/understanding_terms" class="hover:text-blue-400">Understand Terms</a>
+        <a href="/pages/people" class="hover:text-blue-400">People</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="page-hero">
+    <div class="page-hero-left">
+      <p class="page-tag">Renewable Energy</p>
+      <h1 class="page-headline">Energy &amp;<br /><em>Monsoon</em></h1>
+      <p class="page-sub">
+        The Indian Summer Monsoon is the single largest driver of renewable energy
+        variability across the subcontinent — shaping solar potential, wind power,
+        and grid reliability from June through September.
+      </p>
+    </div>
+    <div class="page-hero-right">
+      <img src="../public/images/silhouette-windmills-field-sunset.jpg" alt="Wind turbines at sunset" />
+      <p class="hero-cap">JJAS Solar &amp; Wind Analysis</p>
+    </div>
+  </section>
+
+  <!-- STAT BAND -->
+  <div class="stat-band reveal">
+    <div class="stat-cell">
+      <div class="stat-num"><span class="counter" data-target="63">0</span><sup>GW</sup></div>
+      <p class="stat-lbl">India Installed Solar Capacity</p>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num"><span class="counter" data-target="45">0</span><sup>days</sup></div>
+      <p class="stat-lbl">Avg. Solar Loss Days — Kerala</p>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num"><span class="counter" data-target="8">0</span><sup>days</sup></div>
+      <p class="stat-lbl">Avg. Solar Loss Days — Rajasthan</p>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num"><span class="counter" data-target="40">0</span><sup>%</sup></div>
+      <p class="stat-lbl">Solar Output Drop During JJAS</p>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-inner">
+      <span class="ticker-item"><b>Solar Potential</b> Inversely proportional to rainfall</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>Wind Power</b> Peaks during monsoon low-level jet</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>JJAS</b> June–September critical energy window</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>Rajasthan</b> Highest solar potential year-round</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>SSP585</b> Projects 12% further solar reduction by 2080</span>
+      <span class="ticker-sep">·</span>
+      <!-- duplicate for loop -->
+      <span class="ticker-item"><b>Solar Potential</b> Inversely proportional to rainfall</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>Wind Power</b> Peaks during monsoon low-level jet</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>JJAS</b> June–September critical energy window</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>Rajasthan</b> Highest solar potential year-round</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>SSP585</b> Projects 12% further solar reduction by 2080</span>
+      <span class="ticker-sep">·</span>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 1: SOLAR POTENTIAL MAP ══════════════════════ -->
+  <div class="section-divider">
+    <div class="section-wrap reveal">
+      <p class="section-label">Section 01 · Spatial Analysis</p>
+      <h2 class="section-title">Solar Potential <em>Map</em></h2>
+      <p class="section-sub">
+        Dry days per year — the inverse of the rainfall map — directly represent solar generation
+        potential. States with fewer monsoon rain days retain more solar hours.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Map -->
+        <div class="lg:col-span-2">
+          <div class="panel">
+            <div class="panel-hdr">
+              <span class="panel-title">Annual Dry Days by State</span>
+              <div class="flex gap-2">
+                <button class="tog active" onclick="setMapMode('solar')" id="map-tog-solar">Solar Days</button>
+                <button class="tog" onclick="setMapMode('loss')" id="map-tog-loss">Loss Days</button>
+              </div>
+            </div>
+            <div class="panel-body" style="padding:0;">
+              <div class="india-map-wrap" style="min-height:420px;">
+                <canvas id="india-bars-canvas" style="width:100%;height:100%;min-height:420px;display:block;"></canvas>
+              </div>
+              <!-- Legend -->
+              <div style="padding:16px 24px; border-top:1px solid var(--ink-15);">
+                <div class="legend-bar" id="map-legend-bar">
+                  <div class="legend-seg" style="background:#fef9ee;"></div>
+                  <div class="legend-seg" style="background:#fed7aa;"></div>
+                  <div class="legend-seg" style="background:#fb923c;"></div>
+                  <div class="legend-seg" style="background:#ea580c;"></div>
+                  <div class="legend-seg" style="background:#9a3412;"></div>
+                </div>
+                <div class="legend-labels">
+                  <span id="leg-low">Low (100 days)</span>
+                  <span id="leg-mid">Medium (200)</span>
+                  <span id="leg-high">High (300+ days)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rankings -->
+        <div class="flex flex-col gap-4">
+          <div class="panel" style="flex:1;">
+            <div class="panel-hdr"><span class="panel-title" id="rank-title">Top Solar States</span></div>
+            <div class="panel-body" style="padding:16px 20px;">
+              <div id="rank-list"></div>
+            </div>
+          </div>
+          <div class="insight-card">
+            <p class="insight-eyebrow">Key Insight</p>
+            <p class="insight-body" id="map-insight">
+              Rajasthan and Gujarat receive 280–300 sunny days annually — even during JJAS they retain 
+              high solar potential due to the rain shadow from the Aravalli range.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 2: STATE COMPARISON ═════════════════════════ -->
+  <div class="section-divider" style="background:var(--white);">
+    <div class="section-wrap reveal">
+      <p class="section-label">Section 02 · Comparison Tool</p>
+      <h2 class="section-title">State <em>Comparison</em></h2>
+      <p class="section-sub">
+        Compare solar potential days and energy loss days between any two states across the full
+        1950–2020 observational record.
+      </p>
+
+      <div class="panel">
+        <div class="panel-hdr">
+          <span class="panel-title">Solar Days vs. Energy Loss Days</span>
+        </div>
+        <div class="panel-body">
+
+          <!-- Controls -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-5 mb-8 pb-8" style="border-bottom:1px solid var(--ink-15);">
+            <div>
+              <label class="ctrl-label">State A</label>
+              <select id="stateA-energy"></select>
+            </div>
+            <div>
+              <label class="ctrl-label">State B</label>
+              <select id="stateB-energy"></select>
+            </div>
+            <div>
+              <label class="ctrl-label">Metric</label>
+              <div class="toggle-group">
+                <button class="tog active" onclick="setEnergyMetric('solar')" id="etog-solar">Solar Days</button>
+                <button class="tog" onclick="setEnergyMetric('loss')" id="etog-loss">Loss Days</button>
+              </div>
+            </div>
+            <div>
+              <label class="ctrl-label">
+                Year Range &nbsp;<span style="font-family:var(--font-m);font-size:11px;color:var(--ink);" id="year-range-lbl">1950–2020</span>
+              </label>
+              <input type="range" id="yr-s" min="1950" max="2015" value="1950" oninput="onYrChange()">
+              <input type="range" id="yr-e" min="1955" max="2020" value="2020" oninput="onYrChange()" style="margin-top:6px;">
+            </div>
+          </div>
+
+          <!-- Chart + Stats -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2">
+              <div class="chart-wrap" style="height:360px;">
+                <canvas id="compare-chart"></canvas>
+              </div>
+              <!-- Chart legend -->
+              <div style="display:flex;justify-content:center;gap:24px;margin-top:14px;padding-top:12px;border-top:1px solid var(--ink-15);">
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-70);">
+                  <div style="width:24px;height:2px;background:var(--navy);"></div>
+                  <span id="legend-a-lbl">State A</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-70);">
+                  <div style="width:24px;height:2px;background:var(--amber);"></div>
+                  <span id="legend-b-lbl">State B</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats panel -->
+            <div style="background:var(--navy);padding:24px;">
+              <p style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.07);">State Statistics</p>
+              <div style="margin-bottom:20px;">
+                <p style="font-family:var(--font-d);font-size:1rem;font-weight:700;font-style:italic;color:#fff;margin-bottom:12px;" id="stat-a-name">State A</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <div><div style="font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;">Mean</div><div style="font-family:var(--font-d);font-size:1.3rem;color:#fff;font-style:italic;" id="stat-a-mean">—</div></div>
+                  <div><div style="font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;">Max</div><div style="font-family:var(--font-d);font-size:1.3rem;color:#fff;font-style:italic;" id="stat-a-max">—</div></div>
+                  <div><div style="font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;">Min</div><div style="font-family:var(--font-d);font-size:1.3rem;color:#fff;font-style:italic;" id="stat-a-min">—</div></div>
+                  <div><div style="font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;">Trend</div><div style="font-family:var(--font-m);font-size:0.82rem;color:rgba(255,255,255,0.7);" id="stat-a-trend">—</div></div>
+                </div>
+              </div>
+              <div style="padding-top:16px;border-top:1px solid rgba(255,255,255,0.07);">
+                <p style="font-family:var(--font-d);font-size:1rem;font-weight:700;font-style:italic;color:#fff;margin-bottom:12px;" id="stat-b-name">State B</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <div><div style="font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;">Mean</div><div style="font-family:var(--font-d);font-size:1.3rem;color:#fff;font-style:italic;" id="stat-b-mean">—</div></div>
+                  <div><div style="font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;">Max</div><div style="font-family:var(--font-d);font-size:1.3rem;color:#fff;font-style:italic;" id="stat-b-max">—</div></div>
+                  <div><div style="font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;">Min</div><div style="font-family:var(--font-d);font-size:1.3rem;color:#fff;font-style:italic;" id="stat-b-min">—</div></div>
+                  <div><div style="font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;">Trend</div><div style="font-family:var(--font-m);font-size:0.82rem;color:rgba(255,255,255,0.7);" id="stat-b-trend">—</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Insight -->
+          <div class="insight-card" style="margin-top:20px;">
+            <p class="insight-eyebrow">Reading This Chart</p>
+            <p class="insight-body" id="comparison-insight">
+              Higher solar days = more generation potential. Higher loss days = more disruption from extreme rainfall events.
+              The gap between two states reveals how differently the monsoon affects their energy security.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3: ENERGY LOSS CALCULATOR ══════════════════ -->
+  <div class="section-divider">
+    <div class="section-wrap reveal">
+      <p class="section-label">Section 03 · Impact Calculator</p>
+      <h2 class="section-title">Monsoon Energy <em>Loss Calculator</em></h2>
+      <p class="section-sub">
+        Estimate the annual energy generation lost to monsoon cloud cover and extreme rainfall
+        based on installed capacity and state-specific loss day data.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Calculator inputs -->
+        <div class="panel">
+          <div class="panel-hdr"><span class="panel-title">Calculator Inputs</span></div>
+          <div class="panel-body">
+            <div class="grid grid-cols-1 gap-5">
+              <div>
+                <label class="ctrl-label">Select State</label>
+                <select id="calc-state" onchange="runCalc()"></select>
+              </div>
+              <div>
+                <label class="ctrl-label">Installed Solar Capacity (MW)</label>
+                <input type="number" id="calc-capacity" value="100" min="1" max="50000" oninput="runCalc()">
+              </div>
+              <div>
+                <label class="ctrl-label">Average Daily Peak Hours</label>
+                <input type="number" id="calc-hours" value="5.5" min="1" max="12" step="0.5" oninput="runCalc()">
+              </div>
+              <div>
+                <label class="ctrl-label">Plant Load Factor (%)</label>
+                <input type="number" id="calc-plf" value="22" min="5" max="40" oninput="runCalc()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="flex flex-col gap-4">
+          <div class="calc-result">
+            <div class="calc-result-item">
+              <div class="calc-result-label">Annual Generation</div>
+              <div class="calc-result-val" id="calc-annual">—</div>
+              <div class="calc-result-unit">MWh / year</div>
+            </div>
+            <div class="calc-result-item">
+              <div class="calc-result-label">Monsoon Loss</div>
+              <div class="calc-result-val" id="calc-loss">—</div>
+              <div class="calc-result-unit">MWh lost</div>
+            </div>
+            <div class="calc-result-item">
+              <div class="calc-result-label">Loss Fraction</div>
+              <div class="calc-result-val" id="calc-pct">—</div>
+              <div class="calc-result-unit">% of annual</div>
+            </div>
+          </div>
+          <!-- Mini metric cards -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="metric-mini">
+              <div class="metric-mini-label">Solar Days</div>
+              <div class="metric-mini-value" id="calc-solar-days">—</div>
+              <div class="metric-mini-sub">days / year</div>
+            </div>
+            <div class="metric-mini">
+              <div class="metric-mini-label">Loss Days</div>
+              <div class="metric-mini-value" id="calc-loss-days">—</div>
+              <div class="metric-mini-sub">extreme days</div>
+            </div>
+            <div class="metric-mini">
+              <div class="metric-mini-label">Capacity MW</div>
+              <div class="metric-mini-value" id="calc-cap-show">100</div>
+              <div class="metric-mini-sub">installed</div>
+            </div>
+          </div>
+          <div class="insight-card">
+            <p class="insight-eyebrow">Interpretation</p>
+            <p class="insight-body" id="calc-insight">
+              Enter a capacity and select a state to see how monsoon disruption impacts annual solar generation.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 4: SEASONAL BREAKDOWN ══════════════════════ -->
+  <div class="section-divider" style="background:var(--white);">
+    <div class="section-wrap reveal">
+      <p class="section-label">Section 04 · Seasonal Cycle</p>
+      <h2 class="section-title">Monthly Solar <em>Cycle</em></h2>
+      <p class="section-sub">
+        Derived from rainfall patterns — the seasonal collapse of solar potential during JJAS
+        and recovery through October–March, shown by selected state.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 panel">
+          <div class="panel-hdr">
+            <span class="panel-title">Monthly Dry Days Distribution</span>
+            <select id="seasonal-state" onchange="renderSeasonal()" style="width:auto;min-width:180px;"></select>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap" style="height:300px;">
+              <canvas id="seasonal-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <!-- JJAS Summary -->
+          <div class="panel" style="flex:1;">
+            <div class="panel-hdr"><span class="panel-title">JJAS Summary</span></div>
+            <div class="panel-body" style="padding:16px 20px;">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="metric-mini">
+                  <div class="metric-mini-label">Jun Dry Days</div>
+                  <div class="metric-mini-value" id="jjas-jun">—</div>
+                </div>
+                <div class="metric-mini">
+                  <div class="metric-mini-label">Jul Dry Days</div>
+                  <div class="metric-mini-value" id="jjas-jul">—</div>
+                </div>
+                <div class="metric-mini">
+                  <div class="metric-mini-label">Aug Dry Days</div>
+                  <div class="metric-mini-value" id="jjas-aug">—</div>
+                </div>
+                <div class="metric-mini">
+                  <div class="metric-mini-label">Sep Dry Days</div>
+                  <div class="metric-mini-value" id="jjas-sep">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="insight-card">
+            <p class="insight-eyebrow">Monsoon Window</p>
+            <p class="insight-body">
+              July is typically the worst month for solar — peak cloud cover coincides with peak monsoon intensity.
+              Post-September recovery is rapid as clouds clear.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 5: SSP FUTURE PROJECTIONS ══════════════════ -->
+  <div class="section-divider">
+    <div class="section-wrap reveal">
+      <p class="section-label">Section 05 · Future Projections</p>
+      <h2 class="section-title">Solar Risk Under <em>Climate Scenarios</em></h2>
+      <p class="section-sub">
+        If monsoon rainfall intensifies under future emissions scenarios, solar generation potential
+        will further decline. Based on CMIP6 SSP projections of rainfall change.
+      </p>
+
+      <div class="panel">
+        <div class="panel-hdr">
+          <span class="panel-title">Projected Solar Day Change 2015–2100</span>
+          <div class="flex gap-2">
+            <button class="tog active" onclick="setSSP('SSP245')" id="ssp-tog-245">SSP2-4.5</button>
+            <button class="tog" onclick="setSSP('SSP585')" id="ssp-tog-585">SSP5-8.5</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2">
+              <div class="chart-wrap" style="height:360px;">
+                <canvas id="proj-chart"></canvas>
+              </div>
+            </div>
+            <div class="flex flex-col gap-4">
+              <div class="grid grid-cols-1 gap-3">
+                <div class="metric-mini">
+                  <div class="metric-mini-label">2030 Baseline Loss</div>
+                  <div class="metric-mini-value" id="proj-2030">−2%</div>
+                  <div class="metric-mini-sub">vs 1990 baseline</div>
+                </div>
+                <div class="metric-mini">
+                  <div class="metric-mini-label">2060 Projected Loss</div>
+                  <div class="metric-mini-value" id="proj-2060">—</div>
+                  <div class="metric-mini-sub">selected scenario</div>
+                </div>
+                <div class="metric-mini">
+                  <div class="metric-mini-label">2100 Projected Loss</div>
+                  <div class="metric-mini-value" id="proj-2100">—</div>
+                  <div class="metric-mini-sub">selected scenario</div>
+                </div>
+              </div>
+              <div class="insight-card">
+                <p class="insight-eyebrow">Scenario Comparison</p>
+                <p class="insight-body" id="proj-insight">
+                  Under SSP2-4.5, intensified monsoon rainfall may reduce annual solar potential
+                  by 6–8% by 2100 in high-rainfall states like Kerala and Assam.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <!-- FOOTER -->
+    <footer class="bg-black text-gray-200 py-16 px-6">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row gap-12 md:gap-24 justify-between">
+          <div>
+            <a href="/" class="flex items-center gap-3">
+              <img
+                src="../public/images/ma_logo.png"
+                class="h-20 rounded-full p-2"
+              />
+            </a>
+            <p class="text-gray-400 mt-4 text-sm">Indian Summer Monsoon Intelligence Platform.</p>
+          </div>
+
+          <div>
+            <h4 class="font-semibold mb-4 text-white">Explore</h4>
+            <div class="space-y-2 text-gray-400 text-sm">
+              <a href="/" class="block hover:text-white">Home</a>
+              <a href="/pages/precipitation" class="block hover:text-white">Rainfall</a>
+              <a href="/pages/climate-model" class="block hover:text-white">Climate Models</a>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-semibold mb-4 text-white">Research</h4>
+            <div class="space-y-2 text-gray-400 text-sm">
+              <p>Physics</p>
+              <p>Energy</p>
+              <p>Glossary</p>
+            </div>
+          </div>
+
+          <div>
+            <!-- <h4 class="font-semibold  text-white">Partners</h4> -->
+            <div class="flex items-center">
+              <a href="https://www.akshayanikumbh.in/" target="_blank">
+                <img src="../public/images/lab logo.png" class="h-24 rounded-xl p-2" />
+              </a>
+
+              <a href="https://www.climate.iitb.ac.in/" target="_blank">
+                <img src="../public/images/ccs_logo.png" class="h-24 rounded-xl p-2" />
+              </a>
+
+              <a href="https://gesh.iitb.ac.in/" target="_blank">
+                <img src="../public/images/logo.svg" class="h-24 rounded-xl p-2" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="border-t border-white/10 mt-12 pt-8 text-sm text-gray-500 flex flex-col md:flex-row justify-between gap-4"
+        >
+          <p>© 2026 Indian Institute of Technology Bombay. All Rights Reserved.</p>
+          <a href="https://www.iitb.ac.in/" target="_blank" class="hover:text-white"
+            >www.iitb.ac.in</a
+          >
+        </div>
+      </div>
+    </footer>
+
+
+
+<script>
+// ── DUMMY DATA ────────────────────────────────────────────────
+const STATES = [
+  { name:'Rajasthan',    solarDays:295, lossDays:8,  capacity:7800, solar_monthly:[26,25,28,27,26,22,20,21,24,28,28,27] },
+  { name:'Gujarat',      solarDays:280, lossDays:14, capacity:6200, solar_monthly:[25,24,27,26,24,19,17,18,22,26,27,26] },
+  { name:'Maharashtra',  solarDays:240, lossDays:28, capacity:3200, solar_monthly:[22,21,24,23,21,15,12,13,16,22,24,23] },
+  { name:'Karnataka',    solarDays:225, lossDays:34, capacity:7100, solar_monthly:[20,19,22,21,19,13,11,12,14,20,22,21] },
+  { name:'Tamil Nadu',   solarDays:230, lossDays:30, capacity:4800, solar_monthly:[21,20,23,22,20,14,12,13,15,21,23,22] },
+  { name:'Andhra Pradesh',solarDays:245,lossDays:25, capacity:3900, solar_monthly:[22,21,24,23,21,14,12,13,15,22,24,23] },
+  { name:'Telangana',    solarDays:250, lossDays:22, capacity:3400, solar_monthly:[22,21,25,24,22,15,13,14,17,23,25,24] },
+  { name:'Madhya Pradesh',solarDays:260,lossDays:20, capacity:2800, solar_monthly:[23,22,26,25,23,17,15,16,18,24,26,25] },
+  { name:'Uttar Pradesh',solarDays:245, lossDays:24, capacity:2200, solar_monthly:[22,21,24,23,22,16,13,14,17,22,24,23] },
+  { name:'Bihar',        solarDays:220, lossDays:36, capacity: 800, solar_monthly:[20,19,22,21,19,13,10,11,13,19,21,20] },
+  { name:'West Bengal',  solarDays:210, lossDays:42, capacity: 600, solar_monthly:[19,18,21,20,18,11, 9,10,12,18,20,19] },
+  { name:'Odisha',       solarDays:215, lossDays:38, capacity: 900, solar_monthly:[19,18,21,20,18,12,10,11,13,19,21,20] },
+  { name:'Jharkhand',    solarDays:220, lossDays:36, capacity: 700, solar_monthly:[20,19,22,21,19,12,10,11,13,19,21,20] },
+  { name:'Kerala',       solarDays:180, lossDays:48, capacity: 900, solar_monthly:[17,16,18,17,16, 8, 6, 7, 9,15,18,17] },
+  { name:'Assam',        solarDays:185, lossDays:46, capacity: 400, solar_monthly:[17,16,19,18,16, 9, 7, 8,10,15,17,16] },
+  { name:'Punjab',       solarDays:255, lossDays:20, capacity:1100, solar_monthly:[22,21,25,24,23,18,15,16,19,24,25,23] },
+  { name:'Haryana',      solarDays:258, lossDays:19, capacity:1600, solar_monthly:[23,22,25,24,23,18,15,16,19,24,25,24] },
+];
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const YEARS  = Array.from({length:71}, (_,i) => 1950+i);
+
+// Generate dummy time series for a state
+function genSeries(state, metric, yStart, yEnd) {
+  const base = metric === 'solar' ? state.solarDays : state.lossDays;
+  const noise = metric === 'solar' ? 12 : 5;
+  const trend = metric === 'solar' ? -0.15 : 0.08;
+  return YEARS
+    .filter(y => y >= yStart && y <= yEnd)
+    .map((y, i) => {
+      const t = (y - 1950);
+      return +(base + trend*t + (Math.sin(i*0.7+state.name.length)*noise*0.5) + (Math.random()-0.5)*noise).toFixed(1);
+    });
+}
+
+function computeStats(series) {
+  const mean = series.reduce((a,b)=>a+b,0)/series.length;
+  const max  = Math.max(...series), min = Math.min(...series);
+  const n = series.length;
+  const mX = (n-1)/2;
+  let num=0,den=0;
+  series.forEach((v,i)=>{ num+=(i-mX)*(v-mean); den+=(i-mX)**2; });
+  const slope = den ? (num/den*10).toFixed(2) : '0';
+  return { mean: mean.toFixed(1), max: max.toFixed(1), min: min.toFixed(1), trend: `${slope>0?'+':''}${slope}/dec` };
+}
+
+// Populate dropdowns
+function populateDropdowns() {
+  const dropdowns = ['stateA-energy','stateB-energy','calc-state','seasonal-state'];
+  dropdowns.forEach(id => {
+    const el = document.getElementById(id);
+    STATES.forEach((s,i) => {
+      const opt = document.createElement('option');
+      opt.value = i; opt.textContent = s.name;
+      el.appendChild(opt);
+    });
+  });
+  document.getElementById('stateB-energy').value = 13; // Kerala default
+  document.getElementById('calc-state').value = 0;
+  document.getElementById('seasonal-state').value = 0;
+}
+
+// ── SECTION 1: MAP (bar chart style) ─────────────────────────
+let mapMode = 'solar';
+let mapChart;
+
+function setMapMode(mode) {
+  mapMode = mode;
+  document.getElementById('map-tog-solar').classList.toggle('active', mode==='solar');
+  document.getElementById('map-tog-loss').classList.toggle('active', mode==='loss');
+  renderMap();
+  renderRankList();
+  document.getElementById('map-insight').textContent = mode === 'solar'
+    ? 'Rajasthan and Gujarat receive 280–300 sunny days annually — even during JJAS they retain high solar potential due to the rain shadow from the Aravalli range.'
+    : 'Kerala and Assam suffer 45–50 extreme rainfall days per year — each one representing near-complete solar generation loss for that day.';
+  document.getElementById('leg-low').textContent  = mode==='solar' ? 'Low (180 days)' : 'Low (8 days)';
+  document.getElementById('leg-mid').textContent  = mode==='solar' ? 'Medium (240)'   : 'Medium (25)';
+  document.getElementById('leg-high').textContent = mode==='solar' ? 'High (300+ days)': 'High (48+ days)';
+  // Update legend colour
+  const segs = document.querySelectorAll('.legend-seg');
+  const colors = mode === 'solar'
+    ? ['#fef9ee','#fed7aa','#fb923c','#ea580c','#9a3412']
+    : ['#eff6ff','#bfdbfe','#3b82f6','#1d4ed8','#1e3a5f'];
+  segs.forEach((s,i) => s.style.background = colors[i]);
+}
+
+function renderMap() {
+  const canvas = document.getElementById('india-bars-canvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = canvas.parentElement.clientWidth || 600;
+  canvas.height = canvas.parentElement.clientHeight || 420;
+  const W = canvas.width, H = canvas.height;
+
+  const sorted = [...STATES].sort((a,b) =>
+    mapMode==='solar' ? b.solarDays-a.solarDays : b.lossDays-a.lossDays
+  );
+  const values = sorted.map(s => mapMode==='solar' ? s.solarDays : s.lossDays);
+  const maxVal = Math.max(...values);
+  const minVal = Math.min(...values);
+
+  const barH = Math.floor((H - 40) / sorted.length) - 2;
+  const pad = 16;
+
+  ctx.clearRect(0, 0, W, H);
+
+  sorted.forEach((state, i) => {
+    const val  = mapMode==='solar' ? state.solarDays : state.lossDays;
+    const frac = (val - minVal) / (maxVal - minVal);
+    const barW = frac * (W - 160 - pad*2);
+    const y    = pad + i * (barH + 2);
+
+    // Bar colour
+    const colors = mapMode === 'solar'
+      ? ['#fef9ee','#fed7aa','#fb923c','#ea580c','#9a3412']
+      : ['#eff6ff','#bfdbfe','#3b82f6','#1d4ed8','#1e3a5f'];
+    const ci = Math.floor(frac * (colors.length - 1));
+    ctx.fillStyle = colors[ci];
+    ctx.fillRect(130 + pad, y, barW, barH);
+
+    // State name
+    ctx.fillStyle = 'rgba(15,13,10,0.7)';
+    ctx.font = `300 ${Math.max(9, barH-2)}px "DM Sans", sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(state.name, 128 + pad, y + barH/2);
+
+    // Value
+    ctx.fillStyle = 'rgba(15,13,10,0.5)';
+    ctx.font = `500 ${Math.max(9, barH-2)}px "DM Mono", monospace`;
+    ctx.textAlign = 'left';
+    ctx.fillText(val, 130 + pad + barW + 6, y + barH/2);
+  });
+}
+
+function renderRankList() {
+  const sorted = [...STATES].sort((a,b) =>
+    mapMode==='solar' ? b.solarDays-a.solarDays : b.lossDays-a.lossDays
+  );
+  const vals = sorted.map(s => mapMode==='solar' ? s.solarDays : s.lossDays);
+  const maxV = Math.max(...vals);
+  document.getElementById('rank-title').textContent = mapMode==='solar' ? 'Top Solar States' : 'Highest Loss States';
+
+  const container = document.getElementById('rank-list');
+  container.innerHTML = '';
+  sorted.slice(0,8).forEach((s,i) => {
+    const val  = mapMode==='solar' ? s.solarDays : s.lossDays;
+    const pct  = (val/maxV*100).toFixed(1);
+    const color= mapMode==='solar' ? '#ea580c' : '#1d4ed8';
+    container.innerHTML += `
+      <div class="rank-row">
+        <div class="rank-num">#${i+1}</div>
+        <div class="rank-name">${s.name}</div>
+        <div class="rank-bar-wrap"><div class="rank-bar" style="width:${pct}%;background:${color};"></div></div>
+        <div class="rank-val">${val}</div>
+      </div>`;
+  });
+}
+
+// ── SECTION 2: COMPARISON ────────────────────────────────────
+let energyMetric = 'solar';
+let compareChart;
+
+function setEnergyMetric(metric) {
+  energyMetric = metric;
+  document.getElementById('etog-solar').classList.toggle('active', metric==='solar');
+  document.getElementById('etog-loss').classList.toggle('active',  metric==='loss');
+  renderComparison();
+}
+
+function onYrChange() {
+  const ys = parseInt(document.getElementById('yr-s').value);
+  const ye = parseInt(document.getElementById('yr-e').value);
+  document.getElementById('year-range-lbl').textContent = `${ys}–${ye}`;
+  renderComparison();
+}
+
+function renderComparison() {
+  const idxA = parseInt(document.getElementById('stateA-energy').value);
+  const idxB = parseInt(document.getElementById('stateB-energy').value);
+  const sA   = STATES[idxA], sB = STATES[idxB];
+  const ys   = parseInt(document.getElementById('yr-s').value);
+  const ye   = parseInt(document.getElementById('yr-e').value);
+
+  const serA = genSeries(sA, energyMetric, ys, ye);
+  const serB = genSeries(sB, energyMetric, ys, ye);
+  const lbls = YEARS.filter(y => y>=ys && y<=ye);
+
+  document.getElementById('legend-a-lbl').textContent = sA.name;
+  document.getElementById('legend-b-lbl').textContent = sB.name;
+
+  // Stats
+  const stA = computeStats(serA), stB = computeStats(serB);
+  document.getElementById('stat-a-name').textContent = sA.name;
+  document.getElementById('stat-b-name').textContent = sB.name;
+  ['mean','max','min','trend'].forEach(k => {
+    document.getElementById(`stat-a-${k}`).textContent = stA[k];
+    document.getElementById(`stat-b-${k}`).textContent = stB[k];
+  });
+
+  // Chart
+  if(compareChart) compareChart.destroy();
+  const ctx = document.getElementById('compare-chart').getContext('2d');
+  compareChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: lbls,
+      datasets: [
+        { label: sA.name, data: serA, borderColor: '#162b55', backgroundColor: 'rgba(22,43,85,0.05)', borderWidth: 1.5, pointRadius: 0, tension: 0.2 },
+        { label: sB.name, data: serB, borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.05)',  borderWidth: 1.5, pointRadius: 0, tension: 0.2 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode:'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor:'#fff', titleColor:'#0f0d0a', bodyColor:'#4a4740',
+          borderColor:'rgba(15,13,10,0.12)', borderWidth:1, padding:10,
+        }
+      },
+      scales: {
+        x: { grid: { color:'rgba(15,13,10,0.05)' }, ticks:{ color:'#8c897f', maxTicksLimit:10, font:{family:'DM Mono'} } },
+        y: {
+          grid: { color:'rgba(15,13,10,0.05)' },
+          ticks:{ color:'#8c897f', font:{family:'DM Mono'} },
+          title:{ display:true, text: energyMetric==='solar'?'Dry Days / Year':'Extreme Loss Days', color:'#8c897f', font:{family:'DM Sans'} }
+        }
+      }
+    }
+  });
+
+  // Insight
+  const diff = (stA.mean - stB.mean).toFixed(1);
+  document.getElementById('comparison-insight').textContent =
+    `${sA.name} averages ${stA.mean} ${energyMetric==='solar'?'solar':'loss'} days/year vs ${stB.name} at ${stB.mean} — a difference of ${Math.abs(diff)} days. ${parseFloat(diff)>0?sA.name+' has the advantage.':sB.name+' performs better.'}`;
+}
+
+// ── SECTION 3: CALCULATOR ────────────────────────────────────
+function runCalc() {
+  const idx  = parseInt(document.getElementById('calc-state').value);
+  const cap  = parseFloat(document.getElementById('calc-capacity').value) || 0;
+  const hrs  = parseFloat(document.getElementById('calc-hours').value)    || 5.5;
+  const plf  = parseFloat(document.getElementById('calc-plf').value)      || 22;
+  const s    = STATES[idx];
+
+  document.getElementById('calc-cap-show').textContent   = cap;
+  document.getElementById('calc-solar-days').textContent = s.solarDays;
+  document.getElementById('calc-loss-days').textContent  = s.lossDays;
+
+  // Annual generation: cap(MW) × hrs × PLF/100 × 365 days
+  const annualMWh = cap * hrs * (plf/100) * 365;
+  // Loss per extreme day: cap × hrs × PLF/100
+  const lossPerDay = cap * hrs * (plf/100);
+  const totalLoss  = lossPerDay * s.lossDays;
+  const lossPct    = annualMWh > 0 ? ((totalLoss/annualMWh)*100).toFixed(1) : 0;
+
+  document.getElementById('calc-annual').textContent = annualMWh.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  document.getElementById('calc-loss').textContent   = totalLoss.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  document.getElementById('calc-pct').textContent    = lossPct + '%';
+
+  document.getElementById('calc-insight').textContent =
+    `A ${cap}MW solar farm in ${s.name} generates approximately ${(annualMWh/1000).toFixed(1)} GWh/year but loses an estimated ${(totalLoss/1000).toFixed(1)} GWh (${lossPct}%) to monsoon disruption — across ${s.lossDays} extreme rainfall days when generation drops near zero.`;
+}
+
+// ── SECTION 4: SEASONAL ──────────────────────────────────────
+let seasonalChart;
+
+function renderSeasonal() {
+  const idx = parseInt(document.getElementById('seasonal-state').value);
+  const s   = STATES[idx];
+  const m   = s.solar_monthly;
+
+  // JJAS summary
+  ['jun','jul','aug','sep'].forEach((mo,i) => {
+    document.getElementById(`jjas-${mo}`).textContent = m[5+i];
+  });
+
+  const colours = m.map((_,i) => (i>=5&&i<=8) ? '#1d4ed8' : '#d97706');
+
+  if(seasonalChart) seasonalChart.destroy();
+  const ctx = document.getElementById('seasonal-chart').getContext('2d');
+  seasonalChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: MONTHS,
+      datasets: [{
+        label: 'Dry Days', data: m,
+        backgroundColor: colours, borderRadius: 0, borderSkipped: false,
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor:'#fff', titleColor:'#0f0d0a', bodyColor:'#4a4740',
+          borderColor:'rgba(15,13,10,0.12)', borderWidth:1, padding:10,
+          callbacks: { label: ctx => `${ctx.parsed.y} dry days` }
+        }
+      },
+      scales: {
+        x: { grid:{ display:false }, ticks:{ color:'#8c897f', font:{family:'DM Mono'} } },
+        y: {
+          grid:{ color:'rgba(15,13,10,0.05)' }, ticks:{ color:'#8c897f', font:{family:'DM Mono'} },
+          title:{ display:true, text:'Dry Days', color:'#8c897f', font:{family:'DM Sans'} },
+          beginAtZero: false
+        }
+      }
+    }
+  });
+}
+
+// ── SECTION 5: PROJECTIONS ───────────────────────────────────
+let projChart;
+let curSSP = 'SSP245';
+
+function setSSP(ssp) {
+  curSSP = ssp;
+  document.getElementById('ssp-tog-245').classList.toggle('active', ssp==='SSP245');
+  document.getElementById('ssp-tog-585').classList.toggle('active', ssp==='SSP585');
+  renderProjections();
+}
+
+function renderProjections() {
+  const projYears = Array.from({length:86}, (_,i) => 2015+i);
+  const isSevere  = curSSP === 'SSP585';
+  // Baseline (no change band)
+  const baseline  = projYears.map(() => 240);
+  // Optimistic/pessimistic trend
+  const trend     = isSevere ? -0.22 : -0.10;
+  const spread    = isSevere ? 12    : 6;
+  const ssp245    = projYears.map((_,i) => 240 + trend*i + Math.sin(i*0.6)*2.5);
+  const upper     = ssp245.map((v,i) => v + spread*(0.2 + i/85*0.8));
+  const lower     = ssp245.map((v,i) => v - spread*(0.2 + i/85*0.8));
+
+  document.getElementById('proj-2060').textContent  = `−${(Math.abs(trend)*45).toFixed(0)}%`;
+  document.getElementById('proj-2100').textContent  = `−${(Math.abs(trend)*85).toFixed(0)}%`;
+  document.getElementById('proj-insight').textContent =
+    `Under ${curSSP}, intensified monsoon rainfall may reduce annual solar potential by ${isSevere?'10–15%':'5–8%'} by 2100 in high-rainfall states. ${isSevere?'Rajasthan remains relatively protected; Kerala faces greatest risk.':'Mitigation pathways keep losses within manageable thresholds for grid planners.'}`;
+
+  if(projChart) projChart.destroy();
+  const ctx = document.getElementById('proj-chart').getContext('2d');
+  projChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: projYears,
+      datasets: [
+        { label:'Baseline', data:baseline, borderColor:'rgba(15,13,10,0.15)', borderDash:[4,4], borderWidth:1, pointRadius:0, tension:0 },
+        { label:'Spread',   data:upper, backgroundColor:`rgba(${isSevere?'185,28,28':'26,86,196'},0.07)`, fill:'+1', borderColor:'transparent', pointRadius:0 },
+        { label:'Spread2',  data:lower, backgroundColor:'transparent', fill:false, borderColor:'transparent', pointRadius:0 },
+        { label:`${curSSP} Ensemble Mean`, data:ssp245, borderColor:isSevere?'#b91c1c':'#1a56c4', borderWidth:2, pointRadius:0, tension:0.3 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor:'#fff', titleColor:'#0f0d0a', bodyColor:'#4a4740', borderColor:'rgba(15,13,10,0.12)', borderWidth:1, padding:10 }
+      },
+      scales: {
+        x: { grid:{color:'rgba(15,13,10,0.05)'}, ticks:{color:'#8c897f', maxTicksLimit:8, font:{family:'DM Mono'}} },
+        y: { grid:{color:'rgba(15,13,10,0.05)'}, ticks:{color:'#8c897f', font:{family:'DM Mono'}}, title:{display:true,text:'Solar Potential Days',color:'#8c897f',font:{family:'DM Sans'}} }
+      }
+    }
+  });
+}
+
+// ── COUNTER ANIMATION ────────────────────────────────────────
+const cObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if(!e.isIntersecting) return;
+    const el = e.target, target = +el.dataset.target;
+    const t0 = performance.now(), dur = 1600;
+    (function tick(now) {
+      const p = Math.min((now-t0)/dur, 1);
+      const ease = 1 - Math.pow(1-p, 3);
+      el.textContent = Math.round(ease * target);
+      if(p < 1) requestAnimationFrame(tick);
+    })(t0);
+    cObs.unobserve(el);
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.counter').forEach(el => cObs.observe(el));
+
+// ── SCROLL REVEAL ────────────────────────────────────────────
+const revealObs = new IntersectionObserver(
+  es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('show'); }),
+  { threshold: 0.08 }
+);
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// ── INIT ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  populateDropdowns();
+
+  // State dropdowns → re-render
+  ['stateA-energy','stateB-energy'].forEach(id => {
+    document.getElementById(id).addEventListener('change', renderComparison);
+  });
+  document.getElementById('calc-state').addEventListener('change', runCalc);
+  document.getElementById('seasonal-state').addEventListener('change', renderSeasonal);
+
+  // Initial renders
+  renderMap();
+  renderRankList();
+  renderComparison();
+  runCalc();
+  renderSeasonal();
+  renderProjections();
+
+  // Resize map canvas when visible
+  window.addEventListener('resize', () => {
+    renderMap();
+  });
+});
+</script>
 </body>
 </html>
