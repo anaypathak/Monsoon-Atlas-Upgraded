@@ -21,4 +21,8 @@ router.get('/climate_model', (req, res) => {
   res.sendFile('climate_model.html', { root: './client/pages' });
 });
 
+router.get('/contact', (req, res) => {
+  res.sendFile('contact.html', { root: './client/pages' });
+});
+
 export default router;

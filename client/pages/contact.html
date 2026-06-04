@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contact &amp; Feedback · Monsoon Atlas</title>
+<script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/x-icon" href="../public/images/ma_logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --navy:#162b55; --navy-deep:#0c1730; --navy-mid:#1e3a6e;
+    --white:#fff; --paper:#f4f6fb; --paper-2:#e9eef8;
+    --sky:#6f9eff; --sky-soft:#a8c4ff;
+    --line:rgba(22,43,85,.14);
+    --maxw:1180px; --ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Manrope',sans-serif;background:var(--white);color:var(--navy);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--navy);color:#fff}
+
+  #progress{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--sky),#fff);z-index:200;box-shadow:0 0 12px rgba(111,158,255,.6)}
+
+  nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:150;display:flex;align-items:center;gap:26px;padding:12px 26px;border-radius:100px;background:rgba(12,23,48,.55);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);transition:transform .5s var(--ease),opacity .5s}
+  nav .brand{color:#fff;font-weight:700;letter-spacing:.5px;font-size:14px}
+  nav .brand span{color:var(--sky-soft)}
+  nav a{color:rgba(255,255,255,.72);text-decoration:none;font-size:13px;font-weight:500;transition:color .3s}
+  nav a:hover{color:#fff}
+  @media(max-width:560px){nav .navlinks{display:none}}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 6vw}
+
+  /* ===== HERO ===== */
+  .hero{position:relative;min-height:62vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(120% 130% at 50% 0%,#1e3a6e 0%,var(--navy) 42%,var(--navy-deep) 100%);color:#fff;overflow:hidden;padding:130px 6vw 80px}
+  .rain{position:absolute;inset:0;pointer-events:none;opacity:.5}
+  .rain i{position:absolute;top:-20%;width:1px;background:linear-gradient(transparent,rgba(168,196,255,.55));animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(120vh)}}
+  .glow{position:absolute;width:55vw;height:55vw;border-radius:50%;background:radial-gradient(circle,rgba(111,158,255,.22),transparent 60%);top:-20%;left:-8%;filter:blur(18px);animation:drift 14s ease-in-out infinite alternate}
+  @keyframes drift{to{transform:translate(18vw,10vh) scale(1.2)}}
+  .kicker{font-size:13px;letter-spacing:6px;text-transform:uppercase;color:var(--sky-soft);font-weight:600;margin-bottom:22px;opacity:0;transform:translateY(20px);animation:up .9s var(--ease) .2s forwards}
+  .hero h1{font-family:'Fraunces',serif;font-weight:300;line-height:.95;font-size:clamp(42px,9vw,104px);letter-spacing:-2px}
+  .hero h1 .line{overflow:hidden;display:block}
+  .hero h1 .line span{display:block;transform:translateY(110%);animation:rise 1.1s var(--ease) .4s forwards}
+  .hero h1 em{font-style:italic;color:var(--sky-soft)}
+  @keyframes rise{to{transform:translateY(0)}}
+  @keyframes up{to{opacity:1;transform:translateY(0)}}
+  .hero p.sub{max-width:560px;margin:30px auto 0;font-size:clamp(15px,1.6vw,18px);line-height:1.7;color:rgba(255,255,255,.74);font-weight:300;opacity:0;transform:translateY(20px);animation:up 1s var(--ease) .9s forwards}
+
+  /* ===== MAIN GRID ===== */
+  .main{padding:90px 0 110px;position:relative}
+  .blob{position:absolute;width:46vw;height:46vw;border-radius:50%;background:radial-gradient(circle,rgba(111,158,255,.14),transparent 62%);top:6%;right:-14%;filter:blur(8px);animation:drift 18s ease-in-out infinite alternate}
+  .grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(34px,5vw,72px);align-items:start;position:relative;z-index:1}
+
+  /* left rail */
+  .rail .eyebrow{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--sky);font-weight:700;margin-bottom:16px}
+  .rail h2{font-family:'Fraunces',serif;font-weight:360;font-size:clamp(28px,3.4vw,42px);line-height:1.1;letter-spacing:-1px}
+  .rail p{margin-top:18px;font-size:15.5px;line-height:1.8;color:#46546f;font-weight:300;max-width:380px}
+  .cards{margin-top:34px;display:flex;flex-direction:column;gap:14px}
+  .ccard{display:flex;align-items:center;gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--navy);transition:.35s var(--ease)}
+  .ccard:hover{background:#fff;transform:translateX(6px);box-shadow:0 18px 38px -22px rgba(12,23,48,.4)}
+  .ccard .ic{width:44px;height:44px;border-radius:12px;background:var(--navy);display:grid;place-items:center;flex-shrink:0;transition:.35s var(--ease)}
+  .ccard:hover .ic{background:var(--sky)}
+  .ccard .ic svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2}
+  .ccard .t{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8a96ac;font-weight:700}
+  .ccard .v{font-size:15px;font-weight:600;margin-top:3px}
+
+  /* form card */
+  .formcard{background:#fff;border-radius:24px;padding:clamp(28px,4vw,46px);border:1px solid var(--line);box-shadow:0 50px 100px -55px rgba(12,23,48,.45)}
+  .formcard h3{font-family:'Fraunces',serif;font-weight:400;font-size:26px;letter-spacing:-.5px;margin-bottom:6px}
+  .formcard .hint{font-size:14px;color:#8a96ac;margin-bottom:30px}
+
+  /* feedback type chips */
+  .ftype{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:34px}
+  .ftype .chip{cursor:pointer;font-size:13px;font-weight:600;color:var(--navy);background:var(--paper);border:1.5px solid var(--line);padding:9px 16px;border-radius:100px;transition:.3s var(--ease);user-select:none}
+  .ftype .chip:hover{border-color:var(--sky)}
+  .ftype .chip.active{background:var(--navy);color:#fff;border-color:var(--navy);transform:translateY(-2px)}
+
+  .field{position:relative;margin-bottom:30px}
+  .field input,.field textarea{width:100%;border:none;border-bottom:1.5px solid var(--line);background:transparent;font-family:'Manrope',sans-serif;font-size:16px;color:var(--navy);padding:12px 2px;outline:none;resize:none}
+  .field textarea{min-height:120px}
+  .field label{position:absolute;left:2px;top:12px;color:#8a96ac;font-size:16px;pointer-events:none;transition:.3s var(--ease)}
+  .field input:focus + label,.field input:valid + label,.field textarea:focus + label,.field textarea:valid + label{top:-12px;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--navy-mid);font-weight:700}
+  .field .underline{position:absolute;left:0;bottom:0;height:1.5px;width:0;background:var(--navy);transition:width .4s var(--ease)}
+  .field input:focus ~ .underline,.field textarea:focus ~ .underline{width:100%}
+
+  /* rating stars */
+  .rate{margin-bottom:32px}
+  .rate .rl{font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--navy-mid);font-weight:700;margin-bottom:12px}
+  .stars{display:flex;gap:8px}
+  .stars .s{cursor:pointer;font-size:28px;line-height:1;color:var(--paper-2);transition:.2s var(--ease)}
+  .stars .s:hover{transform:scale(1.18)}
+  .stars .s.on{color:var(--sky)}
+
+  .send{width:100%;border:none;cursor:pointer;background:var(--navy);color:#fff;font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;letter-spacing:.5px;padding:18px;border-radius:13px;position:relative;overflow:hidden;transition:.35s var(--ease)}
+  .send span{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px}
+  .send svg{width:17px;height:17px;transition:transform .35s var(--ease)}
+  .send::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--navy-mid),var(--sky));transform:translateX(-101%);transition:transform .4s var(--ease)}
+  .send:hover::before{transform:translateX(0)}
+  .send:hover{box-shadow:0 18px 38px -14px rgba(22,43,85,.6)}
+  .send:hover svg{transform:translateX(5px)}
+  .formnote{text-align:center;font-size:12.5px;color:#8a96ac;margin-top:16px}
+
+  /* success toast */
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(140%);background:var(--navy);color:#fff;padding:16px 26px;border-radius:14px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:12px;box-shadow:0 24px 50px -18px rgba(12,23,48,.6);z-index:300;transition:transform .55s var(--ease)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast .ok{width:24px;height:24px;border-radius:50%;background:var(--sky);display:grid;place-items:center}
+  .toast .ok svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:3}
+
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}.reveal.d3{transition-delay:.3s}
+
+  footer{background:var(--navy-deep);color:rgba(255,255,255,.6);text-align:center;padding:50px 6vw;font-size:13px}
+  footer b{color:#fff;font-weight:600}
+  footer .made{margin-top:10px;font-size:12px;color:rgba(255,255,255,.4)}
+
+  @media(max-width:820px){.grid{grid-template-columns:1fr;gap:48px}}
+  
+  /* Responsive navbar */
+  @media(max-width:1200px){
+    nav { gap: 16px !important; }
+    nav + * { margin-top: 80px; }
+  }
+  @media(max-width:1024px){
+    nav { padding: 4px 16px !important; }
+    nav a { font-size: 12px !important; }
+    nav span { font-size: 0.9rem !important; }
+  }
+  @media(max-width:768px){
+    nav { width: min(90vw, 700px) !important; }
+    nav a { font-size: 11px !important; }
+    nav > div { gap: 12px !important; }
+  }
+  @media(max-width:640px){
+    nav { width: 85vw !important; flex-wrap: wrap; justify-content: center !important; }
+    nav > a { width: 100%; text-align: center; order: -1; margin-bottom: 8px; }
+    nav > div { gap: 8px !important; width: 100%; justify-content: center; flex-wrap: wrap; }
+    nav a { font-size: 10px !important; }
+  }
+</style>
+</head>
+<body>
+
+    <!-- NAVBAR (fixed, overlays everything) -->
+    <nav class="glass" style="position:fixed;transform:translateX(-50%);width:80vw;z-index:50;border-radius:999px;padding:4px 28px;display:flex;justify-content:space-between;align-items:center;">
+      <a href="/" style="display:flex;align-items:center;font-weight:800;font-size:1rem;color:white;text-decoration:none;">
+        <span style="letter-spacing:0.08em;">MONSOON ATLAS</span>
+      </a>
+      <div style="display:flex;gap:24px;font-size:13px;color:white;">
+        <a href="/" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Home</a>
+        <a href="/pages/precipitation" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Rainfall</a>
+        <a href="/pages/climate_model" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Climate Models</a>
+        <a href="/pages/physics" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Physics</a>
+        <a href="/pages/energy_sector" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Energy Sector</a>
+        <a href="/pages/understanding_terms" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Understand Terms</a>
+        <a href="/pages/contact" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Contact Us</a>
+        <a href="/pages/people" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">People</a>
+      </div>
+    </nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="glow"></div>
+  <div class="rain" id="rain"></div>
+  <div class="kicker">Contact &amp; Feedback</div>
+  <h1><span class="line"><span>We'd love to <em>hear</em> you</span></span></h1>
+  <p class="sub">Spotted something off, have an idea to make the Atlas better, or just want to say hello? Your feedback shapes what we build next.</p>
+</header>
+
+<!-- ===== MAIN ===== -->
+<section class="main" id="feedback">
+  <div class="blob"></div>
+  <div class="wrap">
+    <div class="grid">
+
+      <!-- LEFT RAIL -->
+      <div class="rail">
+        <div class="eyebrow reveal">Reach out</div>
+        <h2 class="reveal d1">Every message gets read by a real person.</h2>
+        <p class="reveal d2">Whether it's a bug, a suggestion, a data question, or a collaboration — tell us what's on your mind. We genuinely use this to improve Monsoon Atlas.</p>
+
+        
+      </div>
+
+      <!-- FORM -->
+      <div class="formcard reveal d1">
+        <h3>Send us your thoughts</h3>
+        <div class="hint">Pick a category, then tell us more.</div>
+
+        <div class="ftype" id="ftype">
+          <div class="chip active" data-type="Feedback">💬 Feedback</div>
+          <div class="chip" data-type="Suggestion">💡 Suggestion</div>
+          <div class="chip" data-type="Bug Report">🐞 Bug Report</div>
+          <div class="chip" data-type="Question">❓ Question</div>
+          <div class="chip" data-type="Other">✦ Other</div>
+        </div>
+
+        <div class="field">
+          <input type="text" id="cf-name" required />
+          <label for="cf-name">Your Name</label>
+          <span class="underline"></span>
+        </div>
+        <div class="field">
+          <input type="email" id="cf-email" required />
+          <label for="cf-email">Email Address</label>
+          <span class="underline"></span>
+        </div>
+
+        <div class="rate">
+          <div class="rl">How's your experience? (optional)</div>
+          <div class="stars" id="stars">
+            <span class="s" data-v="1">★</span><span class="s" data-v="2">★</span><span class="s" data-v="3">★</span><span class="s" data-v="4">★</span><span class="s" data-v="5">★</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <textarea id="cf-msg" required></textarea>
+          <label for="cf-msg">Your Message</label>
+          <span class="underline"></span>
+        </div>
+
+        <button class="send" id="cf-send">
+          <span>Send Message
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </button>
+        <div class="formnote">Opens your email app with everything pre-filled.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+ <footer class="bg-black text-gray-200 py-16 px-6">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row gap-12 md:gap-24 justify-between">
+          <div>
+            <a href="/" class="flex items-center gap-3">
+              <img
+                src="../public/images/ma_logo.png"
+                class="h-20 rounded-full p-2"
+              />
+            </a>
+            <p class="text-gray-400 mt-4 text-sm">Indian Summer Monsoon Intelligence Platform.</p>
+          </div>
+
+          <div>
+            <h4 class="font-semibold mb-4 text-white">Explore</h4>
+            <div class="space-y-2 text-gray-400 text-sm">
+              <a href="/" class="block hover:text-white">Home</a>
+              <a href="/pages/precipitation" class="block hover:text-white">Rainfall</a>
+              <a href="/pages/climate-model" class="block hover:text-white">Climate Models</a>
+              <a href="/pages/contact" class="block hover:text-white">Contact Us</a>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-semibold mb-4 text-white">Research</h4>
+            <div class="space-y-2 text-gray-400 text-sm">
+              <p>Physics</p>
+              <p>Energy</p>
+              <p>Glossary</p>
+            </div>
+          </div>
+
+          <div>
+            <!-- <h4 class="font-semibold  text-white">Partners</h4> -->
+            <div class="flex items-center">
+              <a href="https://www.akshayanikumbh.in/" target="_blank">
+                <img src="../public/images/lab logo.png" class="h-24 rounded-xl p-2" />
+              </a>
+
+              <a href="https://www.climate.iitb.ac.in/" target="_blank">
+                <img src="../public/images/ccs_logo.png" class="h-24 rounded-xl p-2" />
+              </a>
+
+              <a href="https://gesh.iitb.ac.in/" target="_blank">
+                <img src="../public/images/logo.svg" class="h-24 rounded-xl p-2" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="border-t border-white/10 mt-12 pt-8 text-sm text-gray-500 flex flex-col md:flex-row justify-between gap-4"
+        >
+          <p>© 2026 Indian Institute of Technology Bombay. All Rights Reserved.</p>
+          <a href="https://www.iitb.ac.in/" target="_blank" class="hover:text-white"
+            >www.iitb.ac.in</a
+          >
+        </div>
+      </div>
+    </footer>
+
+<!-- toast -->
+<div class="toast" id="toast"><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span><span id="toast-msg">Opening your email app…</span></div>
+
+<script>
+  /* progress */
+  const prog=document.getElementById('progress');
+  addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+
+  /* nav hide/show */
+  let lastY=0;const nav=document.getElementById('nav');
+  addEventListener('scroll',()=>{const y=scrollY;if(y>lastY&&y>200){nav.style.transform='translateX(-50%) translateY(-130%)';nav.style.opacity='0';}else{nav.style.transform='translateX(-50%)';nav.style.opacity='1';}lastY=y;});
+
+  /* rain */
+  const rain=document.getElementById('rain');
+  for(let i=0;i<55;i++){const d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.animationDuration=(0.6+Math.random()*0.9)+'s';d.style.animationDelay=(Math.random()*2)+'s';d.style.opacity=0.2+Math.random()*0.6;d.style.height=(50+Math.random()*70)+'px';rain.appendChild(d);}
+
+  /* reveal */
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:0.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* category chips */
+  let category='Feedback';
+  document.querySelectorAll('#ftype .chip').forEach(c=>{
+    c.addEventListener('click',()=>{
+      document.querySelectorAll('#ftype .chip').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');category=c.dataset.type;
+    });
+  });
+
+  /* star rating */
+  let rating=0;const stars=[...document.querySelectorAll('#stars .s')];
+  function paint(n){stars.forEach(s=>s.classList.toggle('on',+s.dataset.v<=n));}
+  stars.forEach(s=>{
+    s.addEventListener('mouseenter',()=>paint(+s.dataset.v));
+    s.addEventListener('click',()=>{rating=+s.dataset.v;paint(rating);});
+  });
+  document.getElementById('stars').addEventListener('mouseleave',()=>paint(rating));
+
+
+</script>
+</body>
+</html>

@@ -483,6 +483,26 @@
       #body { grid-template-columns: 1fr; }
       .panel { max-height: 240px; }
     }
+    /* Responsive navbar */
+    @media (max-width: 1200px) {
+      nav { gap: 16px !important; }
+      nav > div { gap: 16px !important; }
+    }
+    @media (max-width: 1024px) {
+      nav { padding: 4px 16px !important; }
+      nav a { font-size: 12px !important; }
+    }
+    @media (max-width: 768px) {
+      nav { width: min(90vw, 700px) !important; }
+      nav > div { gap: 12px !important; }
+      nav a { font-size: 11px !important; }
+    }
+    @media (max-width: 640px) {
+      nav { width: 85vw !important; flex-wrap: wrap; justify-content: center !important; }
+      nav > a { width: 100%; text-align: center; order: -1; margin-bottom: 8px; }
+      nav > div { gap: 8px !important; width: 100%; justify-content: center; flex-wrap: wrap; }
+      nav a { font-size: 10px !important; }
+    }
   </style>
 </head>
 <body>
@@ -497,8 +517,8 @@
 
     <!-- NAVBAR (fixed, overlays everything) -->
     <nav class="glass" style="position:fixed;top:calc(var(--banner-h) + 10px);left:50%;transform:translateX(-50%);width:min(95%,900px);z-index:50;border-radius:999px;padding:4px 28px;display:flex;justify-content:space-between;align-items:center;">
-      <a href="/" style="display:flex;align-items:center;">
-        <img src="/public/images/ma_logo.png" alt="Monsoon Atlas" style="height:48px;border-radius:12px;padding:2px;object-fit:contain;">
+      <a href="/" style="display:flex;align-items:center;font-weight:800;font-size:1rem;color:white;text-decoration:none;">
+        <span style="letter-spacing:0.08em;">MONSOON ATLAS</span>
       </a>
       <div style="display:flex;gap:24px;font-size:13px;color:white;">
         <a href="/" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Home</a>
@@ -507,14 +527,15 @@
         <a href="/pages/physics" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Physics</a>
         <a href="/pages/energy_sector" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Energy Sector</a>
         <a href="/pages/understanding_terms" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Understand Terms</a>
-        <a href="/pages/contributors" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">People</a>
+        <a href="/pages/contact" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">Contact Us</a>
+        <a href="/pages/people" style="color:white;text-decoration:none;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='white'">People</a>
       </div>
     </nav>
 
     <!-- PAGE HERO -->
     <section class="page-hero">
       <div class="page-hero-left">
-        <p class="page-tag">CMIP6 Analysis</p>
+        <p class="page-tag">CMIP6 & SSP Scenarios Analysis</p>
         <h1 class="page-headline">Climate Model<br /><em>Evaluation</em></h1>
         <p class="page-sub">
           Evaluate CMIP6 models against IMD observations, attribute rainfall signals
@@ -784,7 +805,10 @@
             </div>
           </div>
           <div class="sec grow">
-            <div class="sec-label">Model Rankings</div>
+            <div class="sec-label" style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
+              <span>Model Rankings</span>
+              <button class="btn sort-dir-btn" id="rank-dir-btn" onclick="toggleSortDir()" style="font-size:8px;padding:2px 6px;">Best first</button>
+            </div>
             <div id="t-rank-list"></div>
           </div>
         </div>
@@ -792,7 +816,10 @@
         <!-- RP1: Attribution rankings -->
         <div id="rp1" style="display:none;">
           <div class="sec grow">
-            <div class="sec-label">Ranked By</div>
+            <div class="sec-label" style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
+              <span>Ranked By</span>
+              <button class="btn sort-dir-btn" id="rank-dir-btn-attr" onclick="toggleSortDir()" style="font-size:8px;padding:2px 6px;">Best first</button>
+            </div>
             <div id="rk-list"></div>
           </div>
           <div class="sec">
@@ -853,6 +880,7 @@
               <a href="/" class="block hover:text-white">Home</a>
               <a href="/pages/precipitation" class="block hover:text-white">Rainfall</a>
               <a href="/pages/climate-model" class="block hover:text-white">Climate Models</a>
+              <a href="/pages/contact" class="block hover:text-white">Contact Us</a>
             </div>
           </div>
 
@@ -1189,7 +1217,7 @@ function taylorToggleAll(s){MODELS.forEach(m=>m.on=s&&m.corr>=corrF);buildTaylor
 function buildTaylorRank(){
   const active=MODELS.filter(m=>m.on);
   const good=MG[tMetric],metricLabel=ML[tMetric]||tMetric;
-  const ranked=[...active].map(m=>({...m,_mv:gMVModel(m,tMetric)})).sort((a,b)=>{if(good==='high')return(b._mv||0)-(a._mv||0);if(good==='low')return(a._mv||0)-(b._mv||0);return Math.abs(a._mv||0)-Math.abs(b._mv||0);});
+  const ranked=[...active].map(m=>({...m,_mv:gMVModel(m,tMetric)})).sort((a,b)=>{const d = good==='high' ? (b._mv||0)-(a._mv||0) : good==='low' ? (a._mv||0)-(b._mv||0) : Math.abs(a._mv||0)-Math.abs(b._mv||0); return d * sortDir;});
   const vals=ranked.map(m=>Number.isFinite(m._mv)?Math.abs(m._mv):0),maxV=Math.max(...vals,.001);
   const rl=document.getElementById('t-rank-list');rl.innerHTML='';
   ranked.forEach((m,i)=>{
@@ -1259,7 +1287,19 @@ function tickAll(s){ATTR_MODELS.forEach(m=>m.ticked=s);saveAttrState();buildMCLi
 function updateChips(){const t=ATTR_MODELS.filter(m=>m.ticked);document.getElementById('chip-m').textContent=`${t.length} Model${t.length!==1?'s':''}`;document.getElementById('chip-m').classList.toggle('on',t.length>0);document.getElementById('tb-ticked').textContent=t.length;}
 function setMetric(m){curMetric=m;updateCompareMetricUI(m);saveAttrState();buildMCList();renderForcing();updateRankList();}
 function setSort(m){curMetric=m;document.querySelectorAll('.sort-btn[data-sort]').forEach(b=>b.classList.toggle('on',b.dataset.sort===m));document.getElementById('ctx-sort').textContent=getMetricLabel(m);updateRankList();}
-function toggleSortDir(){sortDir*=-1;updateRankList();}
+function updateSortDirectionUI(){
+  const label = sortDir === 1 ? 'Best first' : 'Worst first';
+  document.querySelectorAll('.sort-dir-btn').forEach(btn => {
+    btn.textContent = label;
+    btn.title = sortDir === 1 ? 'Sort best-ranked models first' : 'Sort worst-ranked models first';
+  });
+}
+function toggleSortDir(){
+  sortDir *= -1;
+  updateRankList();
+  buildTaylorRank();
+  updateSortDirectionUI();
+}
 
 async function renderForcing(){
   const allY=BASELINE_YEARS,imd=getIMD(),fi=FORC[curForc];
@@ -1611,6 +1651,7 @@ function exportChart(){
 
 window.addEventListener('load',function(){
   loadForcingConfig();loadTaylorModels();loadSSPModels();
+  updateSortDirectionUI();
   try{const rb=document.getElementById('radarBox');if(rb)rb.style.display='none';}catch(e){}
   try{
     const pa=document.querySelector('.plot-area.two-col');
@@ -1627,6 +1668,5 @@ window.getMonsoonPageContext=function(){
 };
   </script>
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-  <script src="/public/chatbot-widget.js"></script>
 </body>
 </html>

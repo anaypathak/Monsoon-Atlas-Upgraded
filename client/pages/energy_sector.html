@@ -325,6 +325,27 @@
       .stat-band { grid-template-columns: 1fr 1fr; }
       .calc-result { grid-template-columns: 1fr; gap: 16px; }
     }
+    /* Responsive navbar */
+    nav { flex-wrap: wrap !important; }
+    @media (max-width: 1200px) {
+      nav { gap: 12px !important; }
+      nav > div { gap: 12px !important; }
+    }
+    @media (max-width: 1024px) {
+      nav { padding-left: 12px !important; padding-right: 12px !important; }
+      nav a { font-size: 11px !important; }
+    }
+    @media (max-width: 768px) {
+      nav { width: min(90vw, 100%) !important; }
+      nav > div { gap: 8px !important; }
+      nav a { font-size: 10px !important; }
+    }
+    @media (max-width: 640px) {
+      nav { width: 85vw !important; }
+      nav > a { width: 100%; text-align: center; }
+      nav > div { gap: 6px !important; width: 100%; justify-content: center; flex-wrap: wrap; }
+      nav a { font-size: 9px !important; }
+    }
   </style>
 </head>
 <body>
@@ -337,7 +358,7 @@
   <!-- NAV -->
   <nav class="glass fixed top-5 inset-x-0 mx-auto text-white z-50 w-[95%] max-w-5xl rounded-full px-8 py-1">
     <div class="flex justify-between items-center gap-12">
-      <a href="/"><img src="/public/images/ma_logo.png" alt="Monsoon Atlas" class="h-16 rounded-2xl p-1 object-contain"></a>
+      <a href="/" class="text-white font-semibold text-base no-underline"><span style="letter-spacing:0.08em;">MONSOON ATLAS</span></a>
       <div class="hidden md:flex gap-8 text-sm text-white">
         <a href="/" class="hover:text-blue-400">Home</a>
         <a href="/pages/precipitation" class="hover:text-blue-400">Rainfall</a>
@@ -345,6 +366,7 @@
         <a href="/pages/physics" class="hover:text-blue-400">Physics</a>
         <a href="/pages/energy_sector" style="color:#f59e0b;">Energy Sector</a>
         <a href="/pages/understanding_terms" class="hover:text-blue-400">Understand Terms</a>
+        <a href="/pages/contact" class="hover:text-blue-400">Contact Us</a>
         <a href="/pages/people" class="hover:text-blue-400">People</a>
       </div>
     </div>
@@ -797,6 +819,7 @@
               <a href="/" class="block hover:text-white">Home</a>
               <a href="/pages/precipitation" class="block hover:text-white">Rainfall</a>
               <a href="/pages/climate-model" class="block hover:text-white">Climate Models</a>
+              <a href="/pages/contact" class="block hover:text-white">Contact Us</a>
             </div>
           </div>
 

@@ -576,6 +576,27 @@
       .content-wrap { padding: 32px 20px; }
       .dataset-intro { padding: 40px 20px; }
     }
+    /* Responsive navbar */
+    nav { flex-wrap: wrap !important; }
+    @media (max-width: 1200px) {
+      nav { gap: 12px !important; }
+      nav > div { gap: 12px !important; }
+    }
+    @media (max-width: 1024px) {
+      nav { padding-left: 12px !important; padding-right: 12px !important; }
+      nav a { font-size: 11px !important; }
+    }
+    @media (max-width: 768px) {
+      nav { width: min(90vw, 100%) !important; }
+      nav > div { gap: 8px !important; }
+      nav a { font-size: 10px !important; }
+    }
+    @media (max-width: 640px) {
+      nav { width: 85vw !important; }
+      nav > a { width: 100%; text-align: center; }
+      nav > div { gap: 6px !important; width: 100%; justify-content: center; flex-wrap: wrap; }
+      nav a { font-size: 9px !important; }
+    }
   </style>
 </head>
 
@@ -589,8 +610,8 @@
   <!-- ══ NAVBAR (unchanged) ════════════════════════════ -->
   <nav class="fixed top-5 inset-x-0 mx-auto text-white z-50 w-[95%] max-w-5xl glass rounded-full px-8 py-1">
     <div class="flex justify-between items-center gap-12">
-      <a href="/" class="flex items-end gap-3">
-        <img src="/public/images/MA_LOGO.png" alt="Monsoon Atlas logo" class="h-14 rounded-2xl p-1 object-contain">
+      <a href="/" class="text-white font-semibold text-base no-underline">
+        <span style="letter-spacing:0.08em;">MONSOON ATLAS</span>
       </a>
       <div class="hidden md:flex gap-8 text-sm text-white">
         <a href="/" class="hover:text-blue-400">Home</a>
@@ -599,7 +620,8 @@
         <a href="/pages/physics" class="hover:text-blue-400">Physics</a>
         <a href="/pages/energy_sector" class="hover:text-blue-400">Energy Sector</a>
         <a href="/pages/understanding_terms" class="hover:text-blue-400">Understand Terms</a>
-        <a href="/pages/contributors" class="hover:text-blue-400">People</a>
+        <a href="/pages/contact" class="hover:text-blue-400">Contact Us</a>
+        <a href="/pages/people" class="hover:text-blue-400">People</a>
       </div>
     </div>
   </nav>
@@ -656,20 +678,7 @@
           <div id="regionalMap" class="map-wrap"></div>
           <div class="map-legend">
             <span class="legend-title">Mean Rainfall Scale (mm)</span>
-            <div class="legend-items">
-              <div class="legend-item">
-                <div class="legend-swatch" style="background:#dbeafe;"></div>
-                <span class="legend-text">Low (4.0)</span>
-              </div>
-              <div class="legend-item">
-                <div class="legend-swatch" style="background:#3b82f6;"></div>
-                <span class="legend-text">Medium (5.0)</span>
-              </div>
-              <div class="legend-item">
-                <div class="legend-swatch" style="background:#1e40af;"></div>
-                <span class="legend-text">High (6.0+)</span>
-              </div>
-            </div>
+            <div id="legendItems" class="legend-items"></div>
           </div>
         </div>
 
@@ -885,6 +894,7 @@
               <a href="/" class="block hover:text-white">Home</a>
               <a href="/pages/precipitation" class="block hover:text-white">Rainfall</a>
               <a href="/pages/climate-model" class="block hover:text-white">Climate Models</a>
+              <a href="/pages/contact" class="block hover:text-white">Contact Us</a>
             </div>
           </div>
 
@@ -954,6 +964,35 @@
           }
         });
 
+        // Build legend dynamically from the color stops used above so ranges match map coloring
+        try {
+          const legendContainer = document.getElementById('legendItems');
+          if (legendContainer) {
+            const stops = [4.0, 5.0, 6.0];
+            const colors = ['#dbeafe', '#3b82f6', '#1e40af'];
+            legendContainer.innerHTML = '';
+            for (let i = 0; i < colors.length; i++) {
+              let label = '';
+              if (i === 0) {
+                // from zero up to just before the next stop
+                const upper = (stops[i+1] - 0.1).toFixed(1);
+                label = `0–${upper}`;
+              } else if (i < colors.length - 1) {
+                const upper = (stops[i+1] - 0.1).toFixed(1);
+                label = `${stops[i].toFixed(1)}–${upper}`;
+              } else {
+                label = `≥ ${stops[i].toFixed(1)}`;
+              }
+              const item = document.createElement('div');
+              item.className = 'legend-item';
+              item.innerHTML = `<div class="legend-swatch" style="background:${colors[i]};"></div><span class="legend-text">${label}</span>`;
+              legendContainer.appendChild(item);
+            }
+          }
+        } catch (err) {
+          console.error('Legend build error', err);
+        }
+
         map.addLayer({
           id: 'district-border', type: 'line', source: 'districts',
           paint: { 'line-color': '#ffffff', 'line-width': 0.6 }
@@ -973,9 +1012,9 @@
 
           document.getElementById('regionName').innerText = district;
           document.getElementById('regionMean').innerText = mean !== '—' ? mean + ' mm' : '—';
-          document.getElementById('regionTrend').innerText = scaledValue !== null ? getTrend(Number(scaledValue)) : '—';
-          document.getElementById('regionCorrelation').innerText = scaledValue !== null ? getCorrelation(Number(scaledValue)) : '—';
-          document.getElementById('regionVariability').innerText = scaledValue !== null ? getVariability(Number(scaledValue)) : '—';
+          document.getElementById('regionTrend').innerText = scaledValue !== null ? `${getTrend(Number(scaledValue))} (${Number(scaledValue).toFixed(2)})` : '—';
+          document.getElementById('regionCorrelation').innerText = scaledValue !== null ? `${getCorrelation(Number(scaledValue))} (${Number(scaledValue).toFixed(2)})` : '—';
+          document.getElementById('regionVariability').innerText = scaledValue !== null ? `${getVariability(Number(scaledValue))} (${Number(scaledValue).toFixed(2)})` : '—';
           document.getElementById('regionStatus').innerText = scaledValue !== null
             ? `Rainfall profile loaded for ${district}.`
             : 'No rainfall score available for this district.';
@@ -1164,6 +1203,28 @@
       const den = xArr.reduce((s,xi) => s + (xi-mX)**2, 0);
       return den === 0 ? null : num / den;
     }
+    function getDecadalSeries(years, values, interval = 10) {
+      if (!Array.isArray(years) || !Array.isArray(values) || !years.length) return { years: [], values: [] };
+      const bucketMap = {};
+      const first = Number(years[0]);
+      for (let i = 0; i < years.length; i++) {
+        const year = toNumeric(years[i]);
+        const value = toNumeric(values[i]);
+        if (!Number.isFinite(year) || value === null) continue;
+        const bucket = Math.floor((year - first) / interval);
+        const bucketStart = first + bucket * interval;
+        if (!bucketMap[bucketStart]) bucketMap[bucketStart] = [];
+        bucketMap[bucketStart].push(value);
+      }
+      const bucketKeys = Object.keys(bucketMap).map(Number).sort((a,b) => a - b);
+      return {
+        years: bucketKeys,
+        values: bucketKeys.map((start) => {
+          const group = bucketMap[start];
+          return group.reduce((s,v) => s + v, 0) / group.length;
+        })
+      };
+    }
     function computeVariabilityFromSeries(series) {
       if (!Array.isArray(series)) return null;
       const n = series.map(toNumeric).filter(v => v !== null);
@@ -1204,23 +1265,25 @@
       const maxA  = firstDefined(toNumeric(dataA.max_rainfall_call), toNumeric(dataA.max_rainfall), toNumeric(dataA.max), toNumeric(dataA.grid_count), sA.max);
       const minA  = firstDefined(toNumeric(dataA.min_rainfall_call), toNumeric(dataA.min_rainfall), toNumeric(dataA.min), sA.min);
       const meanA = firstDefined(toNumeric(dataA.annual_rainfall), toNumeric(dataA.mean), sA.mean);
+      const decadalA = getDecadalSeries(yearsA, seriesA, 10);
       const rawTA = firstDefined(toNumeric(dataA.coeffient_call), toNumeric(dataA.coefficient_call), toNumeric(dataA.trend), null);
-      const trendA = rawTA !== null ? rawTA : computeTrendFromSeries(yearsA, seriesA);
+      const trendA = computeTrendFromSeries(decadalA.years, decadalA.values) ?? rawTA ?? computeTrendFromSeries(yearsA, seriesA);
       const varA  = firstDefined(Array.isArray(dataA.variability) ? dataA.variability[0] : toNumeric(dataA.variability), computeVariabilityFromSeries(seriesA));
 
       const maxB  = firstDefined(toNumeric(dataB.max_rainfall_call), toNumeric(dataB.max_rainfall), toNumeric(dataB.max), toNumeric(dataB.grid_count), sB.max);
       const minB  = firstDefined(toNumeric(dataB.min_rainfall_call), toNumeric(dataB.min_rainfall), toNumeric(dataB.min), sB.min);
       const meanB = firstDefined(toNumeric(dataB.annual_rainfall), toNumeric(dataB.mean), sB.mean);
+      const decadalB = getDecadalSeries(yearsB, seriesB, 10);
       const rawTB = firstDefined(toNumeric(dataB.coeffient_call), toNumeric(dataB.coefficient_call), toNumeric(dataB.trend), null);
-      const trendB = rawTB !== null ? rawTB : computeTrendFromSeries(yearsB, seriesB);
+      const trendB = computeTrendFromSeries(decadalB.years, decadalB.values) ?? rawTB ?? computeTrendFromSeries(yearsB, seriesB);
       const varB  = firstDefined(Array.isArray(dataB.variability) ? dataB.variability[0] : toNumeric(dataB.variability), computeVariabilityFromSeries(seriesB));
 
       rainfall_state.innerHTML = statenamefirst;
       rainfall_max.innerHTML = Number.isFinite(maxA) ? maxA.toFixed(4) : (maxA !== null ? String(maxA) : '—');
       rainfall_min.innerHTML = Number.isFinite(minA) ? minA.toFixed(4) : (minA !== null ? String(minA) : '—');
-      const tANum = toNumeric(trendA) !== null ? toNumeric(trendA) : computeTrendFromSeries(yearsA, seriesA);
+      const tANum = toNumeric(trendA) !== null ? toNumeric(trendA) : computeTrendFromSeries(decadalA.years, decadalA.values) ?? computeTrendFromSeries(yearsA, seriesA);
       if (Number.isFinite(tANum)) {
-        rainfall_trend.innerHTML = (tANum * 10).toFixed(4) + ' mm';
+        rainfall_trend.innerHTML = (tANum * 10).toFixed(4) + ' mm/decade';
         rainfall_trend.className = 'metric-small ' + (tANum > 0 ? 'text-green-500' : 'text-red-500');
       } else { rainfall_trend.innerHTML = '—'; rainfall_trend.className = 'metric-small'; }
       if (Number.isFinite(meanA) && meanA !== 0) { metAMeanContainer.style.display = ''; rainfall_mean.innerHTML = meanA.toFixed(4); }
@@ -1230,9 +1293,9 @@
       rainfall_stateB.innerHTML = statenamesecond;
       rainfall_maxB.innerHTML = Number.isFinite(maxB) ? maxB.toFixed(4) : (maxB !== null ? String(maxB) : '—');
       rainfall_minB.innerHTML = Number.isFinite(minB) ? minB.toFixed(4) : (minB !== null ? String(minB) : '—');
-      const tBNum = toNumeric(trendB) !== null ? toNumeric(trendB) : computeTrendFromSeries(yearsB, seriesB);
+      const tBNum = toNumeric(trendB) !== null ? toNumeric(trendB) : computeTrendFromSeries(decadalB.years, decadalB.values) ?? computeTrendFromSeries(yearsB, seriesB);
       if (Number.isFinite(tBNum)) {
-        rainfall_trendB.innerHTML = (tBNum * 10).toFixed(4) + ' mm';
+        rainfall_trendB.innerHTML = (tBNum * 10).toFixed(4) + ' mm/decade';
         rainfall_trendB.className = 'metric-small ' + (tBNum > 0 ? 'text-green-500' : 'text-red-500');
       } else { rainfall_trendB.innerHTML = '—'; rainfall_trendB.className = 'metric-small'; }
       if (Number.isFinite(meanB) && meanB !== 0) { metBMeanContainer.style.display = ''; rainfall_meanB.innerHTML = meanB.toFixed(4); }
@@ -1501,8 +1564,10 @@
           return years.map(y => ic + slope * y);
         };
 
-        const slopeA = firstDefined(toNumeric(rawA.coeffient_call), toNumeric(rawA.coefficient_call), toNumeric(rawA.trend), null) ?? (computeTrendFromSeries(dataA.years, dataA.rainfall) || 0);
-        const slopeB = firstDefined(toNumeric(rawB.coeffient_call), toNumeric(rawB.coefficient_call), toNumeric(rawB.trend), null) ?? (computeTrendFromSeries(dataB.years, dataB.rainfall) || 0);
+        const decadalA = getDecadalSeries(dataA.years, dataA.rainfall, 10);
+        const decadalB = getDecadalSeries(dataB.years, dataB.rainfall, 10);
+        const slopeA = computeTrendFromSeries(decadalA.years, decadalA.values) ?? firstDefined(toNumeric(rawA.coeffient_call), toNumeric(rawA.coefficient_call), toNumeric(rawA.trend), null) ?? (computeTrendFromSeries(dataA.years, dataA.rainfall) || 0);
+        const slopeB = computeTrendFromSeries(decadalB.years, decadalB.values) ?? firstDefined(toNumeric(rawB.coeffient_call), toNumeric(rawB.coefficient_call), toNumeric(rawB.trend), null) ?? (computeTrendFromSeries(dataB.years, dataB.rainfall) || 0);
 
         chartpopulate(dataA.years || [], dataA.rainfall || [], dataB.rainfall || [], nameA, nameB, calcTrend(dataA.years, dataA.rainfall, slopeA), calcTrend(dataB.years, dataB.rainfall, slopeB));
 

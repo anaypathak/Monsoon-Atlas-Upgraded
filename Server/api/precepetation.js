@@ -198,4 +198,19 @@ router.post('/chat_assistant', async (req, res) => {
   }
 });
 
+router.post('/contact', async (req, res) => {
+  try {
+    const { name, email, message } = req.body;
+    if (!name || !email || !message) {
+      return res.status(400).json({ error: 'Name, email, and message are required.' });
+    }
+
+    console.log('Contact request received:', { name, email, message });
+    res.json({ success: true, message: 'Your message has been received. We will get back to you soon.' });
+  } catch (error) {
+    console.error('Contact form error:', error);
+    res.status(500).json({ error: 'Unable to process contact request.' });
+  }
+});
+
 export default router;
