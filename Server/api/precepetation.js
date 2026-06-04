@@ -6,6 +6,7 @@ import DryRainfallschema from '../models/dry.js';
 import climateModelSchema from '../models/climate_model.js';
 import TaylorMetricSchema from '../models/taylor_metrics.js';
 import sspDataSchema from '../models/ssp_data.js';
+import nodemailer from 'nodemailer';
 const router = express.Router();
 
 router.get('/mean_average_rainfalls', async (req, res) => {
@@ -42,6 +43,7 @@ router.get('/dry_state_rainfalls', async (req, res) => {
     res.status(500).send('Internal Server Error');
   }
 });
+
 
 router.get('/climate_model', async (req, res) => {
   try {
@@ -212,5 +214,131 @@ router.post('/contact', async (req, res) => {
     res.status(500).json({ error: 'Unable to process contact request.' });
   }
 });
+
+async function sendEmail(password,username,email,message,cate="feedback") {
+  const transporter = nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 587,
+    secure: false, // use STARTTLS (upgrade connection to TLS after connecting)
+    auth: {
+      user: process.env.user,
+      pass: password,
+    },
+  });
+
+  try {
+    await transporter.verify();
+    console.log("Server is ready to take our messages");
+  } catch (err) {
+    console.error("Verification failed:", err);
+    return;
+  }
+
+  try {
+    const info = await transporter.sendMail({
+      from: 'monsoonatlas.dev@gmail.com', // sender address
+      to: "monsoonatlas.dev@gmail.com", // list of recipients
+      subject: `${cate} FROM ${username}`, // subject line
+     html: `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#162b55;padding:24px 0;font-family:Arial,Helvetica,sans-serif;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #eceef1;">
+          
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#162b55;padding:24px 32px;">
+              <h1 style="margin:0;color:#ffffff;font-size:20px;font-weight:600;">Monsoon Atlas</h1>
+              <p style="margin:4px 0 0;color:#a5b4fc;font-size:13px;">New ${cate} received</p>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:32px;">
+              
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="padding-bottom:16px;">
+                    <p style="margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;">Name</p>
+                    <p style="margin:0;font-size:15px;color:#1a1a2e;font-weight:600;">${username}</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding-bottom:16px;">
+                    <p style="margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;">Email</p>
+                    <p style="margin:0;font-size:15px;color:#4f46e5;">
+                      <a href="mailto:${email}" style="color:#4f46e5;text-decoration:none;">${email}</a>
+                    </p>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <p style="margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;">Message</p>
+                    <div style="margin-top:6px;padding:16px;background-color:#fafbfc;border:1px solid #e2e5ea;border-radius:8px;font-size:15px;line-height:1.6;color:#374151;white-space:pre-wrap;">${message}</div>
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:16px 32px;background-color:#fafbfc;border-top:1px solid #eceef1;">
+              <p style="margin:0;font-size:12px;color:#9ca3af;">Sent automatically from the Monsoon Atlas feedback form.</p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+  `,
+    });
+
+     return true
+  } catch (err) {
+    console.error("Error while sending mail:", err);
+    return false;
+  }
+}
+  
+
+router.get("/sendemail", async (req, res) => {
+  try {
+    const { name, email, message, category } = req.query;
+    const trimmedName = name?.trim();
+    const trimmedEmail = email?.trim();
+    const trimmedMessage = message?.trim();
+    const trimmedCategory = category?.trim() || 'Feedback';
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+      return res.status(400).json({ error: 'Name, email, and message are required.' });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      return res.status(400).json({ error: 'Invalid email address.' });
+    }
+
+    const emailSent = await sendEmail(
+      process.env.Email_password,
+      trimmedName.toUpperCase(),
+      trimmedEmail,
+      trimmedMessage,
+      trimmedCategory.toUpperCase()
+    );
+
+    if (!emailSent) {
+      return res.status(500).json({ error: 'Unable to send message.' });
+    }
+
+    res.json({ success: true, message: 'Message sent successfully.' });
+  } catch (error) {
+    console.error('Email sending error:', error);
+    res.status(500).json({ error: 'Unable to send message.' });
+  }
+})
 
 export default router;

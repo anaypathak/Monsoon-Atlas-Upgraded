@@ -107,6 +107,7 @@
   /* success toast */
   .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(140%);background:var(--navy);color:#fff;padding:16px 26px;border-radius:14px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:12px;box-shadow:0 24px 50px -18px rgba(12,23,48,.6);z-index:300;transition:transform .55s var(--ease)}
   .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.error{background:#b53030}
   .toast .ok{width:24px;height:24px;border-radius:50%;background:var(--sky);display:grid;place-items:center}
   .toast .ok svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:3}
 
@@ -228,7 +229,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </span>
         </button>
-        <div class="formnote">Opens your email app with everything pre-filled.</div>
+        <div class="formnote">Your message will be sent directly through our contact API.</div>
       </div>
 
     </div>
@@ -333,6 +334,54 @@
   });
   document.getElementById('stars').addEventListener('mouseleave',()=>paint(rating));
 
+  const toast=document.getElementById('toast');
+  const toastMsg=document.getElementById('toast-msg');
+  function showToast(message, isError=false){
+    toastMsg.textContent=message;
+    toast.classList.toggle('error', isError);
+    toast.classList.add('show');
+    clearTimeout(toast.hideTimer);
+    toast.hideTimer=setTimeout(()=>toast.classList.remove('show'),4200);
+  }
+
+  async function sendContactMessage(){
+    const name=document.getElementById('cf-name').value.trim();
+    const email=document.getElementById('cf-email').value.trim();
+    const message=document.getElementById('cf-msg').value.trim();
+
+    if(!name||!email||!message){
+      showToast('Please fill in your name, email, and message.', true);
+      return;
+    }
+
+    const emailRegex=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!emailRegex.test(email)){
+      showToast('Please enter a valid email address.', true);
+      return;
+    }
+
+    const params=new URLSearchParams({ name, email, message, category });
+    try{
+      const response=await fetch(`/api/sendemail?${params.toString()}`);
+      const data=await response.json();
+      if(!response.ok){
+        showToast(data.error || 'Unable to send message.', true);
+        return;
+      }
+      showToast(data.message || 'Message sent successfully.');
+      document.getElementById('cf-name').value='';
+      document.getElementById('cf-email').value='';
+      document.getElementById('cf-msg').value='';
+    }catch(err){
+      console.error('Send email request failed:', err);
+      showToast('Unable to send message.', true);
+    }
+  }
+
+  document.getElementById('cf-send').addEventListener('click', e=>{
+    e.preventDefault();
+    sendContactMessage();
+  });
 
 </script>
 </body>
