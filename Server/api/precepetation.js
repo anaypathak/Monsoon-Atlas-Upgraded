@@ -236,8 +236,8 @@ async function sendEmail(password,username,email,message,cate="feedback") {
 
   try {
     const info = await transporter.sendMail({
-      from: 'monsoonatlas.dev@gmail.com', // sender address
-      to: "monsoonatlas.dev@gmail.com", // list of recipients
+      from: process.env.user, // sender address
+      to: `${process.env.user},${process.env.cc_email}`, // list of recipients
       subject: `${cate} FROM ${username}`, // subject line
      html: `
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#162b55;padding:24px 0;font-family:Arial,Helvetica,sans-serif;">
