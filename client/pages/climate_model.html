@@ -543,7 +543,7 @@
     <!-- PAGE HERO -->
     <section class="page-hero">
       <div class="page-hero-left">
-        <p class="page-tag">CMIP6 & SSP Scenarios Analysis</p>
+        <p class="page-tag">CMIP6 and SSP Scenarios Analysis</p>
         <h1 class="page-headline">Climate Model<br /><em>Evaluation</em></h1>
         <p class="page-sub">
           Evaluate CMIP6 models against IMD observations, attribute rainfall signals
@@ -744,7 +744,7 @@
           <div class="plot-area" style="flex:1;min-height:0;padding:0;display:flex;flex-direction:column;overflow:hidden;">
             <div class="plot-box" id="forcingDiv" style="flex:1;min-height:0;border:none;"></div>
             <div class="legend-strip" id="leg-strip">
-              <div class="li"><div class="li-line" style="background:var(--blue);"></div>IMD Observed</div>
+              <div class="li" id="leg-imd"><div class="li-line" style="background:var(--blue);"></div>IMD Observed</div>
               <div id="model-legs" style="display:flex;flex-wrap:wrap;gap:12px;"></div>
             </div>
             <div class="ai-panel">
@@ -838,7 +838,7 @@
                 <div><div class="cl">Sort</div><div class="cv" id="ctx-sort">RMSE</div></div>
                 <div><div class="cl">Trend</div><div class="cv" id="ctx-trend" style="font-size:0.6rem;">—</div></div>
                 <div><div class="cl">Period</div><div class="cv" id="ctx-period" style="font-size:0.6rem;">1950–2020</div></div>
-                <div><div class="cl">Ref</div><div class="cv">IMD</div></div>
+                <div id="ctx-ref"><div class="cl">Ref</div><div class="cv">IMD</div></div>
               </div>
             </div>
           </div>
@@ -1272,6 +1272,9 @@ function onForcChange(){
   document.getElementById('forc-badge').innerHTML=`<div style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px;background:${fi.bg};border:1px solid ${fi.bc};"><div style="width:8px;height:8px;border-radius:50%;background:${fi.color};flex-shrink:0;"></div><span style="font-size:0.72rem;font-weight:500;color:${fi.color};font-family:var(--font-b);">${fi.full}</span></div>`;
   document.getElementById('forc-desc').textContent=fi.desc;
   document.getElementById('cmp-by-sec').style.display=curForc==='historical'?'':'none';
+  // show IMD legend and attribution reference only for historical forcing
+  const legImd = document.getElementById('leg-imd'); if(legImd) legImd.style.display = curForc==='historical' ? '' : 'none';
+  const ctxRef = document.getElementById('ctx-ref'); if(ctxRef) ctxRef.style.display = curForc==='historical' ? '' : 'none';
   document.getElementById('tb-forc').textContent=fi.label;
   document.getElementById('ctx-forc').textContent=fi.label;
   const fc=document.getElementById('chip-f');fc.textContent=fi.label;fc.classList.add('on');
@@ -1317,7 +1320,9 @@ async function renderForcing(){
   const ticked=ATTR_MODELS.filter(m=>m.ticked);
   await fetchModelData(ticked.map(m=>m.name));
   const traces=[];
-  traces.push({x:years,y:xf(imd),mode:'lines',name:'IMD',line:{color:'#1a56c4',width:2},hovertemplate:'%{x}: %{y:.1f}<extra>IMD</extra>',showlegend:false});
+  if(curForc==='historical'){
+    traces.push({x:years,y:xf(imd),mode:'lines',name:'IMD',line:{color:'#1a56c4',width:2},hovertemplate:'%{x}: %{y:.1f}<extra>IMD</extra>',showlegend:false});
+  }
   ticked.forEach(m=>{traces.push({x:years,y:xf(getModelSeries(m.name)),mode:'lines',name:m.name,line:{color:m.color,width:1.5},hovertemplate:'%{x}: %{y:.1f}<extra>'+m.name+'</extra>',showlegend:false});});
   const ml=document.getElementById('model-legs');ml.innerHTML='';
   ticked.forEach(m=>{ml.innerHTML+=`<div class="li"><div class="li-line" style="background:${m.color};"></div><span>${m.name.split('-').slice(0,2).join('-')}</span></div>`;});
